@@ -1,0 +1,1 @@
+Jekyll writes HTML at the unescaped URL (café.html, my page.html), but sidecar paths come from escaped item.url, so they land as caf%C3%A9.md and my%20page.md and their links 404. Unescape before writing and in the occupied check.

@@ -1,0 +1,1 @@
+CI does not run Mutant. A full run at 0.3.0 (2026-12-19) was 98.44%: 46 alive in 13 subjects, down from 2505/2505 at first release. Do not assume green.

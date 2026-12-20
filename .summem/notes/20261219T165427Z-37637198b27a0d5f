@@ -1,0 +1,1 @@
+Census reads collection.docs without write?, so an output: false collection in include_paths gets public sidecars, index lines, and corpus text. ScopeBuilder does check write?.

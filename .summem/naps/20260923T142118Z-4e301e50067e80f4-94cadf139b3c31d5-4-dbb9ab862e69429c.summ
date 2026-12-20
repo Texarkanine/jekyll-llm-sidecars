@@ -1,0 +1,1 @@
+llms.txt: link text is the stored title, else filename; notes are description, else excerpt, newlines to spaces; never invent either. H2s: Posts, Pages, other collections; newest date, then path. Blockquotes: Category: name, Collection: label. Set exclude list replaces default.

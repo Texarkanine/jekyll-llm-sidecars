@@ -1,0 +1,1 @@
+Links are url + baseurl + path string concat. baseurl without a leading slash gives https://example.comblog/x.md; Jekyll absolute_url inserts the slash.
