@@ -50,4 +50,4 @@ flowchart TD
 
 ### Operate worker on issue #19 through Playbill DoD
 - Done: The Test job fails under 100% line coverage, runs Mutant once on the main combination, remaining survivors are resolved, and a non-draft pull request is open.
-- Risks: Follow the updated issue #19 body. Re-run Mutant after the predecessor merges. Do not ignore survivors. Do not run Mutant in every matrix cell. #25 is out of this wave; remaining Preamble survivors still have to be resolved here.
+- Risks: Follow the updated issue #19 body. Re-run Mutant after the predecessor merges. Do not ignore survivors. Do not run Mutant in every matrix cell. #25 is out of this wave; remaining Preamble survivors still have to be resolved here. Launch this worker on Gemini Neon.
