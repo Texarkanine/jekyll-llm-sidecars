@@ -23,3 +23,16 @@ Operate GitHub issues #28, #24, #23, #20, and #19 as a Level 4 wave with non-dra
     - #23 L3: sidecar paths and build state
     - #20 L2: unpublished collection filter
     - #19 L3: Mutant CI after predecessor merges
+
+## 2026-12-25 - WAVE 1 - IN-PROGRESS
+
+* Work completed
+    - Provisioned worktrees from `origin/main`
+    - #28: `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/issue-28` on `fix/issue-28`
+    - #24: `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/issue-24` on `fix/issue-24`
+    - #23: `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/issue-23` on `fix/issue-23`
+    - #20: `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/issue-20` on `fix/issue-20`
+    - Ran `bundle install` in each worktree
+    - Launched initial `/niko` workers for #28, #24, #23, and #20
+* Decisions made
+    - #19 remains paused until #28, #24, and #23 merge into `main`
