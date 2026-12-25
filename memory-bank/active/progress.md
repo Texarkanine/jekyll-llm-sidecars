@@ -27,3 +27,12 @@ Write sidecars to decoded destination paths so escaped URLs resolve, keep public
 * Insights
     - Jekyll 4.4.1 `Page#destination` already unescapes with `URL.unescape_path`; the plugin currently writes the escaped URL as a file name
     - `Jekyll::URL.unescape_path` is a no-op for plain paths such as `/about.md`
+
+## 2026-12-25 - PREFLIGHT - COMPLETE
+
+* Work completed
+    - Validated the plan against the code; `.preflight-status` first line is `FAIL (fixable)`
+* Decisions made
+    - Return to planning: fix cross-step TDD ordering, two tests that cannot fail, state leaking between sites, and unescaped permalink links
+* Insights
+    - Jekyll escapes URL placeholders only, so a literal permalink keeps its spaces and non-ASCII characters in `item.url`
