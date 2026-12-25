@@ -36,3 +36,4 @@ Operate GitHub issues #28, #24, #23, #20, and #19 as a Level 4 wave with non-dra
     - Launched initial `/niko` workers for #28, #24, #23, and #20
 * Decisions made
     - #19 remains paused until #28, #24, and #23 merge into `main`
+    - Issue #19 body and comment updated on 2026-12-25 so a later worker sees current CI, wave order, and a historical Mutant snapshot

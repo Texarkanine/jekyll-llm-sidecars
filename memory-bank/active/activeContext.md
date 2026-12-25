@@ -23,3 +23,4 @@
 ## Next Step
 - Drive each wave 1 worker through natural `/niko` breakpoints.
 - Keep #19 paused until #28, #24, and #23 merge into `main`.
+- Issue #19 is updated for that later worker: current `Test` job, wave order, and a historical Mutant snapshot.

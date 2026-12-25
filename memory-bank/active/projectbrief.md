@@ -14,7 +14,7 @@ Workers implement [#28](https://github.com/Texarkanine/jekyll-llm-sidecars/issue
 
 ### Wave 2 issue
 
-After [#28](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/28), [#24](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/24), and [#23](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/23) merge into `main`, a worker implements [#19](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/19).
+After [#28](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/28), [#24](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/24), and [#23](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/23) merge into `main`, a worker implements [#19](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/19). The issue body, including **Current constraints for the implementer**, is the approved task definition. The 2026-12-19 Mutant snapshot in the issue comment is historical.
 
 ## Requirements
 
