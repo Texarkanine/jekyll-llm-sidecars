@@ -30,3 +30,15 @@ Render excerpt Liquid in `llms.txt` notes with the same rules as sidecar bodies,
 * Insights
     - `summary_spec.rb` doubles cannot host excerpt Liquid examples
     - The generator pages named Liquid and Frozen currently have no notes, so the required failing spec must be a post
+
+## 2026-12-25 - PREFLIGHT - COMPLETE (PASS WITH ADVISORY)
+
+* Work completed
+    - Ran all seven default-preflight checks against the Level 2 plan; all passed
+    - Wrote `memory-bank/active/.preflight-status` with first line `PASS WITH ADVISORY`
+    - No plan edits required (no TDD reorder, no change-detector strikes)
+* Decisions made
+    - Plan is build-ready as-is; advisories recorded for operator judgment
+* Insights
+    - The `excerpt_source` double in `summary_spec.rb` will raise once `excerpt_text` routes through `Body.render`; unit 2's generic convert-excerpt-examples instruction covers it but does not name it
+    - Single-render with rendered-excerpt extraction was considered as the radical-innovation candidate and recorded as advisory with a cost sketch; separate rendering mirrors Jekyll's own excerpt model
