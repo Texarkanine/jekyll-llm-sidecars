@@ -1,15 +1,13 @@
 # Active Context
 
 * **Current Task:** Clean `llms.txt` notes (issue #24)
-* **Phase:** COMPLEXITY-ANALYSIS - COMPLETE
+* **Phase:** PLAN - COMPLETE
 * **Complexity:** Level 2
 
 ## What Was Done
 
-Classified issue #24 as Level 2. It is a bug: excerpt notes leak raw Liquid and keep a trailing space. The fix spans `Summary` (notes), `Body` (Liquid context and `render_with_liquid`), generator and summary specs, and the README notes contract. That is more than a single-component Level 1 patch, and it does not need a Level 3 architecture pass.
-
-Issue #24 is still open and still reproduces on `main`. Not `CLOSE_CANDIDATE`. Not `DEFERRED`.
+Wrote the Level 2 plan in `tasks.md`. Excerpt notes will render through a shared `Body.render` path, then collapse newlines and strip. Description notes will strip and stay unrendered. Specs will cover a post with `{{ site.title }}`, `render_with_liquid: false`, and the current trailing-space expectations.
 
 ## Next Step
 
-Load the Level 2 workflow and run the plan phase.
+Spawn preflight. Do not start build until preflight passes.
