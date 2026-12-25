@@ -1,12 +1,11 @@
 # Active Context
 
 ## Current Task: Sidecar paths for escaped URLs (issue #23)
-**Phase:** PREFLIGHT - COMPLETE (FAIL (fixable))
+**Phase:** PLAN - COMPLETE
 
 ## What Was Done
-- Confirmed the bug still reproduces on this branch
-- Classified the task as Level 2
-- Wrote a TDD plan: decode sidecar destinations with `Jekyll::URL.unescape_path`, keep escaped public links, decide occupation once in generate, and store hrefs/files/keep-paths on one module-level `BuildState`
+- First preflight returned `FAIL (fixable)`
+- Replanned: TDD steps now match the code each test observes; occupied-path and keep examples can fail on current or partially fixed code; permalink hrefs are escaped; module state is cleared on `:site, :after_reset`; `BuildState` holds hrefs plus decoded destination files
 
 ## Next Step
-- Run Level 2 preflight on the plan in `memory-bank/active/tasks.md`
+- Re-run Level 2 preflight on the revised plan

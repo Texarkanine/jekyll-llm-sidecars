@@ -4,7 +4,7 @@
 * Complexity: Level 2
 * Type: bug fix
 
-Write each sidecar at Jekyll's decoded destination path, keep public sidecar links escaped, detect occupation of that decoded path once before links are built, and keep per-build hrefs, files, and clean-keep destinations in one module-reachable `BuildState`.
+Write each sidecar at Jekyll's decoded destination path, emit escaped public sidecar links, detect occupation of that decoded path once before links are built, and keep per-build hrefs plus decoded destination files in one module-level `BuildState`.
 
 ## Test Plan (TDD)
 
@@ -12,14 +12,16 @@ Write each sidecar at Jekyll's decoded destination path, keep public sidecar lin
 
 - Escaped space URL: process `my page.md` → file exists at `_site/my page.md`, `_site/my%20page.md` does not exist, `llms.txt` links `https://example.com/my%20page.md`, and the HTML alternate tag uses that same escaped href
 - Escaped non-ASCII URL: process `café.md` → file exists at `_site/café.md`, `_site/caf%C3%A9.md` does not exist, `llms.txt` links `https://example.com/caf%C3%A9.md`, and the HTML alternate tag uses that same escaped href
-- Occupied decoded sidecar path: a page with `permalink: /café.md` occupies that destination → plugin warns once, leaves the HTML file, writes no sidecar, adds no alternate tag, and `llms.txt` links the page URL rather than a sidecar
+- Permalink literal with spaces and non-ASCII: process `a.md` with `permalink: /my café/` → sidecar file at `_site/my café/index.md`, and `llms.txt` plus the alternate tag use `https://example.com/my%20caf%C3%A9/index.md`
+- Occupied decoded sidecar path: source `café.md` with no permalink, plus a separate `occ.html` with `permalink: /café.md` → plugin warns once, leaves `_site/café.md` as the HTML occupant, writes no `_site/caf%C3%A9.md` sidecar, adds no alternate tag on the café page, and the café source page's `llms.txt` entry does not link `/caf%C3%A9.md`. Assert the café source page specifically, because the occupant also gets its own index entry ending `/café.md`
 - Existing occupied plain path: `permalink: /about.md` → current occupied-path example stays green
-- Rebuild keep: second `site.process` after a spaced-URL build → `_site/my page.md` still exists with current sidecar content
-- Rebuild obsolete encoded leftover: plant `_site/my%20page.md` from an older build, then rebuild → that encoded file is gone and the decoded sidecar remains
-- Rebuild obsolete decoded sidecar: remove `my page.md` from source and rebuild → `_site/my page.md` is gone
-- Write uses the generate-time decision: after generate, occupation is already reflected in stored files; `Hooks.write` writes those files and does not rebuild a site-destination set
+- Rebuild keep: after `site.process` for `my page.md`, run `site.generate` then `site.cleanup` with no write → `_site/my page.md` still exists. Observe keep this way, because a later write would recreate the file even with an empty keep list. Use a root-level file, because the cleaner removes whole directories that hold no Jekyll file
+- Rebuild obsolete encoded leftover: plant `_site/my%20page.md`, then `generate` plus `cleanup` → that encoded file is gone
+- Rebuild obsolete decoded sidecar: remove `my page.md` from source, then `generate` plus `cleanup` → `_site/my page.md` is gone
+- Write uses the generate-time decision: occupied sidecar rows are omitted from stored files; `Hooks.write` writes those files and does not rebuild a site-destination set
 - Unified state: `Hooks.inject`, `Hooks.keep_destinations`, and `Hooks.write` read one module-level `BuildState`; generate does not call `site.instance_variable_set`; clean still keeps current plugin destinations when the hook receives only the obsolete-path list
-- Nil stored build: `Hooks.write` / `Hooks.inject` with no stored state still no-op; cleanup with nil keep-list still deletes leftovers
+- State reset: after a successful build, a later `build_site` that never generates still makes `Hooks.write` and `Hooks.inject` no-op, including under random example order
+- Nil stored build: cleanup with nil state still deletes leftovers
 - Plain sidecar regression: existing generator and hooks examples for `/about.md`, post sidecars, and occupied `/about.md` stay green
 
 ### Test Infrastructure
@@ -27,63 +29,67 @@ Write each sidecar at Jekyll's decoded destination path, keep public sidecar lin
 - Framework: RSpec (`bundle exec rspec`)
 - Test location: `spec/`
 - Conventions: examples nested under `#method` or `.method` describes; site builds through `SiteFixtures#process_site` / `#build_site` / `#read_dest`; Mutant subjects are `JekyllLlmSidecars*`
-- New test files: none. Add escaped-URL, occupied-decoded-path, and rebuild examples to `spec/hooks_spec.rb` and/or `spec/generator_spec.rb`. Retarget `spec/hooks_spec.rb` examples that assign `JekyllLlmSidecars.current_destinations`. Add or extend a `BuildState` describe if generate/hooks specs cannot observe the stored hrefs, files, and keep list.
+- New test files: none. Add escaped-URL, permalink-href, occupied-decoded-path, keep/clean, and state-reset examples to `spec/hooks_spec.rb` and/or `spec/generator_spec.rb`. Retarget `spec/hooks_spec.rb` examples that assign `JekyllLlmSidecars.current_destinations`.
 
 ## Implementation Plan
 
-Decode only at the destination boundary. Keep `Manifest` row paths and public hrefs as Jekyll URL paths (`item.url` form). Convert with `Jekyll::URL.unescape_path` when joining `site.dest`, matching `Jekyll::Page#destination`. Apply that decode to every plugin destination write and keep-path, including indexes, so one rule covers all files. `Jekyll::URL.unescape_path("/about.md")` is already a no-op.
+Decode and join destination paths only in generate. Keep `Manifest` row paths as Jekyll URL paths. Public hrefs are `Jekyll::URL.escape_path(Jekyll::URL.unescape_path(path))`, so already-escaped source URLs stay escaped and permalink literals become escaped. Destination files use `Jekyll::URL.unescape_path`, matching `Jekyll::Page#destination`.
+
+Adopt the preflight advisory shape: `BuildState` holds hrefs plus one hash of absolute decoded destination to content. The keep list is that hash's keys. Generate is the only plugin code that decodes and joins a path. `Hooks` needs no destination helper.
+
+Each executable step writes only the tests that step's production change will make pass. Do not implement occupation or keep-list decode in the write-path step.
 
 ### 1. Decoded sidecar files and escaped links — executable
 
 - Files: `spec/hooks_spec.rb`, `spec/generator_spec.rb`, `lib/jekyll-llm-sidecars/generator.rb`, `lib/jekyll-llm-sidecars/hooks.rb`
 
-1. Stub tests: add empty examples for `my page.md` and `café.md` that will assert decoded dest files and escaped links
-2. Stub interface: add a private destination helper on `Generator` and `Hooks` only if a shared decode+join signature is required; otherwise keep the existing `Jekyll.sanitized_path(site.dest, path)` call sites
-3. Write tests and run red: process the two pages; expect decoded files, no encoded files, escaped `llms.txt` links, escaped alternate tags. Current code writes encoded files, so these examples fail
-4. Write code and run green: join dest paths with `Jekyll::URL.unescape_path` before `sanitized_path` in generate keep-list construction, occupation comparison, and `Hooks.write`. Leave `absolute(site, path)` and sidecar hrefs on the escaped row path
+1. Stub tests: add empty examples for `my page.md`, `café.md`, and `permalink: /my café/`
+2. Stub interface: none
+3. Write tests and run red: assert decoded dest files, no encoded leftover files, and escaped `llms.txt` plus alternate hrefs. Current code writes encoded source-name sidecars and leaves permalink hrefs unescaped, so these examples fail
+4. Write code and run green: in `Hooks.write`, join dest with `Jekyll::URL.unescape_path`. Build sidecar hrefs with `escape_path(unescape_path(path))` in generate. Do not yet change the occupation comparison or the keep list
 
 ### 2. Occupied decoded sidecar path — executable
 
-- Files: `spec/hooks_spec.rb`, `lib/jekyll-llm-sidecars/generator.rb`
+- Files: `spec/hooks_spec.rb`, `lib/jekyll-llm-sidecars/generator.rb`, `lib/jekyll-llm-sidecars/hooks.rb`
 
-1. Stub tests: add an empty occupied-path example for `permalink: /café.md`
-2. Stub interface: none beyond the destination helper from step 1
-3. Write tests and run red: expect one warning, HTML left in place, no alternate tag, index links the page URL. Current occupation compares encoded sidecar paths to decoded Jekyll destinations, so this fails
-4. Write code and run green: compare `occupied` with the decoded sidecar destination. Keep the existing `/about.md` occupied example green
+1. Stub tests: add an empty occupied-path example with source `café.md` and occupant `occ.html` at `permalink: /café.md`
+2. Stub interface: none
+3. Write tests and run red: expect one warning, occupant HTML left at `_site/café.md`, no `_site/caf%C3%A9.md`, no alternate tag on the café HTML page, and the café source index entry not linking the sidecar. Current occupation compares `/caf%C3%A9.md` to decoded destinations, so this fails. Do not use a single `café.md` with `permalink: /café.md`; that case is already detected today
+4. Write code and run green: compare occupation using the decoded sidecar destination in both current checks if write still has its own scan. Keep the existing `/about.md` occupied example green
 
 ### 3. Rebuild keep and clean for decoded sidecars — executable
 
-- Files: `spec/hooks_spec.rb`, `lib/jekyll-llm-sidecars/generator.rb`, `lib/jekyll-llm-sidecars/hooks.rb`
+- Files: `spec/hooks_spec.rb`, `lib/jekyll-llm-sidecars/generator.rb`
 
-1. Stub tests: add empty rebuild examples for keep, encoded leftover removal, and source-page removal
+1. Stub tests: add empty keep, encoded-leftover, and removed-source examples that call `generate` then `cleanup` and do not write
 2. Stub interface: none
-3. Write tests and run red: keep/rebuild currently records encoded keep-paths, so a decoded sidecar is not the path clean preserves; leftover encoded files may also survive incorrectly
-4. Write code and run green: store decoded absolute destinations in the keep list used by `Hooks.keep_destinations`. Confirm a second process rewrites the decoded sidecar and that removing the source page lets clean delete it
+3. Write tests and run red: after step 1, process writes `_site/my page.md`, but the keep list still records the encoded path, so cleanup deletes the decoded sidecar
+4. Write code and run green: record decoded absolute destinations in `JekyllLlmSidecars.current_destinations`. Confirm generate plus cleanup keeps the decoded sidecar, deletes a planted encoded leftover, and deletes the decoded sidecar after the source page is removed
 
 ### 4. One occupation decision; write does not recheck — executable
 
 - Files: `lib/jekyll-llm-sidecars/generator.rb`, `lib/jekyll-llm-sidecars/hooks.rb`, `spec/hooks_spec.rb`
 
-1. Stub tests: keep the occupied-path examples as the observers; add an empty example only if write-time skipping is still separately observable after generate omits occupied sidecars
+1. Stub tests: keep the occupied-path examples as the observers
 2. Stub interface: none
-3. Write tests and run red: occupied examples already require one warning and no sidecar write. After generate starts omitting occupied sidecars from `files`, a remaining write-time check is redundant
-4. Write code and run green: decide occupation in `Generator#generate` before hrefs and files are stored; warn there; omit occupied sidecar rows from published hrefs, sidecar link paths, files to write, and keep destinations. `Hooks.write` writes `state.files` with no second `site_destinations` scan. Delete `Hooks.sidecar?` and `Hooks.site_destinations`. Keep `Generator#site_destinations` as the single occupation source. Dropping the write-time guard accepts the issue's noted `:lowest` race
+3. Write tests and run red: occupied examples already require one warning and no sidecar write
+4. Write code and run green: decide occupation in `Generator#generate` before hrefs and files are stored; warn there; omit occupied sidecar rows from published hrefs, sidecar link paths, and files to write. `Hooks.write` writes stored files with no second `site_destinations` scan. Delete `Hooks.sidecar?` and `Hooks.site_destinations`. Keep `Generator#site_destinations` as the single occupation source. Dropping the write-time guard accepts the issue's noted `:lowest` race
 
 ### 5. One module-reachable BuildState — executable
 
-- Files: `lib/jekyll-llm-sidecars/generator.rb`, `lib/jekyll-llm-sidecars/hooks.rb`, `lib/jekyll-llm-sidecars.rb`, `spec/hooks_spec.rb`
+- Files: `lib/jekyll-llm-sidecars/generator.rb`, `lib/jekyll-llm-sidecars/hooks.rb`, `lib/jekyll-llm-sidecars.rb`, `spec/hooks_spec.rb`, `memory-bank/systemPatterns.md`
 
-1. Stub tests: retarget the nil-destinations cleanup example; keep the no-stored-build inject/write examples; add an empty example only if inject/write/clean cannot be observed through `process_site` after the ivar is removed
-2. Stub interface: replace `JekyllLlmSidecars.current_destinations` with one accessor holding `BuildState`; extend `BuildState` to hold hrefs, files to write, and absolute destinations to keep
-3. Write tests and run red: cleanup and write examples that assign or clear `current_destinations` fail until they use the unified accessor; generate still sets `@llm_sidecars` until production code changes
-4. Write code and run green: `Generator#generate` assigns the module accessor and stops calling `site.instance_variable_set`. `Hooks.inject`, `Hooks.keep_destinations`, and `Hooks.write` read that object. Clean still has no site. Update the `BuildState` doc comment so it names hrefs, files to write, and destinations to keep
+1. Stub tests: retarget the nil-destinations cleanup example; keep the no-stored-build inject/write examples; add an empty example that a later `build_site` without generate does not see the previous build's state
+2. Stub interface: replace `JekyllLlmSidecars.current_destinations` with one accessor holding `BuildState`; `BuildState` holds hrefs and a hash of absolute decoded destination to content
+3. Write tests and run red: cleanup and write examples that assign or clear `current_destinations` fail until they use the unified accessor; the reset example fails until state is cleared between sites
+4. Write code and run green: `Generator#generate` assigns the module accessor and stops calling `site.instance_variable_set`. `Hooks.inject` and `Hooks.write` read that object. `Hooks.keep_destinations` keeps obsolete paths that are keys of `state.files`. Register `:site, :after_reset` to clear the module state, because `Jekyll::Site#initialize` and `#process` both reset before generate. Update the `BuildState` doc comment so it names hrefs and destination files. Update `memory-bank/systemPatterns.md` so it no longer names `current_destinations` or the site ivar
 
 ### 6. README sidecar destination contract — prose/policy
 
 - Files: `README.md`
 - No tests: prose/policy artifact
 
-1. In the Sidecars section, state that the sidecar file is written at the decoded destination path, matching Jekyll, while `llms.txt` and the alternate tag keep the escaped URL
+1. In the Sidecars section, state that the sidecar file is written at the decoded destination path, matching Jekyll, while `llms.txt` and the alternate tag use the escaped URL
 2. Leave the occupied-path paragraph accurate: occupation is about the destination file Jekyll already wrote
 
 ### 7. Suite, lint, and mutation — executable
@@ -97,29 +103,32 @@ Decode only at the destination boundary. Keep `Manifest` row paths and public hr
 
 ## Technology Validation
 
-No new technology - validation not required. Destination decode uses `Jekyll::URL.unescape_path`, already used by Jekyll 4.4.1 `Page#destination`. Confirmed: `"/my%20page.md"` → `"/my page.md"`, `"/caf%C3%A9.md"` → `"/café.md"`.
+No new technology - validation not required. Destination decode uses `Jekyll::URL.unescape_path`. Href escape uses `Jekyll::URL.escape_path` after unescape. Confirmed: `"/my%20page.md"` round-trips; `"/my café/index.md"` becomes `"/my%20caf%C3%A9/index.md"`.
 
 ## Dependencies
 
-- Jekyll 4 `URL.unescape_path` and `Page#destination` decoded paths
+- Jekyll 4 `URL.unescape_path`, `URL.escape_path`, `Page#destination`, and `:site, :after_reset`
 - Existing RSpec site fixtures and occupied-path example
 - Issue #23 acceptance criteria as recorded in `projectbrief.md`
 
 ## Challenges & Mitigations
 
-- Href vs dest split: keep Manifest/link paths escaped and decode only when touching `site.dest`, so links stay in the form a server decodes
-- Occupation currently compares escaped sidecar paths to decoded Jekyll destinations: decode before the include? check, and do that check once in generate
+- Href vs dest split: Manifest row paths stay URL-form; generate builds escaped hrefs and decoded dest keys
+- Occupation currently compares escaped sidecar paths to decoded Jekyll destinations: decode before the include? check
 - Clean hook has no site: keep `BuildState` on the module, not on `Jekyll::Site`
+- Module state would leak across examples: clear it in `:site, :after_reset`
 - `read_dest` joins the given path under `site.dest`: escaped-URL examples must read decoded relative paths such as `/my page.md`
-- Warning currently fires at write time: move the single warning to generate when the occupation decision is made, and keep the occupied-path examples asserting one warning
+- Warning currently fires at write time: move the single warning to generate when the occupation decision is made
+- Keep cannot be observed through a full `process`, because write recreates the file: use `generate` then `cleanup`
 - Mutant survivors in the rewritten hook/generator methods: resolve them in step 7 rather than leaving dead `sidecar?` / duplicate destination walks
 
 ## Pre-Mortem
 
-- Decoding Manifest row paths would make public links decoded or force a second encode step: already covered by the href vs dest Challenge; keep row paths escaped
-- Unifying state but leaving write-time occupation would miss the "decision made once" criterion: step 4 removes the second scan
+- Decoding Manifest row paths would make public links decoded or force a second encode step: keep row paths as URL-form and escape hrefs at generate
+- A single-file `permalink: /café.md` occupation example would stay green on current code: use a separate occupant page
+- A keep example that calls `process` would pass even with a broken keep list: observe with `generate` plus `cleanup`
+- Unifying state without `:after_reset` would make no-build examples order-dependent: clear state on reset
 - Specs that only assert `llms.txt` links would pass while files still land at encoded names: step 1 asserts both the decoded file and the escaped link
-- Rebuild examples that never plant an encoded leftover would miss the upgrade path named in the issue: step 3 plants `_site/my%20page.md`
 
 ## Status
 

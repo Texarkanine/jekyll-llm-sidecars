@@ -36,3 +36,17 @@ Write sidecars to decoded destination paths so escaped URLs resolve, keep public
     - Return to planning: fix cross-step TDD ordering, two tests that cannot fail, state leaking between sites, and unescaped permalink links
 * Insights
     - Jekyll escapes URL placeholders only, so a literal permalink keeps its spaces and non-ASCII characters in `item.url`
+
+## 2026-12-25 - PLAN - COMPLETE
+
+* Work completed
+    - Revised `memory-bank/active/tasks.md` against the six preflight findings
+* Decisions made
+    - Escape public hrefs with `Jekyll::URL.escape_path(Jekyll::URL.unescape_path(path))` so permalink literals are covered
+    - Observe keep with `generate` plus `cleanup`, not a full `process`
+    - Detect decoded occupation with a separate occupant page at `permalink: /café.md`
+    - Clear module `BuildState` on `:site, :after_reset`
+    - Store hrefs plus a hash of absolute decoded destination to content; the keep list is that hash's keys
+* Insights
+    - A `café.md` page whose own permalink is `/café.md` is already treated as occupied on current code
+    - Permalink `/my café/` currently writes `_site/my café/index.md` and links the unescaped URL
