@@ -1,11 +1,12 @@
 # Active Context
 
 ## Current Task: Sidecar paths for escaped URLs (issue #23)
-**Phase:** COMPLEXITY-ANALYSIS - COMPLETE
+**Phase:** PLAN - COMPLETE
 
 ## What Was Done
-- Confirmed issue #23 is open and still reproduces on `main` / `fix/issue-23`: Jekyll writes `_site/my page.html` and `_site/café.html`, while the plugin writes `_site/my%20page.md` and `_site/caf%C3%A9.md`. `llms.txt` links those escaped sidecar URLs.
-- Classified the work as Level 2. It is a bug fix plus a contained consolidation of occupation checks and per-build state across Manifest, Generator, Hooks, and BuildState. The issue already specifies the destination/link split and the single-state contract, so this is not a Level 3 feature.
+- Confirmed the bug still reproduces on this branch
+- Classified the task as Level 2
+- Wrote a TDD plan: decode sidecar destinations with `Jekyll::URL.unescape_path`, keep escaped public links, decide occupation once in generate, and store hrefs/files/keep-paths on one module-level `BuildState`
 
 ## Next Step
-- Load the Level 2 workflow and run the plan phase.
+- Run Level 2 preflight on the plan in `memory-bank/active/tasks.md`

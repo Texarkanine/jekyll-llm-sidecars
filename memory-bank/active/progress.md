@@ -15,3 +15,15 @@ Write sidecars to decoded destination paths so escaped URLs resolve, keep public
 * Insights
     - `Manifest#sidecar_path` currently uses `item.url` as-is, so escaped URLs become escaped destination files
     - Occupation is computed twice (`Generator#site_destinations` and `Hooks.site_destinations`), and per-build state is split between `JekyllLlmSidecars.current_destinations` and `site.instance_variable_set(:@llm_sidecars, ...)`
+
+## 2026-12-25 - PLAN - COMPLETE
+
+* Work completed
+    - Wrote the Level 2 TDD plan in `memory-bank/active/tasks.md`
+* Decisions made
+    - Keep Manifest row paths and public hrefs escaped; decode with `Jekyll::URL.unescape_path` only at the destination boundary
+    - Make the occupied-path decision in `Generator#generate` and let `Hooks.write` write the kept files without a second scan
+    - Hold hrefs, files, and keep destinations on one module-level `BuildState` so the clean hook can read them without the site
+* Insights
+    - Jekyll 4.4.1 `Page#destination` already unescapes with `URL.unescape_path`; the plugin currently writes the escaped URL as a file name
+    - `Jekyll::URL.unescape_path` is a no-op for plain paths such as `/about.md`
