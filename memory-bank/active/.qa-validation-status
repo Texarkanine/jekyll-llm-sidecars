@@ -1,2 +1,0 @@
-PASS
-QA reviewed Body.render sharing, Summary excerpt Liquid rendering with strip, generator fixture updates, and README notes contract against the Level 2 plan in tasks.md. Full suite 171 examples 0 failures, RuboCop clean. No blocking findings.
