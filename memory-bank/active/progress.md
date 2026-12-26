@@ -58,3 +58,14 @@ Resolve all 19 surviving Mutant mutations across `JekyllLlmSidecars::Census` and
     - No changes required. `config/mutant.yml` and `configuration.rb` are untouched, as planned.
 * Insights
     - Advisory: `#markdown` "reads flags from a hash subclass" now duplicates the new `#initialize` Hash subclass example. It is harmless and non-blocking.
+
+## 2026-12-26 - REFLECT - COMPLETE
+
+* Work completed
+    - Wrote Level 2 reflection to `memory-bank/active/reflection/reflection-issue-19-rework.md`.
+    - Reconciled persistent memory bank files (`productContext.md`, `systemPatterns.md`, `techContext.md`): all three skipped with no standing-contract or factual changes.
+    - Updated `memory-bank/active/activeContext.md` to `REFLECT COMPLETE`.
+* Decisions made
+    - Stop at Reflect terminal breakpoint so operator can initiate `/niko-archive`; push `ci/issue-19` so PR #38 CI runs against the green commit.
+* Insights
+    - Expression-scoped Mutant selection, raw-tuple warning assertions, and upstream deduplication cleanup were the three recurring patterns across all 19 survivors.
