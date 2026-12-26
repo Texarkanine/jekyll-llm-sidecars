@@ -1,12 +1,13 @@
 # Active Context
 
 ## Current Task: issue-19
-**Phase:** COMPLEXITY-ANALYSIS - COMPLETE
+**Phase:** PLAN - COMPLETE
 
 ## What Was Done
-- Verified prerequisites (#28, #24, #23, and #20) are merged on `main` (`e93b205`).
-- Ran baseline `bundle exec rspec` (192 examples, 0 failures, 416/416 = 100.00% line coverage), `bundle exec rubocop` (0 offenses), and `bundle exec mutant run` (3050 mutations, 3034 kills, 16 alive, 99.47% coverage).
-- Classified complexity as Level 2 (Simple Enhancement): adds CI coverage/mutation gates and resolves 16 localized surviving mutations with no architectural changes.
+- Inspected all 16 alive Mutant mutations across 10 subjects (`Body.render_liquid`, `Generator#corpus_text`, `Preamble.author_text`, `Preamble.call`, `Preamble.meta_line`, `Preamble.post?`, `Scope#entry_time`, `ScopeBuilder#category_names`, `Summary.excerpt_text`, `Summary.notes`).
+- Classified each survivor per `CONTRIBUTING.md`: 4 subjects (6 survivors) are Bucket B missing tests, and 6 subjects (10 survivors) are Bucket A redundant code simplifications.
+- Verified SimpleCov 1.3.2 `minimum_coverage line: 100` support, Jekyll 4.4 `Document#[]` / `Page#[]` / `Document#date` internals, and expected CI Mutant runtime (~6 min on 4-vCPU `ubuntu-latest`).
+- Completed the Level 2 implementation plan, challenges/mitigations, and pre-mortem in `memory-bank/active/tasks.md`.
 
 ## Next Step
-- Load the Level 2 workflow and execute the Plan phase.
+- Save work before Preflight phase, then spawn the Preflight subagent (`/niko-preflight`).
