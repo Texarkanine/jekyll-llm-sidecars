@@ -58,3 +58,14 @@ Render excerpt Liquid in `llms.txt` notes with the same rules as sidecar bodies,
 * Insights
     - The `excerpt_source` double named in preflight is not in the current `summary_spec.rb`; the excerpt-backed doubles that were present still needed real Jekyll items
     - `Body.render` tests need Liquid in `item.content` so Jekyll's `render_with_liquid?` is true
+
+## 2026-12-25 - QA - COMPLETE (PASS)
+
+* Work completed
+    - Semantic review of `Body.render`, `Summary` notes, generator fixtures, and README against the Level 2 plan; no implementation edits
+    - Wrote `memory-bank/active/.qa-validation-status` (`PASS`) and recorded findings in `tasks.md`
+    - Re-ran mechanical checks during QA: 171 examples, 0 failures; RuboCop 29 files, no offenses
+* Decisions made
+    - PASS: acceptable as-is with no blocking findings and no advisories
+* Insights
+    - Double rendering (excerpt note plus sidecar body) is the preflight-accepted cost; separate rendering mirrors Jekyll's own excerpt model

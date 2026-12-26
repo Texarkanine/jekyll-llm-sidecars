@@ -1,12 +1,14 @@
 # Active Context
 
 * **Current Task:** Clean `llms.txt` notes (issue #24)
-* **Phase:** BUILD - COMPLETE
+* **Phase:** QA - COMPLETE (PASS)
 * **Complexity:** Level 2
 
 ## What Was Done
 
 Implemented the Level 2 plan. `Body.render(item, content)` is the shared Liquid path; `Body.call` delegates to it. Excerpt notes render through `Body.render`, then newlines collapse and the note is stripped. Description notes strip and stay unrendered. Specs cover rendered `{{ site.title }}`, `{% post_url %}`, `render_with_liquid: false`, strip, and the generator index fixtures. README states the notes contract.
+
+QA completed with PASS. Semantic review of `Body.render`, `Summary` notes, generator fixtures, and README against the Level 2 plan; no implementation edits. Wrote `memory-bank/active/.qa-validation-status` (`PASS`) and recorded findings in `tasks.md`. Mechanical checks during QA: 171 examples, 0 failures; RuboCop 29 files, no offenses.
 
 ### Files created or modified
 
@@ -33,4 +35,4 @@ Implemented the Level 2 plan. `Body.render(item, content)` is the shared Liquid 
 
 ## Next Step
 
-Build passed. Natural breakpoint: run `/niko-qa`. Do not start QA in this window.
+QA passed. Natural breakpoint: run `/niko-reflect`. Do not start reflect in this window.

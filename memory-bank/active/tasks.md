@@ -99,4 +99,18 @@ No new technology - validation not required
 - [x] Pre-Mortem complete
 - [x] Preflight
 - [x] Build
-- [ ] QA
+- [x] QA
+
+## QA Result (2026-12-25) — PASS
+
+Semantic review against this plan. No implementation edits made during QA.
+
+- KISS: PASS — `Body.render(item, content)` extracts the existing Liquid path; `.call` delegates. No new abstraction.
+- DRY: PASS — excerpt notes reuse `Body.render`; no duplicated Liquid setup.
+- YAGNI: PASS — no speculative code; public surface is the planned `Body.render` only.
+- Completeness: PASS — all test-plan behaviors are specced (rendered `{{ site.title }}`, `{% post_url %}`, frozen excerpt, strip, preference, blank-after-strip nil, Markdown kept, include HTML, generator `{{ site.title }}` post, trailing-space fixtures updated, body behavior unchanged).
+- Regression: PASS — `Body.call` remains the body-slot entry, `render_liquid` stays private, `Summary` keeps its shape; renders the excerpt string only, not `item.content`; `description` is stripped, not Liquid-rendered.
+- Integrity: PASS — no hardcoded shortcuts, magic numbers, or debug artifacts; strict-Liquid errors surface through the same path as bodies.
+- Documentation: PASS — README states excerpt Liquid rendering with `render_with_liquid: false`, source order, newline-to-space, strip, and Markdown-stays rules.
+
+Mechanical verification during QA: 171 examples, 0 failures; RuboCop 29 files, no offenses.
