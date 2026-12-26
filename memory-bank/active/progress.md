@@ -112,3 +112,14 @@ Write sidecars to decoded destination paths so escaped URLs resolve, keep public
 * Insights
     - Mutant selects `Generator#generate` from `spec/generator_spec.rb` `#generate` examples only; hooks examples do not kill that subject
     - Fourteen Mutant survivors in Body, Preamble, Scope, ScopeBuilder, and `Generator#corpus_text` already exist on pre-build HEAD
+
+## 2026-12-25 - QA - COMPLETE
+
+* Work completed
+    - Completed semantic review of the implementation, specs, config, and docs against `projectbrief.md`, `tasks.md`, and `systemPatterns.md`
+    - Verified `bundle exec rspec` (169 examples, 0 failures, 100% line coverage), `bundle exec rubocop` (29 files, 0 offenses), and `bundle exec mutant run` on all 9 rewritten subjects (456/456 killed, 100% coverage)
+    - Recorded `PASS` in `memory-bank/active/.qa-validation-status`
+* Decisions made
+    - PASS WITH ADVISORY: all requirements and acceptance criteria are met with no blocking defects
+* Insights
+    - Non-blocking advisories noted: unused `_site` parameter and stale `@param site` comment on `Hooks.write`, inline `<head>` regex in `spec/hooks_spec.rb:214` bypassing the `head` helper, broad `send{selector=destination}` Mutant ignore in `config/mutant.yml` (structurally valid per Jekyll 4 `in_dest_dir`), and the standalone comment in `Generator#site_destinations`

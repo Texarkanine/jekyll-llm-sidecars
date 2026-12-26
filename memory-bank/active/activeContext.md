@@ -1,13 +1,14 @@
 # Active Context
 
 ## Current Task: Sidecar paths for escaped URLs (issue #23)
-**Phase:** BUILD - COMPLETE (PASS)
+**Phase:** QA - COMPLETE (PASS)
 
 ## What Was Done
 - Wrote sidecars at decoded destination paths and escaped public hrefs in `Generator#absolute`
 - Made occupation a single generate-time decision, moved the warning there, and stopped `Hooks.write` from rechecking
 - Put hrefs and decoded destination files on module-level `JekyllLlmSidecars.build_state`, cleared on `:site, :after_reset`
 - Updated README sidecar destination contract and `memory-bank/systemPatterns.md`
+- Completed QA semantic review: PASS WITH ADVISORY; recorded findings in `tasks.md` and `PASS` in `.qa-validation-status`
 
 ## Files Modified
 - `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/issue-23/lib/jekyll-llm-sidecars/generator.rb`
@@ -28,4 +29,4 @@
 - Step 7 also added generator occupation examples, an `llms.txt` overwrite observer, and the destination ignore above. Pre-existing Mutant survivors in untouched subjects remain; rewritten subjects are at 100%.
 
 ## Next Step
-- QA review. This build subagent stops here and does not spawn `/niko-qa`.
+- Run `/niko-reflect`. QA passed; Level 2 next phase is Reflect.

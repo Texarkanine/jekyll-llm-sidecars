@@ -134,6 +134,17 @@ No new technology - validation not required. Destination decode uses `Jekyll::UR
 - Escaping only sidecar hrefs would leave HTML fallback links broken: step 1 includes `permalink: /a b.html`
 - Accept that `escape_path(unescape_path("/a%3Fb.md"))` becomes `/a?b.md`; that permalink spelling is out of scope
 
+## QA Results
+
+**Verdict:** PASS WITH ADVISORY
+
+### Findings
+
+- **Advisory (YAGNI / Doc comment) — `lib/jekyll-llm-sidecars/hooks.rb:33-35`**: `Hooks.write(_site)` no longer uses its parameter after moving to `JekyllLlmSidecars.build_state` with absolute destination keys, and its `# @param site [Jekyll::Site]` YARD tag is stale. Non-blocking because `Hooks` is internal plumbing and the signature still matches `Hooks.inject(site)` and the `:post_write` callback.
+- **Advisory (Test DRY) — `spec/hooks_spec.rb:214`**: The new decoded-occupation example extracts `<head>` with an inline regex instead of calling the file's existing `head(html)` helper defined at line 8. Non-blocking.
+- **Advisory (Plan deviation / Mutant ignore breadth) — `config/mutant.yml:20-22`**: Step 7 planned `config/mutant.yml` unchanged, while Build added `- send{selector=destination}`. The structural equivalence in Jekyll 4 (`destination(nil) == destination(site.dest)`) is verified and allowed by `CONTRIBUTING.md`, and the deviation is noted in `activeContext.md`. Because Mutant ignores source AST nodes, this pattern skips all 8 mutations of `item.destination(site.dest)` (and any future `.destination` send in `lib/`), though the enclosing `destinations << ...` and `site.each_site_file` mutations remain covered. Non-blocking.
+- **Advisory (Comment clarity) — `lib/jekyll-llm-sidecars/generator.rb:139`**: The inline comment explaining that Jekyll 4 `Site#in_dest_dir` ignores `destination`'s argument sits above `item.destination(site.dest)` without referencing the Mutant ignore, which can read confusingly in isolation. Non-blocking.
+
 ## Status
 
 - [x] Initialization complete
@@ -143,4 +154,4 @@ No new technology - validation not required. Destination decode uses `Jekyll::UR
 - [x] Pre-Mortem complete
 - [x] Preflight
 - [x] Build
-- [ ] QA
+- [x] QA
