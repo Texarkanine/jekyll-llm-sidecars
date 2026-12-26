@@ -38,3 +38,14 @@ Rework PR #34 so public hrefs keep reserved encodings such as `%3F` while still 
     - The duplicate `token` branches in `#href_path` are advisory and do not require another build
 * Insights
     - A raw `?` in a permalink now publishes as `%3F`, which matches the decoded destination file name
+
+## 2026-12-25 - REFLECT - COMPLETE
+
+* Work completed
+    - Wrote `memory-bank/active/reflection/reflection-issue-23.md` for the original Level 2 cycle
+    - Wrote `memory-bank/active/reflection/reflection-issue-23-rework.md` for the Level 1 href rework
+* Decisions made
+    - Reflection is complete; next phase is archive of the whole task
+* Insights
+    - Href escaping must keep reserved encodings such as `%3F`; unescape-then-`escape_path` turns those into query URLs
+    - The original cycle treated a permalink containing `%3F` as out of scope; the rework brought that case into the public-href contract
