@@ -10,7 +10,7 @@ RSpec.describe JekyllLlmSidecars::Configuration do
 
   def warnings_for
     warnings = []
-    allow(Jekyll.logger).to receive(:warn) { |*args| warnings << args.join(" ") }
+    allow(Jekyll.logger).to receive(:warn) { |*args| warnings << args }
     yield
     warnings
   end
@@ -21,8 +21,9 @@ RSpec.describe JekyllLlmSidecars::Configuration do
 
       warnings = warnings_for { configuration }
 
-      expect(warnings.size).to eq(1)
-      expect(warnings.first).to include('"include_path"')
+      expect(warnings).to eq(
+        [["Jekyll LLM Sidecars:", 'Unknown llm_sidecars option "include_path"; it will be ignored']]
+      )
     end
 
     it "warns about each unknown option" do
@@ -38,8 +39,9 @@ RSpec.describe JekyllLlmSidecars::Configuration do
 
       warnings = warnings_for { configuration }
 
-      expect(warnings.size).to eq(1)
-      expect(warnings.first).to include("should be a mapping")
+      expect(warnings).to eq(
+        [["Jekyll LLM Sidecars:", "llm_sidecars should be a mapping of options, got TrueClass; ignoring it"]]
+      )
     end
 
     it "does not warn when llm_sidecars is missing" do
@@ -55,6 +57,27 @@ RSpec.describe JekyllLlmSidecars::Configuration do
       }
 
       expect(warnings_for { configuration }).to eq([])
+    end
+
+    it "warns about an unknown option that follows a known option" do
+      site_config["llm_sidecars"] = { "create_markdown" => true, "include_path" => %w[pages] }
+
+      warnings = warnings_for { configuration }
+
+      expect(warnings).to eq(
+        [["Jekyll LLM Sidecars:", 'Unknown llm_sidecars option "include_path"; it will be ignored']]
+      )
+    end
+
+    it "accepts a hash subclass without a non-mapping warning" do
+      block = Class.new(Hash).new
+      block["create_markdown"] = false
+      site_config["llm_sidecars"] = block
+
+      warnings = warnings_for { configuration }
+
+      expect(warnings).to eq([])
+      expect(configuration.markdown).to be false
     end
   end
 

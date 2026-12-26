@@ -37,3 +37,14 @@ Resolve all 19 surviving Mutant mutations across `JekyllLlmSidecars::Census` and
 * Insights
     - The new `#initialize` Hash subclass example must assert both `markdown == false` (which kills `39f67`) and `warnings == []` (which kills `59970`).
     - Advisory follow-up: centralize the five repeated `Jekyll.logger.warn("Jekyll LLM Sidecars:", ...)` sites into one helper.
+
+## 2026-12-26 - BUILD - COMPLETE
+
+* Work completed
+    - Updated `spec/configuration_spec.rb` (`warnings_for` raw args capture, exact `[topic, message]` assertions, and two new `#initialize` observing examples) killing all 13 `Configuration` survivors (244/244 kills on `JekyllLlmSidecars::Configuration*`).
+    - Updated `spec/census_spec.rb` (`warnings_for` raw args capture and exact `[topic, message]` assertion) killing all 4 `Census#warn_unknown_labels` survivors, then removed redundant `.uniq` from `Census#warn_unwritable_collections` in `lib/jekyll-llm-sidecars/census.rb` killing the remaining 2 survivors (352/352 kills on `JekyllLlmSidecars::Census*`).
+    - Verified all three full gates: `ENFORCE_COVERAGE=1 bundle exec rspec` (213 examples, 0 failures, 430/430 lines / 100.00%), `bundle exec rubocop` (29 files, 0 offenses), and `bundle exec mutant run` (3,175/3,175 kills, 0 alive, 0 timeouts, 100.00% coverage).
+* Decisions made
+    - Built strictly to plan with zero deviations and zero changes to `config/mutant.yml`.
+* Insights
+    - Targeted Mutant runs (`JekyllLlmSidecars::Configuration*` in 5.85s, `JekyllLlmSidecars::Census*` in 9.98s) gave fast TDD red/green feedback before the full 125.69s run.
