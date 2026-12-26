@@ -1,0 +1,1 @@
+llms.txt H2s are Posts, Pages, then collections; notes newlines become spaces. Devblog still calls Jekyll::Llms; this gem is Jekyll::LlmsTxt.
