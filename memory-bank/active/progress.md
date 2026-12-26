@@ -42,8 +42,25 @@ Add 100% line coverage enforcement and `bundle exec mutant run` to the `Test` jo
 * Insights
     - Preflight caught that real `Jekyll::PageWithoutAFile` subclasses can respond to `collection` with `nil` or `date` with a non-convertible string.
 
+## 2026-12-26 - PLAN (REVISION 2) - COMPLETE
+
+* Work completed
+    - Incorporated second Preflight `FAIL (fixable)` findings into `memory-bank/active/tasks.md`.
+    - Reclassified `ScopeBuilder#category_names` and `Preamble.meta_line` (`item.data["author"]`, `item.data["date"]` vs `item["..."]`) to preserve stored `item.data` access and test `ATTRIBUTES_FOR_LIQUID` divergence via a `generated_page` helper in `spec/support/site_fixtures.rb`.
+    - Planned `item.data.fetch("date")` with a matching `KeyError` spec in `spec/preamble_spec.rb` (consistent with `Manifest` and `manifest_spec.rb`).
+* Decisions made
+    - Keep `item.data["categories"]`, `item.data["author"]`, and `item.data.fetch("date")` so plugin-generated `Jekyll::PageWithoutAFile` subclasses with custom `ATTRIBUTES_FOR_LIQUID` or without a `date` method remain supported.
+* Insights
+    - `Jekyll::Convertible#[]` checks `self.class::ATTRIBUTES_FOR_LIQUID` on the concrete page subclass, so `item.data[key]` and `item[key]` are genuinely distinguishable behaviors.
+
 ## 2026-12-26 - PREFLIGHT - COMPLETE
 
 - Result: `FAIL (fixable)` in `.preflight-status`.
 - Reproduced two regressions in the proposed simplifications: a generated Jekyll page with a nil collection and a string date builds on the baseline, but the proposed collection and date expressions raise. Replan both guards as missing-test cases before Build.
 - Confirmed baseline CI-mode RSpec at 100% line coverage (192 examples), RuboCop with no offenses, and six live mutations with no timeouts on the four planned missing-test subjects.
+
+## 2026-12-26 - PREFLIGHT RECHECK - COMPLETE
+
+- Result: `FAIL (fixable)` in `.preflight-status`.
+- Confirmed the revised plan keeps both guards and limits the coverage flag to the main `Test` job. Reproduced two remaining regressions in plan unit 2: the category accessor change can replace the archive URL for a generated page, and the date accessor change raises for a currently supported generated page with stored post metadata.
+- On local Ruby 3.4.7 with locked gems, all 192 RSpec examples passed at 100% line coverage, a partial run still exited 0 at 84.62%, RuboCop was clean, and targeted Mutant reproduced all 16 survivors with no timeouts.
