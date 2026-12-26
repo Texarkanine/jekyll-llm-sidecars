@@ -1,0 +1,1 @@
+Body.render honors item.render_with_liquid?, which Jekyll 4.4 decides from item.content via has_liquid_construct?, not from the caller-supplied string.

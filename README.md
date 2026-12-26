@@ -105,7 +105,7 @@ It also adds a `<link rel="alternate" type="text/markdown" href="...">` tag to e
 - Each entry is `- [name](url): notes`.
   - `name` is the title that Jekyll stored for the page. Jekyll gives posts and collection documents a title from the filename when front matter has no title. A page without a title uses its filename, for example `about.md`.
   - `url` is the sidecar URL. For an HTML source file, it is the page URL.
-  - `notes` is the page `description`. If there is no description, it is the excerpt that Jekyll made. If there is neither, the entry has no `: notes` part. Line breaks in notes become spaces, so each entry stays on one line.
+  - `notes` is the page `description`. If there is no description, it is the excerpt that Jekyll made. An excerpt note is Liquid-rendered with the same rules as the sidecar body, including `render_with_liquid: false`, which leaves the note as written. If there is neither a description nor an excerpt, the entry has no `: notes` part. Line breaks in notes become spaces, so each entry stays on one line. Notes are stripped of leading and trailing whitespace. Markdown in the excerpt stays Markdown.
 
 The plugin does not change titles, write excerpts, or escape characters in link text.
 

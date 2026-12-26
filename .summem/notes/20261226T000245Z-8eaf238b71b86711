@@ -1,0 +1,1 @@
+Excerpt notes render through Body.render, then newlines become spaces and the note is stripped. Description notes strip and are not Liquid-rendered.
