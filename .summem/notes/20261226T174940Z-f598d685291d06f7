@@ -1,0 +1,1 @@
+Release-please hides ci: commits from the changelog. A CI change that should ship in the notes uses fix(ci), as PR #13 did. PR #38 merged as ci: and 0.3.2 omitted it.
