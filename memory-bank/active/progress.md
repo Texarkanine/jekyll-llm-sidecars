@@ -42,3 +42,19 @@ Render excerpt Liquid in `llms.txt` notes with the same rules as sidecar bodies,
 * Insights
     - The `excerpt_source` double in `summary_spec.rb` will raise once `excerpt_text` routes through `Body.render`; unit 2's generic convert-excerpt-examples instruction covers it but does not name it
     - Single-render with rendered-excerpt extraction was considered as the radical-innovation candidate and recorded as advisory with a cost sketch; separate rendering mirrors Jekyll's own excerpt model
+
+## 2026-12-25 - BUILD - COMPLETE
+
+* Work completed
+    - Shared Liquid rendering as `Body.render(item, content)`; `Body.call` delegates to it
+    - Excerpt notes render through `Body.render`, then collapse newlines and strip
+    - Description notes strip and stay unrendered
+    - Specs cover rendered excerpt Liquid, frozen Liquid, strip, preference, blank-after-strip, Markdown, includes, and the generator `{{ site.title }}` post
+    - README states the notes contract
+    - Full suite: 171 examples, 0 failures; RuboCop clean; gem built
+* Decisions made
+    - Render the excerpt string, not `item.content`
+    - Return nil when a note is blank after strip
+* Insights
+    - The `excerpt_source` double named in preflight is not in the current `summary_spec.rb`; the excerpt-backed doubles that were present still needed real Jekyll items
+    - `Body.render` tests need Liquid in `item.content` so Jekyll's `render_with_liquid?` is true

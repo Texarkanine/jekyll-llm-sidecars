@@ -16,6 +16,11 @@ RSpec.describe JekyllLlmSidecars::Summary do
       instance_double(Jekyll::Document, data: data, basename: basename)
     end
 
+    def item_from(files, config = {}, name:)
+      site = build_site(files, config)
+      (site.pages + site.documents).find { |doc| doc.relative_path.end_with?(name) }
+    end
+
     it "uses a non-blank stored title as the link text" do
       item = page_double(data: { "title" => "Stored" })
 
@@ -47,8 +52,8 @@ RSpec.describe JekyllLlmSidecars::Summary do
     end
 
     it "uses a string-subclass excerpt as notes" do
-      excerpt = Class.new(String).new("subclass excerpt")
-      item = page_double(data: { "excerpt" => excerpt })
+      item = item_from({ "_posts/2020-01-03-alpha.md" => "---\n---\nIgnored.\n" }, name: "alpha.md")
+      item.data["excerpt"] = Class.new(String).new("subclass excerpt")
 
       expect(line_for(item).notes).to eq("subclass excerpt")
     end
@@ -78,8 +83,9 @@ RSpec.describe JekyllLlmSidecars::Summary do
       expect(line_for(item).notes).to eq("From the front matter")
     end
 
-    it "uses an unrendered excerpt string when description is absent" do
-      item = page_double(data: { "excerpt" => "First paragraph" })
+    it "uses an excerpt string when description is absent" do
+      item = item_from({ "_posts/2020-01-03-alpha.md" => "---\n---\nIgnored.\n" }, name: "alpha.md")
+      item.data["excerpt"] = "First paragraph"
 
       expect(line_for(item).notes).to eq("First paragraph")
     end
@@ -91,8 +97,10 @@ RSpec.describe JekyllLlmSidecars::Summary do
     end
 
     it "uses Excerpt#content when description is absent" do
-      excerpt = instance_double(Jekyll::Excerpt, content: "First paragraph")
-      item = page_double(data: { "excerpt" => excerpt })
+      item = item_from(
+        { "_posts/2020-01-03-alpha.md" => "---\n---\nFirst paragraph\n" },
+        name: "alpha.md"
+      )
 
       expect(line_for(item).notes).to eq("First paragraph")
     end
@@ -104,8 +112,9 @@ RSpec.describe JekyllLlmSidecars::Summary do
     end
 
     it "omits notes when description and excerpt are blank" do
-      excerpt = instance_double(Jekyll::Excerpt, content: " \n ")
-      item = page_double(data: { "description" => "", "excerpt" => excerpt })
+      item = item_from({ "_posts/2020-01-03-alpha.md" => "---\n---\nIgnored.\n" }, name: "alpha.md")
+      item.data["description"] = ""
+      item.data["excerpt"] = " \n "
 
       expect(line_for(item).notes).to be_nil
     end
@@ -117,9 +126,120 @@ RSpec.describe JekyllLlmSidecars::Summary do
     end
 
     it "falls through a blank description to the excerpt and still collapses newlines" do
-      item = page_double(data: { "description" => "  ", "excerpt" => "line\nbreak" })
+      item = item_from({ "_posts/2020-01-03-alpha.md" => "---\n---\nIgnored.\n" }, name: "alpha.md")
+      item.data["description"] = "  "
+      item.data["excerpt"] = "line\nbreak"
 
       expect(line_for(item).notes).to eq("line break")
+    end
+
+    # A post with no description and Liquid in the first paragraph uses the
+    # rendered excerpt as notes, not the Liquid source.
+    it "renders excerpt Liquid in notes" do
+      item = item_from(
+        { "_posts/2024-06-01-second.md" => "---\n---\nSecond post on {{ site.title }}.\n" },
+        { "title" => "The Blog" },
+        name: "second.md"
+      )
+
+      expect(line_for(item).notes).to eq("Second post on The Blog.")
+    end
+
+    # Excerpt tags such as post_url or link render to URL text in the note.
+    it "renders excerpt Liquid tags in notes" do
+      item = item_from(
+        {
+          "_posts/2020-01-02-target.md" => "---\n---\nTarget.\n",
+          "_posts/2020-01-03-linker.md" => "---\n---\nSee {% post_url 2020-01-02-target %}.\n"
+        },
+        name: "linker.md"
+      )
+
+      expect(line_for(item).notes).to include("/2020/01/02/target.html")
+      expect(line_for(item).notes).not_to include("{% post_url")
+    end
+
+    # render_with_liquid: false leaves excerpt Liquid in the note as written.
+    it "keeps excerpt Liquid when render_with_liquid is false" do
+      item = item_from(
+        { "_posts/2024-06-01-second.md" => "---\nrender_with_liquid: false\n---\nSecond post on {{ site.title }}.\n" },
+        { "title" => "The Blog" },
+        name: "second.md"
+      )
+
+      expect(line_for(item).notes).to eq("Second post on {{ site.title }}.")
+    end
+
+    # An excerpt that ends in a newline becomes a note with no trailing space.
+    it "strips a trailing newline from excerpt notes" do
+      item = item_from(
+        { "_posts/2020-01-03-alpha.md" => "---\n---\nAlpha excerpt.\n" },
+        name: "alpha.md"
+      )
+
+      expect(line_for(item).notes).to eq("Alpha excerpt.")
+    end
+
+    # description notes lose leading and trailing whitespace.
+    it "strips leading and trailing whitespace from description notes" do
+      item = page_double(data: { "title" => "T", "description" => "  A description  " })
+
+      expect(line_for(item).notes).to eq("A description")
+    end
+
+    # A non-blank description still wins over an excerpt that contains Liquid.
+    it "uses a stripped description and ignores excerpt Liquid" do
+      item = item_from(
+        { "_posts/2024-06-01-second.md" => "---\ndescription: \"  Front matter  \"\n---\n{{ site.title }}\n" },
+        { "title" => "The Blog" },
+        name: "second.md"
+      )
+
+      expect(line_for(item).notes).to eq("Front matter")
+    end
+
+    # Whitespace-only description falls through to the excerpt, then rendering
+    # and strip apply.
+    it "falls through a blank description to a rendered excerpt" do
+      item = item_from(
+        { "_posts/2024-06-01-second.md" => "---\ndescription: \"  \"\n---\nHello {{ site.title }}.\n" },
+        { "title" => "The Blog" },
+        name: "second.md"
+      )
+
+      expect(line_for(item).notes).to eq("Hello The Blog.")
+    end
+
+    # After strip, blank description and excerpt omit the notes part.
+    it "omits notes when sources are blank after strip" do
+      item = item_from({ "_posts/2020-01-03-alpha.md" => "---\n---\nIgnored.\n" }, name: "alpha.md")
+      item.data["description"] = "  \n  "
+      item.data["excerpt"] = "\n"
+
+      expect(line_for(item).notes).to be_nil
+    end
+
+    # Markdown in the excerpt stays Markdown.
+    it "keeps Markdown emphasis in excerpt notes" do
+      item = item_from(
+        { "_posts/2020-01-03-alpha.md" => "---\n---\nAlpha with *emphasis*.\n" },
+        name: "alpha.md"
+      )
+
+      expect(line_for(item).notes).to eq("Alpha with *emphasis*.")
+    end
+
+    # A Liquid include in the first paragraph that produces HTML shows that HTML.
+    it "shows HTML produced by a Liquid include in excerpt notes" do
+      item = item_from(
+        {
+          "_includes/note.html" => "<em>Hi</em>",
+          "_posts/2020-01-03-alpha.md" => "---\n---\n{% include note.html %}\n"
+        },
+        name: "alpha.md"
+      )
+
+      expect(line_for(item).notes).to eq("<em>Hi</em>")
     end
   end
 end

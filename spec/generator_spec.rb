@@ -101,7 +101,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
   end
 
   def root_index
-    alpha = "- [Alpha](https://example.com/blog/2020/01/03/alpha.md): Alpha excerpt. "
+    alpha = "- [Alpha](https://example.com/blog/2020/01/03/alpha.md): Alpha excerpt."
     <<~TEXT
       # The Blog
 
@@ -122,7 +122,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
 
       ## Garden
 
-      - [Note](https://example.com/blog/garden/note.md): Garden body.#{" "}
+      - [Note](https://example.com/blog/garden/note.md): Garden body.
     TEXT
   end
 
@@ -134,7 +134,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
 
       ## Posts
 
-      - [Alpha](https://example.com/blog/2020/01/03/alpha.md): Alpha excerpt.#{" "}
+      - [Alpha](https://example.com/blog/2020/01/03/alpha.md): Alpha excerpt.
     TEXT
   end
 
@@ -146,7 +146,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
 
       ## Garden
 
-      - [Note](https://example.com/blog/garden/note.md): Garden body.#{" "}
+      - [Note](https://example.com/blog/garden/note.md): Garden body.
     TEXT
   end
 
@@ -435,6 +435,20 @@ RSpec.describe JekyllLlmSidecars::Generator do
       )
 
       expect(read_dest(site, "/marked.md")).to include("{% highlight ruby %}")
+    end
+
+    # A post with no description and {{ site.title }} in the first paragraph
+    # writes the rendered site title in the index note, not the Liquid source.
+    it "renders excerpt Liquid in the index note" do
+      site = process_site(
+        { "_posts/2024-06-01-second.md" => "---\n---\nSecond post on {{ site.title }}, with *emphasis*.\n" },
+        "title" => "The Blog",
+        "url" => "https://example.com"
+      )
+      text = read_dest(site, "/llms.txt")
+
+      expect(text).to include("Second post on The Blog, with *emphasis*.")
+      expect(text).not_to include("{{ site.title }}")
     end
 
     it "writes an empty H1 and no blockquote when the site title and description are missing" do

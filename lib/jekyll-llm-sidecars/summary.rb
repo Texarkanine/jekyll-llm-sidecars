@@ -33,7 +33,7 @@ module JekyllLlmSidecars
       text = present_string(item.data["description"]) || excerpt_text(item)
       return if text.nil?
 
-      text.gsub(/\r\n|\n|\r/, " ")
+      present_string(text.gsub(/\r\n|\n|\r/, " ").strip)
     end
     private_class_method :notes
 
@@ -44,7 +44,10 @@ module JekyllLlmSidecars
             elsif excerpt.respond_to?(:content)
               excerpt.content
             end
-      present_string(raw)
+      source = present_string(raw)
+      return if source.nil?
+
+      Body.render(item, source)
     end
     private_class_method :excerpt_text
 

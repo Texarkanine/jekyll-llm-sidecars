@@ -125,4 +125,35 @@ RSpec.describe JekyllLlmSidecars::Body do
       expect(described_class.call(page)).to include("Beside the page.")
     end
   end
+
+  describe ".render" do
+    # Renders a caller-supplied string with the page Liquid context, using the
+    # same payload, registers, and strict flags as .call.
+    it "renders a caller-supplied string with the page Liquid context" do
+      site = build_site("marked.md" => "---\ntitle: T\n---\n{{ page.title }}\n")
+      page = site.pages.find { |candidate| candidate.name == "marked.md" }
+
+      expect(described_class.render(page, "{{ page.title }}")).to eq("T")
+    end
+
+    # Honors render_with_liquid: false by returning the caller-supplied string
+    # as written, without running Liquid.
+    it "returns the caller-supplied string when render_with_liquid is false" do
+      site = build_site(
+        "marked.md" => "---\ntitle: T\nrender_with_liquid: false\n---\n{{ page.title }}\n"
+      )
+      page = site.pages.find { |candidate| candidate.name == "marked.md" }
+
+      expect(described_class.render(page, "{{ page.title }}")).to eq("{{ page.title }}")
+    end
+
+    # .call remains the body-slot entry and still renders item.content.
+    it "still renders item.content from .call" do
+      site = build_site("marked.md" => "---\ntitle: T\n---\n{{ page.title }}\n")
+      page = site.pages.find { |candidate| candidate.name == "marked.md" }
+
+      expect(described_class.call(page)).to eq(described_class.render(page, page.content))
+      expect(described_class.call(page)).to eq("T\n")
+    end
+  end
 end

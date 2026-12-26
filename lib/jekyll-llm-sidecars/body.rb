@@ -6,7 +6,16 @@ module JekyllLlmSidecars
     # @param item [Jekyll::Page, Jekyll::Document]
     # @return [String] front matter is already absent from item.content
     def self.call(item)
-      content = item.content
+      render(item, item.content)
+    end
+
+    # Renders a caller-supplied string with the same Liquid payload, registers,
+    # and strict flags that .call uses for the document body.
+    #
+    # @param item [Jekyll::Page, Jekyll::Document]
+    # @param content [String]
+    # @return [String]
+    def self.render(item, content)
       return content unless item.render_with_liquid?
 
       render_liquid(item, content)
