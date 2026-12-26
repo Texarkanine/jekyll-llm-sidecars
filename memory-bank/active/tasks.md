@@ -22,4 +22,7 @@
   - [x] Drive #23 to Playbill DoD
   - [x] Drive #20 to Playbill DoD
 - [ ] After required merges, drive wave 2 worker for #19
+  - [x] Confirm PR #33 and PR #34 merged
+  - [x] Provision worktree and launch `/niko` on Gemini Neon
+  - [ ] Drive #19 to Playbill DoD
 - [ ] Capstone archive

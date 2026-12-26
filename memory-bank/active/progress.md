@@ -97,3 +97,13 @@ Operate GitHub issues #28, #24, #23, #20, and #19 as a Level 4 wave with non-dra
     - PR #33 rework complete; CI green; landing `none` on https://github.com/Texarkanine/jekyll-llm-sidecars/pull/33
     - PR #34 rework complete; CI green; landing `none` on https://github.com/Texarkanine/jekyll-llm-sidecars/pull/34
     - #19 stays paused until PR #33 and PR #34 merge
+
+## 2026-12-26 - WAVE 2 - IN-PROGRESS
+
+* Work completed
+    - Confirmed PR #33 and PR #34 merged into `main` (`e93b205`)
+    - Provisioned `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/issue-19` on `ci/issue-19` from `origin/main`
+    - Ran `bundle install` in that worktree
+    - Launched `/niko` worker `38ab01c2-ab6e-47a9-a87d-1964d81ac88c` on Gemini Neon
+* Decisions made
+    - Issue #19 starts from the post-#28/#24/#23/#20 `main`

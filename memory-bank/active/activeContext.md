@@ -3,7 +3,7 @@
 * Task ID: various-issues
 
 ## Current Task: various-issues
-**Phase:** POST-PR REWORK - COMPLETE; WAVE 2 PAUSED
+**Phase:** WAVE 2 - IN-PROGRESS
 
 ## What Was Done
 - Director approved the wave: #28, #24, #23, #20, then #19. Non-draft PRs. Landing none.
@@ -15,11 +15,12 @@
   - #23: `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/issue-23` (`fix/issue-23`)
   - #20: `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/issue-20` (`fix/issue-20`)
 - Initial `/niko` workers launched for wave 1:
-  - #28: rework complete; PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/33 open, CI green, landing none
+  - #28: rework complete; PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/33 merged
   - #24: complete; PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/32 merged
-  - #23: rework complete; PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/34 open, CI green, landing none
+  - #23: rework complete; PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/34 merged
+- Wave 2 worktree: #19 `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/issue-19` (`ci/issue-19`)
+- Launched `/niko` worker for #19 on Gemini Neon: `38ab01c2-ab6e-47a9-a87d-1964d81ac88c`
   - #20: complete; PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/31 merged
 
 ## Next Step
-- Wait for the Director to merge PR #33 and PR #34 into `main`. Both are non-draft, mergeable, and CI green.
-- After those merges, provision the #19 worktree from `origin/main` and launch its worker on Gemini Neon.
+- Drive the #19 worker through natural `/niko` breakpoints.
