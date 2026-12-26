@@ -1,8 +1,0 @@
-PASS
-
-QA of the href rework (diff 8a7ecdc..b2a0bda), 2026-12-25.
-
-Verified: 192 examples, 0 failures, 100% line coverage; RuboCop clean; mutant on Generator#href_path and #absolute 104/104 killed. The brief's requirements and acceptance criteria are met.
-
-Advisory, non-blocking:
-- Generator#href_path has two branches that both return `token`; they could be one condition.
