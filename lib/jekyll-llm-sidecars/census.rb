@@ -17,6 +17,7 @@ module JekyllLlmSidecars
     end
 
     def entries
+      warn_unknown_labels
       warn_unwritable_collections
       documents.filter_map do |item|
         next unless item.write?
@@ -41,6 +42,17 @@ module JekyllLlmSidecars
       return @site.pages if name == "pages"
 
       @site.collections[name]&.docs || []
+    end
+
+    def warn_unknown_labels
+      @configuration.include.each do |name|
+        next if name == "pages" || @site.collections.key?(name)
+
+        Jekyll.logger.warn(
+          "Jekyll LLM Sidecars:",
+          "Unknown include_paths label #{name.inspect}; no such collection, it will be ignored"
+        )
+      end
     end
 
     def warn_unwritable_collections
