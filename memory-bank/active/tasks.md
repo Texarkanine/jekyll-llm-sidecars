@@ -94,4 +94,12 @@ No new technology - validation not required.
 - [x] Pre-Mortem complete
 - [x] Preflight
 - [x] Build
-- [ ] QA
+- [x] QA
+
+## QA Results
+
+**Result:** PASS (see `memory-bank/active/.qa-validation-status`)
+
+- All 19 survivors were resolved to plan with no Mutant ignores. 17 were killed by observing specs and 2 by removing the redundant `.uniq` in `Census#warn_unwritable_collections`.
+- An independent rerun passed all three gates. RSpec ran 213 examples with 0 failures and 430/430 lines covered. RuboCop reported 0 offenses. Mutant killed 3175/3175 mutations with 0 alive and 0 timeouts.
+- Advisory: `#markdown` "reads flags from a hash subclass" is now redundant with the new `#initialize` Hash subclass example. This is non-blocking.

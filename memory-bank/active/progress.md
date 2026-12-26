@@ -48,3 +48,13 @@ Resolve all 19 surviving Mutant mutations across `JekyllLlmSidecars::Census` and
     - Built strictly to plan with zero deviations and zero changes to `config/mutant.yml`.
 * Insights
     - Targeted Mutant runs (`JekyllLlmSidecars::Configuration*` in 5.85s, `JekyllLlmSidecars::Census*` in 9.98s) gave fast TDD red/green feedback before the full 125.69s run.
+
+## 2026-12-26 - QA - COMPLETE
+
+* Work completed
+    - Reviewed the build diff (`census.rb`, `census_spec.rb`, `configuration_spec.rb`) against the plan for KISS, DRY, YAGNI, completeness, regression, integrity, and documentation. The result is `PASS`.
+    - Independently re-ran all gates. `ENFORCE_COVERAGE=1 bundle exec rspec` ran 213 examples with 0 failures and 430/430 lines covered. `bundle exec rubocop` reported 0 offenses. `bundle exec mutant run` killed 3175/3175 mutations with 0 alive and 0 timeouts (129.11s).
+* Decisions made
+    - No changes required. `config/mutant.yml` and `configuration.rb` are untouched, as planned.
+* Insights
+    - Advisory: `#markdown` "reads flags from a hash subclass" now duplicates the new `#initialize` Hash subclass example. It is harmless and non-blocking.
