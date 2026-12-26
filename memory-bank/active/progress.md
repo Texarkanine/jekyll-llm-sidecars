@@ -35,7 +35,19 @@ Operate GitHub issues #28, #24, #23, #20, and #19 as a Level 4 wave with non-dra
     - Ran `bundle install` in each worktree
     - Launched initial `/niko` workers for #28, #24, #23, and #20
     - #24 reached PREFLIGHT COMPLETE (PASS WITH ADVISORY); launched `/niko-build` worker `09f3ea0b-35fb-42c4-8544-083dadd9df08`
+    - #20 `/niko` complete as Level 1; LocalReview none; harvested `reflection-issue-20.md`; cleaned worker `memory-bank/active/`; launched non-draft `/gh-open-pr` worker `2a466247-8769-40d2-8a42-442047f3e1af`
 * Decisions made
     - #19 remains paused until #28, #24, and #23 merge into `main`
     - Issue #19 body and comment updated on 2026-12-25 so a later worker sees current CI, wave order, and a historical Mutant snapshot
     - Director asked to use Gemini Neon as the worker agent for #19
+
+## 2026-12-25 - MILESTONE issue-20 - COMPLETE
+
+* Work completed
+    - Level 1 `/niko` finished; QA PASS
+    - LocalReview none
+    - Harvested `memory-bank/active/reflection/reflection-issue-20.md`
+    - Opened non-draft pull request https://github.com/Texarkanine/jekyll-llm-sidecars/pull/31
+* Decisions made
+    - Landing `none`: leave PR #31 open for the Director to merge
+    - #19 does not depend on #20

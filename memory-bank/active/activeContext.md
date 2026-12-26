@@ -16,9 +16,9 @@
   - #20: `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/issue-20` (`fix/issue-20`)
 - Initial `/niko` workers launched for wave 1:
   - #28: `4e565977-5fe5-460c-8fe5-19dd131aaa30`
-  - #24: `bf6f8961-f9f6-4581-b72b-46c5d4f7fe55` then build `09f3ea0b-35fb-42c4-8544-083dadd9df08`
-  - #23: `7ba27cb7-bd98-48f3-8217-b85cbefed6ec`
-  - #20: `37fdf25f-ef6e-49a8-81a5-08d6cf23fed6`
+  - #24: reflect complete; harvested `reflection-issue-24.md`; archive `d65515cb-77d3-44d3-bcb5-e6abf33e3865`
+  - #23: `7ba27cb7-bd98-48f3-8217-b85cbefed6ec` preflight PASS WITH ADVISORY; build `83b71df0-3468-45b1-b3f8-d94808b09883`
+  - #20: complete; PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/31 open, landing none
 
 ## Next Step
 - Drive each wave 1 worker through natural `/niko` breakpoints.
