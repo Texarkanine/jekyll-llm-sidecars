@@ -8,6 +8,56 @@ RSpec.describe JekyllLlmSidecars::Configuration do
   let(:site_config) { {} }
   let(:site) { instance_double(Jekyll::Site, config: site_config) }
 
+  def warnings_for
+    warnings = []
+    allow(Jekyll.logger).to receive(:warn) { |*args| warnings << args.join(" ") }
+    yield
+    warnings
+  end
+
+  describe "#initialize" do
+    it "warns once about one unknown option" do
+      site_config["llm_sidecars"] = { "include_path" => %w[pages] }
+
+      warnings = warnings_for { configuration }
+
+      expect(warnings.size).to eq(1)
+      expect(warnings.first).to include('"include_path"')
+    end
+
+    it "warns about each unknown option" do
+      site_config["llm_sidecars"] = { "include_path" => %w[pages], "exclude_path" => [] }
+
+      warnings = warnings_for { configuration }
+
+      expect(warnings.size).to eq(2)
+    end
+
+    it "warns once when llm_sidecars is not a mapping" do
+      site_config["llm_sidecars"] = true
+
+      warnings = warnings_for { configuration }
+
+      expect(warnings.size).to eq(1)
+      expect(warnings.first).to include("should be a mapping")
+    end
+
+    it "does not warn when llm_sidecars is missing" do
+      expect(warnings_for { configuration }).to eq([])
+    end
+
+    it "does not warn about any known option" do
+      site_config["llm_sidecars"] = {
+        "create_markdown" => true, "create_llms_txt" => true,
+        "create_llms_full" => false, "include_categories" => true,
+        "include_collections" => true, "include_paths" => %w[pages],
+        "exclude_paths" => []
+      }
+
+      expect(warnings_for { configuration }).to eq([])
+    end
+  end
+
   describe "#markdown" do
     it "defaults to true when llm_sidecars is absent" do
       expect(configuration.markdown).to be true
@@ -97,6 +147,18 @@ RSpec.describe JekyllLlmSidecars::Configuration do
       site_config["llm_sidecars"] = { "include_paths" => ["garden"] }
 
       expect(configuration.include).to eq(["garden"])
+    end
+
+    it "keeps a repeated label only once" do
+      site_config["llm_sidecars"] = { "include_paths" => %w[pages posts posts] }
+
+      expect(configuration.include).to eq(%w[pages posts])
+    end
+
+    it "keeps first-seen order for non-adjacent repeats" do
+      site_config["llm_sidecars"] = { "include_paths" => %w[posts pages posts garden pages] }
+
+      expect(configuration.include).to eq(%w[posts pages garden])
     end
 
     it "wraps one include name in an array" do
