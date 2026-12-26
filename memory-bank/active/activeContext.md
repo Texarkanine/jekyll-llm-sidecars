@@ -1,11 +1,13 @@
 # Active Context
 
 ## Current Task: Rework issue-28 CI YAML assert
-**Phase:** COMPLEXITY-ANALYSIS - COMPLETE
+**Phase:** BUILD - COMPLETE
 
 ## What Was Done
-- Classified this rework as Level 1. It is a single-component CI bug: YAML treats ` #{expected}` as a comment, so `Assert Jekyll version` is truncated and `Test Jekyll 4.4.0` never runs RSpec.
-- Intent is confirmed. Surviving findings are in `.scratch/pr-33-judge.md`; both items are `fix in this PR`.
+- Rebased `fix/issue-28` onto `origin/main` after PRs #31 and #32.
+- Reproduced the bug: YAML parsed the unquoted `Assert Jekyll version` `run` scalar as a truncated command ending at `abort("expected`.
+- Put the full command in a `|` block. The parsed value now includes `#{expected}` and `#{Jekyll::VERSION}`.
+- Local suite: 179 examples, 0 failures. RuboCop: no offenses.
 
 ## Next Step
-- Load the Level 1 workflow and build the YAML fix.
+- Commit the fix, then run Level 1 QA.
