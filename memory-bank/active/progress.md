@@ -84,3 +84,14 @@ Operate GitHub issues #28, #24, #23, #20, and #19 as a Level 4 wave with non-dra
 * Decisions made
     - Landing `none`: leave PR #34 open for the Director to merge
     - Wave 1 is complete. #19 stays paused until PR #33, PR #32, and PR #34 merge into `main`
+
+## 2026-12-25 - POST-PR REWORK - IN-PROGRESS
+
+* Work completed
+    - Confirmed PR #31 and PR #32 merged into `main`
+    - PR #33 CI failure: `Test Jekyll 4.4.0` (`Assert Jekyll version` YAML quoting)
+    - Launched `/pr-feedback-judge` worker `b9300932-4941-46b8-9371-4634ed3b3bdb` for PR #33 feedback and that CI failure
+    - Launched `/niko` rework worker `583e22cf-5b07-4f85-894d-3d208caedb41` for PR #34 finding `discussion_r5057989933`
+* Decisions made
+    - PR #33 rework waits for the judge report
+    - #19 stays paused until PR #33 and PR #34 merge

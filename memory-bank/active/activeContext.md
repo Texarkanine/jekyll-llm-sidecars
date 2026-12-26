@@ -3,7 +3,7 @@
 * Task ID: various-issues
 
 ## Current Task: various-issues
-**Phase:** WAVE 1 - COMPLETE; WAVE 2 PAUSED
+**Phase:** POST-PR REWORK - IN-PROGRESS
 
 ## What Was Done
 - Director approved the wave: #28, #24, #23, #20, then #19. Non-draft PRs. Landing none.
@@ -21,6 +21,7 @@
   - #20: complete; PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/31 open, landing none
 
 ## Next Step
-- Wait for the Director to merge PR #33 (#28), PR #32 (#24), and PR #34 (#23) into `main`.
-- PR #31 (#20) is also open; #19 does not depend on it.
-- After those three merges, provision the #19 worktree from `origin/main` and launch its worker on Gemini Neon.
+- Drive PR #33 judge worker `b9300932-4941-46b8-9371-4634ed3b3bdb`, then `/niko` rework for surviving findings and the CI failure.
+- Drive PR #34 rework worker `583e22cf-5b07-4f85-894d-3d208caedb41`.
+- PR #31 and PR #32 are merged. #19 stays paused until PR #33 and PR #34 merge into `main`.
+- After those merges, provision the #19 worktree from `origin/main` and launch its worker on Gemini Neon.
