@@ -53,6 +53,16 @@ Add 100% line coverage enforcement and `bundle exec mutant run` to the `Test` jo
 * Insights
     - `Jekyll::Convertible#[]` checks `self.class::ATTRIBUTES_FOR_LIQUID` on the concrete page subclass, so `item.data[key]` and `item[key]` are genuinely distinguishable behaviors.
 
+## 2026-12-26 - PLAN (REVISION 3) - COMPLETE
+
+* Work completed
+    - Incorporated third Preflight `FAIL (fixable)` finding into `memory-bank/active/tasks.md`.
+    - Kept `item.data["date"]` bracket access in `Preamble.meta_line` and replaced the `KeyError` test with a `Preamble.call` spec verifying Jekyll front matter defaults on a `Jekyll::PageWithoutAFile` subclass without an explicit `"date"` key.
+* Decisions made
+    - Keep `Preamble.meta_line` production code unchanged (`item.data["date"]` and `item.data["author"]`); only `Generator#corpus_text` and `Preamble.call` remain Bucket A simplifications (4 survivors), while 12 survivors are killed by observing specs.
+* Insights
+    - `Hash#fetch` bypasses Jekyll's `data.default_proc` for configured front matter defaults, so `item.data["date"]` and `item.data.fetch("date")` have distinct runtime behavior on real Jekyll sites.
+
 ## 2026-12-26 - PREFLIGHT - COMPLETE
 
 - Result: `FAIL (fixable)` in `.preflight-status`.
@@ -64,3 +74,9 @@ Add 100% line coverage enforcement and `bundle exec mutant run` to the `Test` jo
 - Result: `FAIL (fixable)` in `.preflight-status`.
 - Confirmed the revised plan keeps both guards and limits the coverage flag to the main `Test` job. Reproduced two remaining regressions in plan unit 2: the category accessor change can replace the archive URL for a generated page, and the date accessor change raises for a currently supported generated page with stored post metadata.
 - On local Ruby 3.4.7 with locked gems, all 192 RSpec examples passed at 100% line coverage, a partial run still exited 0 at 84.62%, RuboCop was clean, and targeted Mutant reproduced all 16 survivors with no timeouts.
+
+## 2026-12-26 - PREFLIGHT RECHECK 2 - COMPLETE
+
+- Result: `FAIL (fixable)` in `.preflight-status`.
+- The second plan revision resolved the stored-versus-Liquid accessor findings. Reproduced a remaining regression in plan unit 2: a generated post with no explicit `"date"` key currently gets its date from Jekyll's front matter defaults and builds a sidecar, but `data.fetch("date")` raises `KeyError`. Keep bracket access and plan an observing default-date example to kill that mutant.
+- Baseline RSpec passed all 192 examples at 100% line coverage, a partial run still exited 0 at 84.62%, RuboCop was clean, and targeted Mutant reproduced all 16 survivors across 10 subjects with zero timeouts. No plan steps were changed.
