@@ -53,4 +53,13 @@ Align the gemspec Ruby and Jekyll minimums with CI so "supported" means a combin
     - Use a `fix:` commit for the raised Jekyll minimum.
     - Leave CI floor values hardcoded; deriving them from the gemspec is extra machinery this issue does not need.
 
+## 2026-12-25 - PREFLIGHT - COMPLETE
+
+* Result: `PASS WITH ADVISORY`
+* Work completed
+    - Re-validated revised `memory-bank/active/tasks.md` against codebase reality, TDD requirements, Bundler behavior, and `.rubocop.yml`.
+    - Confirmed all three previous findings were resolved: Unit 1 updates the gemspec and refreshes `Gemfile.lock` before Unit 2; Unit 2 uses `ENV.fetch("JEKYLL_VERSION", "")` which passes RuboCop; Unit 3 configures concrete job-level `JEKYLL_VERSION` and asserts `Jekyll::VERSION` in CI.
+    - Recorded Radical Innovation advisory in `memory-bank/active/.preflight-status`.
+
+
 
