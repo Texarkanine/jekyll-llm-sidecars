@@ -107,4 +107,10 @@ No new technology - validation not required. Verified SimpleCov 1.3.2 supports `
 - [x] Pre-Mortem complete
 - [x] Preflight
 - [x] Build
-- [ ] QA
+- [x] QA — PASS
+
+## QA Findings
+
+- Both gates are scoped to `Test` with a 30-minute job timeout. Neither compatibility job nor the release workflow changed.
+- The production simplifications preserve the documented output and the nine new examples observe the planned edge cases without adding mutation ignores.
+- Independent verification passed: 201 RSpec examples and 100% locked line coverage, partial-suite exits 2 with enforcement and 0 without, 201 examples on Ruby 3.3.11/Jekyll 4.4.0, RuboCop clean, and all 3029 mutations killed with no timeouts. First hosted-run timing on `ruby:3.4.11` remains unverified.
