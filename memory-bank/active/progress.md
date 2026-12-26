@@ -81,3 +81,12 @@ Render excerpt Liquid in `llms.txt` notes with the same rules as sidecar bodies,
 * Insights
     - Jekyll 4.4 `render_with_liquid?` inspects `item.content`, so a `Body.render` example must put Liquid in the document body even when it renders a different string
     - Preflight advisories that name a specific fixture should be checked against the current spec file before build
+
+## 2026-12-25 - ARCHIVE - IN PROGRESS
+
+* Work completed
+    - Reflection is complete; archive phase started
+* Decisions made
+    - Archive as a bug fix: excerpt Liquid leaked into `llms.txt` notes and notes kept trailing whitespace
+* Insights
+    - None yet; archive document not written
