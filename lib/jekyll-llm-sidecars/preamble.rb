@@ -9,10 +9,9 @@ module JekyllLlmSidecars
     # @param item [Jekyll::Page, Jekyll::Document]
     # @return [String]
     def self.call(item)
-      lines = ["# #{Summary.line(item).name}", ""]
+      heading = "# #{Summary.line(item).name}\n\n"
       meta = meta_line(item)
-      lines << meta << "" if meta
-      "#{lines.join("\n")}\n"
+      meta ? "#{heading}#{meta}\n\n" : heading
     end
 
     def self.meta_line(item)

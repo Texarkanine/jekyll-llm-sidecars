@@ -73,6 +73,19 @@ Add 100% line coverage enforcement and `bundle exec mutant run` to the `Test` jo
 * Insights
     - Preflight confirmed that an in-memory run with `minimum_coverage line: 100` and `CoberturaFormatter` exits 2 on a partial suite.
 
+## 2026-12-26 - BUILD - COMPLETE
+
+* Work completed
+    - Unit 1: Added `generated_page` helper in `spec/support/site_fixtures.rb` and 9 observing examples across `spec/body_spec.rb`, `spec/preamble_spec.rb`, `spec/scope_spec.rb`, and `spec/summary_spec.rb`, killing all 12 missing-test survivors across 8 subjects.
+    - Unit 2: Simplified `Generator#corpus_text` (`row.scope.title`) and `Preamble.call` (direct heading/meta concatenation), killing the remaining 4 survivors across 2 subjects.
+    - Unit 3: Added `minimum_coverage line: 100 if ENV.fetch("ENFORCE_COVERAGE", nil) == "1"` in `spec/spec_helper.rb`; verified exit 2 on partial suite with `ENFORCE_COVERAGE=1 CI=true`, exit 0 on partial suite locally, and exit 0 on full suite.
+    - Unit 4: Added `timeout-minutes: 30`, `ENFORCE_COVERAGE: "1"` on `Run tests`, and `Run Mutant` (`bundle exec mutant run`) to the `test` (`Test`) job only in `.github/workflows/ci.yaml`.
+    - Verified full suite: RSpec 201 examples / 0 failures / 100.0% line coverage (415/415), RuboCop 0 offenses, full Mutant 3029/3029 kills (100.00%, 0 alive, 0 timeouts).
+* Decisions made
+    - Built strictly to the Preflight-approved plan with zero deviations and zero `config/mutant.yml` ignore additions.
+* Insights
+    - Full Mutant runtime dropped to 118.68s (1285.59s killtime, ~5.4 min on 4-vCPU `ubuntu-latest`), leaving >5x headroom inside `timeout-minutes: 30`.
+
 ## 2026-12-26 - PREFLIGHT - COMPLETE
 
 - Result: `FAIL (fixable)` in `.preflight-status`.

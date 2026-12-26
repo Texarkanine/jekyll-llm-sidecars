@@ -7,6 +7,7 @@ unless defined?(Mutant)
   # Configure coverage formatter for CI environments (Codecov)
   SimpleCov.start do
     formatter SimpleCov::Formatter::CoberturaFormatter if ENV["CI"]
+    minimum_coverage line: 100 if ENV.fetch("ENFORCE_COVERAGE", nil) == "1"
 
     skip "spec/"
     skip "vendor/"

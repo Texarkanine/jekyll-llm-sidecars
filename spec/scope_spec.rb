@@ -88,6 +88,15 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       expect(scoped_paths([later_path, earlier_path])).to eq(%w[a.md b.md])
     end
 
+    # Falls back to epoch ordering when a page subclass returns a truthy date that does not respond to to_time.
+    it "falls back to epoch when a page subclass date does not respond to to_time" do
+      site = build_site({})
+      page = generated_page(site, name: "a.md") { def date = "2020-01-05" }
+      dated = instance_double(Jekyll::Document, relative_path: "b.md", date: Time.new(2020, 1, 2))
+
+      expect(scoped_paths([page, dated])).to eq(%w[b.md a.md])
+    end
+
     it "orders entries newest date first, then by relative path" do
       site = build_site(
         "_posts/2020-01-03-beta.md" => page_body(title: "Beta"),
@@ -185,6 +194,19 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       )
 
       expect(scopes_for(site).map(&:path_prefix)).to eq(["/"])
+    end
+
+    # Builds category scopes from stored item.data["categories"] rather than subclass Liquid attributes.
+    it "reads categories from stored data rather than Liquid attributes" do
+      site = build_site({}, "llm_sidecars" => { "include_categories" => true })
+      page = generated_page(
+        site,
+        data: { "title" => "Generated", "categories" => ["stored-category"] },
+        liquid_attributes: ["categories"]
+      ) { def categories = ["liquid-category"] }
+      site.pages << page
+
+      expect(scopes_for(site).map(&:path_prefix)).to eq(["/", "/category/stored-category/"])
     end
 
     it "adds no collection scope when collections are off" do

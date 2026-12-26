@@ -241,5 +241,25 @@ RSpec.describe JekyllLlmSidecars::Summary do
 
       expect(line_for(item).notes).to eq("<em>Hi</em>")
     end
+
+    # Skips Body.render when the excerpt is blank instead of running Liquid on whitespace.
+    it "does not render Liquid for a blank excerpt" do
+      allow(JekyllLlmSidecars::Body).to receive(:render).and_call_original
+      item = item_from({ "_posts/2020-01-03-alpha.md" => "---\n---\nIgnored.\n" }, name: "alpha.md")
+      item.data["excerpt"] = " \n "
+
+      expect(line_for(item).notes).to be_nil
+      expect(JekyllLlmSidecars::Body).not_to have_received(:render)
+    end
+
+    # Returns nil notes (not empty string) when excerpt Liquid renders to whitespace.
+    it "omits notes when excerpt Liquid renders to whitespace" do
+      item = item_from(
+        { "_posts/2020-01-03-alpha.md" => "---\n---\n{% assign unused = 1 %}\n" },
+        name: "alpha.md"
+      )
+
+      expect(line_for(item).notes).to be_nil
+    end
   end
 end

@@ -14,6 +14,21 @@ RSpec.describe JekyllLlmSidecars::Body do
       expect { described_class.call(page) }.to raise_error(Liquid::UndefinedVariable)
     end
 
+    # Raises Liquid::UndefinedVariable with line_number 2 and "(line 2)" when
+    # strict_variables fails on the second line of the source body.
+    it "includes the line number when strict_variables raises on a later line" do
+      site = build_site(
+        { "marked.md" => "---\ntitle: T\n---\nfirst line\n{{ nosuch }}\n" },
+        "liquid" => { "strict_variables" => true }
+      )
+      page = site.pages.find { |candidate| candidate.name == "marked.md" }
+
+      expect { described_class.call(page) }.to raise_error(Liquid::UndefinedVariable) do |error|
+        expect(error.line_number).to eq(2)
+        expect(error.message).to include("(line 2)")
+      end
+    end
+
     it "raises when strict_filters is on and a filter is missing" do
       site = build_site(
         { "marked.md" => "---\ntitle: T\n---\n{{ 'x' | not_a_filter }}\n" },

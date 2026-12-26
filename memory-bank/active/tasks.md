@@ -106,5 +106,5 @@ No new technology - validation not required. Verified SimpleCov 1.3.2 supports `
 - [x] Technology validation complete
 - [x] Pre-Mortem complete
 - [x] Preflight
-- [ ] Build
+- [x] Build
 - [ ] QA
