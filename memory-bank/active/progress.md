@@ -29,3 +29,21 @@ Add 100% line coverage enforcement and `bundle exec mutant run` to the `Test` jo
 * Insights
     - `Jekyll::Document#[]` directly delegates to `data[key]`, and `"categories"` is absent from `Jekyll::Page::ATTRIBUTES_FOR_LIQUID`, explaining why `item.data[...]` mutated to `item[...]` survived in `Preamble.meta_line` and `ScopeBuilder#category_names`.
     - `Summary.notes` survivor caught a real gap: an excerpt whose Liquid renders to whitespace must produce `nil` notes rather than `""`.
+
+## 2026-12-26 - PLAN (REVISION) - COMPLETE
+
+* Work completed
+    - Incorporated Preflight `FAIL (fixable)` findings into `memory-bank/active/tasks.md`.
+    - Reclassified `Preamble.post?` and `Scope#entry_time` from Bucket A (guard removal) to Bucket B (keep guards and add `Jekyll::PageWithoutAFile` subclass tests).
+    - Scoped SimpleCov `minimum_coverage line: 100` to `ENFORCE_COVERAGE=1` on the `Test` job's `Run tests` step so compatibility matrix jobs and gem publish are unaffected.
+* Decisions made
+    - Keep `item.collection&.label` and `date.respond_to?(:to_time)` to preserve plugin-generated `Jekyll::PageWithoutAFile` subclass compatibility.
+    - Use `ENFORCE_COVERAGE: "1"` on the `Test` job's `Run tests` step rather than coupling coverage failure to `ENV["CI"]`.
+* Insights
+    - Preflight caught that real `Jekyll::PageWithoutAFile` subclasses can respond to `collection` with `nil` or `date` with a non-convertible string.
+
+## 2026-12-26 - PREFLIGHT - COMPLETE
+
+- Result: `FAIL (fixable)` in `.preflight-status`.
+- Reproduced two regressions in the proposed simplifications: a generated Jekyll page with a nil collection and a string date builds on the baseline, but the proposed collection and date expressions raise. Replan both guards as missing-test cases before Build.
+- Confirmed baseline CI-mode RSpec at 100% line coverage (192 examples), RuboCop with no offenses, and six live mutations with no timeouts on the four planned missing-test subjects.

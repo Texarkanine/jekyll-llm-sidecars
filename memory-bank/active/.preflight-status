@@ -1,0 +1,13 @@
+FAIL (fixable)
+
+## Findings
+
+- **Must fix — plan unit 2, `Preamble.post?`:** Removing `&.` assumes every page or document that responds to `collection` returns a collection. A real `Jekyll::PageWithoutAFile` subclass with `collection` returning `nil` currently generates a Markdown sidecar with an H1 and no post metadata. The proposed lookup raises `NoMethodError` on `.label` and aborts generation. The suite already treats Jekyll page subclasses as supported (`spec/generator_spec.rb`). Keep nil-safe behavior and add a `Preamble.call` example that observes the unchanged sidecar header on this input to kill the unsafe mutant.
+- **Must fix — plan unit 2, `Scope#entry_time`:** `if date` is not equivalent to `if date.respond_to?(:to_time)` on supported page subclasses. The same real generated page, with a truthy string returned from its `date` accessor, currently sorts without error using the epoch fallback; the proposed call raises `NoMethodError` on `.to_time`. Keep the conversion check and verify fallback ordering through `Scope.new` in `spec/scope_spec.rb` with a generated page and an entry whose date distinguishes the fallback. Reclassify both guard removals as missing observed behaviors, not redundant code.
+
+The Level 2 prerequisites and test-first ordering are present. The remaining planned changes have concrete implementation and verification steps. On the locked Ruby and gem versions, CI-mode RSpec ran 192 examples at 100% line coverage (416/416), the single-file CI-mode RSpec baseline exited 0 at 84.62%, and RuboCop reported no offenses. Targeted runs of all ten planned subjects reproduced all 16 survivors (six in the missing-test group, ten in the simplification group), with no timeouts. The locked Liquid version reports the expected line-2 error.
+
+## Advisory
+
+- `ENV["CI"]` applies the line-coverage gate to both PR compatibility jobs and the gem-publish job as well as `Test`. If enforcement is intended only in `Test`, use a dedicated environment flag on that job's RSpec step and keep `CI` responsible for Cobertura formatting. If the wider gate is intentional, verify those callers explicitly.
+- **Structural option:** Add a reusable generated-page fixture to `spec/support/site_fixtures.rb` for the Jekyll page extension contract. Feed it directly through `Preamble.call` and `Scope.new` to kill mutants on the right subjects, then use it in the existing generator integration test to assert both index order and sidecar content. This captures the compatibility boundary once without introducing a production adapter or duplicating fixture setup.
