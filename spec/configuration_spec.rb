@@ -149,6 +149,18 @@ RSpec.describe JekyllLlmSidecars::Configuration do
       expect(configuration.include).to eq(["garden"])
     end
 
+    it "keeps a repeated label only once" do
+      site_config["llm_sidecars"] = { "include_paths" => %w[pages posts posts] }
+
+      expect(configuration.include).to eq(%w[pages posts])
+    end
+
+    it "keeps first-seen order for non-adjacent repeats" do
+      site_config["llm_sidecars"] = { "include_paths" => %w[posts pages posts garden pages] }
+
+      expect(configuration.include).to eq(%w[posts pages garden])
+    end
+
     it "wraps one include name in an array" do
       site_config["llm_sidecars"] = { "include_paths" => "garden" }
 
