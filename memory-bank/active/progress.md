@@ -85,3 +85,16 @@ Align the gemspec Ruby and Jekyll minimums with CI so "supported" means a combin
     - Generated QA report in `memory-bank/active/.qa-validation-status` and updated `memory-bank/active/tasks.md`.
 * Findings
     - All semantic checks passed with zero blocking issues.
+
+## 2026-12-25 - REFLECT - COMPLETE
+
+* Work completed
+    - Wrote `memory-bank/active/reflection/reflection-issue-28.md`.
+    - Reconciled persistent memory bank files.
+* Decisions made
+    - productContext: skip — product use cases and constraints did not change.
+    - systemPatterns: skip — no architecture or naming contract changed.
+    - techContext: skip — the Jekyll floor pointer was already updated during build; CI job names belong in the workflow file.
+* Insights
+    - Probe claimed floors before planning a support-matrix change. The gemspec floor is the intersection of supported Ruby and Jekyll versions.
+
