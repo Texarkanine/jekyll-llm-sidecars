@@ -1,0 +1,1 @@
+Unquoted GitHub Actions run: scalars treat space-then-hash as a YAML comment, so Ruby #{...} in a one-line run is truncated; quote the scalar or use a | block.

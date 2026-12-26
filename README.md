@@ -22,7 +22,7 @@ Language models read Markdown more easily than HTML pages full of navigation, st
 ## Requirements
 
 - Ruby 3.3 or later
-- Jekyll 4
+- Jekyll 4.4.0 or later, below 5.0
 
 ## Installation
 

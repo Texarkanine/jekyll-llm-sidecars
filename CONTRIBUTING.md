@@ -5,6 +5,7 @@
 ### Prerequisites
 
 - Ruby 3.3 or higher
+- Jekyll 4.4.0 or later, below 5.0
 - Bundler
 
 ### Clone and Setup
