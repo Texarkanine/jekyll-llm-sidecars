@@ -93,5 +93,6 @@ Operate GitHub issues #28, #24, #23, #20, and #19 as a Level 4 wave with non-dra
     - Launched `/pr-feedback-judge` worker `b9300932-4941-46b8-9371-4634ed3b3bdb` for PR #33 feedback and that CI failure
     - Launched `/niko` rework worker `583e22cf-5b07-4f85-894d-3d208caedb41` for PR #34 finding `discussion_r5057989933`
 * Decisions made
-    - PR #33 rework waits for the judge report
+    - PR #33 judge: both items `fix in this PR`; launched `/niko` rework worker `07334180-71e8-450d-bae4-86fe8c524767`
+    - PR #33 rework complete; CI green; landing `none` on https://github.com/Texarkanine/jekyll-llm-sidecars/pull/33
     - #19 stays paused until PR #33 and PR #34 merge

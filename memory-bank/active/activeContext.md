@@ -15,13 +15,13 @@
   - #23: `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/issue-23` (`fix/issue-23`)
   - #20: `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/issue-20` (`fix/issue-20`)
 - Initial `/niko` workers launched for wave 1:
-  - #28: complete; PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/33 open, landing none
-  - #24: complete; PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/32 open, landing none
+  - #28: rework complete; PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/33 open, CI green, landing none
+  - #24: complete; PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/32 merged
   - #23: complete; PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/34 open, landing none
-  - #20: complete; PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/31 open, landing none
+  - #20: complete; PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/31 merged
 
 ## Next Step
-- Drive PR #33 judge worker `b9300932-4941-46b8-9371-4634ed3b3bdb`, then `/niko` rework for surviving findings and the CI failure.
-- Drive PR #34 rework worker `583e22cf-5b07-4f85-894d-3d208caedb41`.
+- PR #33 rework complete; CI green; mergeable. Landing none. Waiting on the Director to merge.
+- PR #34 rework `/niko` complete; harvested `reflection-issue-23-rework.md`; archive worker `3ce57c25-d8c2-45dd-9305-2118ef153ea3`.
 - PR #31 and PR #32 are merged. #19 stays paused until PR #33 and PR #34 merge into `main`.
 - After those merges, provision the #19 worktree from `origin/main` and launch its worker on Gemini Neon.
