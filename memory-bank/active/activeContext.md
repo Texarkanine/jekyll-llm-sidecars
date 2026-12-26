@@ -2,5 +2,5 @@
 
 - **Current Task:** Align gemspec support claims with CI for issue #28
 - **Phase:** PLAN - COMPLETE
-- **What Was Done:** Planned a Level 2 change: keep Ruby `>= 3.3.0`, raise Jekyll to `>= 4.4.0`, add CI jobs for Ruby 3.3 with the lockfile and for Jekyll 4.4.0, and match README and CONTRIBUTING to the gemspec.
+- **What Was Done:** Revised the Level 2 plan after preflight `FAIL (fixable)`: gemspec and lockfile update come first, `Gemfile` uses `ENV.fetch`, the Jekyll 4.4.0 CI job asserts `Jekyll::VERSION`, docs keep the `< 5.0` bound, and the implementation commit is `fix:`.
 - **Next Step:** Spawn preflight. Do not start Build until preflight returns PASS or PASS WITH ADVISORY.

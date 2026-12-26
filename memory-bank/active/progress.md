@@ -30,3 +30,27 @@ Align the gemspec Ruby and Jekyll minimums with CI so "supported" means a combin
     - Jekyll 4.3.3 can pass this suite on Ruby 3.3, but it is not a valid floor while Ruby 3.4 is supported.
     - A fresh gem resolve on Ruby 3.4 can fail to load `bigdecimal` after `google-protobuf` 4.37.0. That is outside this issue; the main job keeps the lockfile.
 
+## 2026-12-25 - PREFLIGHT - COMPLETE
+
+* Result: `FAIL (fixable)`
+* Work completed
+    - Validated `memory-bank/active/tasks.md` against codebase reality, Bundler lockfile behavior, and `.rubocop.yml`.
+    - Recorded findings and advisories in `memory-bank/active/.preflight-status`.
+* Findings requiring plan fixes
+    - Unit 1 runs `bundle install` before Unit 2 edits `jekyll-llm-sidecars.gemspec`, leaving `Gemfile.lock` stale with `jekyll (>= 4.0, < 5.0)`.
+    - Unit 1 step 2 specifies `ENV["JEKYLL_VERSION"]`, which fails RuboCop `Style/FetchEnvVar` on `Gemfile`.
+    - Unit 3 step 3 leaves the `test-jekyll-4-4-0` install sequence conditional and omits a `Jekyll::VERSION` assertion in CI.
+
+## 2026-12-25 - PLAN - COMPLETE
+
+* Work completed
+    - Revised `memory-bank/active/tasks.md` to address the three fixable preflight findings.
+* Decisions made
+    - Edit the gemspec and refresh `Gemfile.lock` before the `Gemfile` override work.
+    - Read `JEKYLL_VERSION` with `ENV.fetch("JEKYLL_VERSION", "")`.
+    - Make the Jekyll 4.4.0 CI job assert `Jekyll::VERSION`.
+    - Keep `< 5.0` in README and CONTRIBUTING.
+    - Use a `fix:` commit for the raised Jekyll minimum.
+    - Leave CI floor values hardcoded; deriving them from the gemspec is extra machinery this issue does not need.
+
+
