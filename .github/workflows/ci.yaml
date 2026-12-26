@@ -54,6 +54,7 @@ jobs:
       - name: Install dependencies
         run: bundle install
       - name: Assert Jekyll version
-        run: bundle exec ruby -e 'require "jekyll"; expected = ENV.fetch("JEKYLL_VERSION"); abort("expected #{expected}, got #{Jekyll::VERSION}") unless Jekyll::VERSION == expected'
+        run: |
+          bundle exec ruby -e 'require "jekyll"; expected = ENV.fetch("JEKYLL_VERSION"); abort("expected #{expected}, got #{Jekyll::VERSION}") unless Jekyll::VERSION == expected'
       - name: Run tests
         run: bundle exec rspec
