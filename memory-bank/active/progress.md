@@ -28,3 +28,25 @@ Keep the full `Assert Jekyll version` command in CI YAML so `Test Jekyll 4.4.0` 
 * Insights
     - `JEKYLL_VERSION=4.4.0 bundle exec` can rewrite `Gemfile.lock`; restore the lockfile after a local pin
 
+## 2026-12-25 - QA - COMPLETE
+
+* Work completed
+    - Reviewed commit `65c786b` and the full `origin/main..HEAD` diff against `projectbrief.md` and `tasks.md`
+    - Verified local `YAML.load_file` parsing of `.github/workflows/ci.yaml`, `bundle exec rspec` (179 examples, 0 failures, 100.00% coverage), and `bundle exec rubocop` (29 files, 0 offenses)
+    - Verified `fix/issue-28` is rebased onto current `origin/main` (`8f8ed48`) and all PR #33 checks pass, including `Test Jekyll 4.4.0` installing Jekyll 4.4.0, asserting `Jekyll::VERSION`, and passing all 179 examples
+    - Recorded `PASS` in `memory-bank/active/.qa-validation-status`
+* Decisions made
+    - Issued QA PASS with one non-blocking advisory noting that the post-commit push checklist item in `tasks.md` was left unchecked despite `7cbc0d2` having been pushed and verified green
+
+## 2026-12-25 - LEVEL 1 WRAP-UP - COMPLETE
+
+* Work completed
+    - Confirmed `Test Jekyll 4.4.0` ran the full assert command and then `bundle exec rspec` (179 examples, 0 failures)
+    - Confirmed PR #33 checks `ruby-version`, `Test`, `Test Ruby 3.3`, and `Test Jekyll 4.4.0` all passed
+    - Reconciled persistent memory-bank files; no updates needed
+* Decisions made
+    - Left productContext, systemPatterns, and techContext unchanged: this rework repaired CI YAML quoting and did not change the product, architecture, or Jekyll floor already recorded there
+* Insights
+    - GitHub Actions executed the `|` block command in full, including `#{expected}` and `#{Jekyll::VERSION}`
+
+
