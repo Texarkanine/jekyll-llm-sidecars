@@ -1,1 +1,0 @@
-llms.txt H2s: Posts, Pages, then other collections. Category blockquote is Category: name. Collection blockquote is Collection: label. Notes newlines become a space. Newest date, then path. Devblog plugin requires jekyll/llms and calls Jekyll::Llms; this gem was Jekyll::LlmsTxt.

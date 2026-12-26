@@ -28,3 +28,13 @@ Rework PR #34 so public hrefs keep reserved encodings such as `%3F` while still 
 * Insights
     - `Jekyll::URL.escape_path` cannot be used after unescape when the path may contain reserved encodings such as `%3F`
     - Full-suite mutant survivors sit in files this rework did not change and that match `origin/main`
+
+## 2026-12-25 - QA - COMPLETE
+
+* Work completed
+    - Reviewed the href rework against the brief: PASS
+    - Re-ran the suite, RuboCop, and mutant on `#href_path` and `#absolute`
+* Decisions made
+    - The duplicate `token` branches in `#href_path` are advisory and do not require another build
+* Insights
+    - A raw `?` in a permalink now publishes as `%3F`, which matches the decoded destination file name
