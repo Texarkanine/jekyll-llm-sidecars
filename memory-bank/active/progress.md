@@ -69,3 +69,12 @@ Write sidecars to decoded destination paths so escaped URLs resolve, keep public
     - Removed-source rebuild runs `site.reset`, `site.read`, `site.generate`, and `site.cleanup`
 * Insights
     - After write-path decode, generate-time occupation is still observable through the alternate tag and the source page's index link
+
+## 2026-12-25 - PREFLIGHT - COMPLETE
+
+* Work completed
+    - Validated the third plan revision against the code; `.preflight-status` first line is `FAIL (fixable)`
+* Decisions made
+    - Return to planning for one missing test: escaping of fallback page URLs (HTML or occupied pages)
+* Insights
+    - `Jekyll::URL.escape_path` leaves `?` unescaped, so unescape-then-escape turns a literal `%3F` into `?`

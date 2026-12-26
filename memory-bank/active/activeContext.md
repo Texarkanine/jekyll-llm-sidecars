@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current Task: Sidecar paths for escaped URLs (issue #23)
-**Phase:** PLAN - COMPLETE
+**Phase:** PREFLIGHT - COMPLETE (FAIL (fixable))
 
 ## What Was Done
 - Second preflight returned `FAIL (fixable)` because the removed-source rebuild example did not re-read the site
