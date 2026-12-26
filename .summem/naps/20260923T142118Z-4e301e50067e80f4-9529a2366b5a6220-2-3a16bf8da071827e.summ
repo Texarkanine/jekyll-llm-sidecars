@@ -1,0 +1,1 @@
+llms.txt link text is Jekyll's stored title, else the filename. Notes are description, else Jekyll's excerpt, else omitted; do not titleize or invent an excerpt. Default exclude is /README.md, /CHANGELOG.md, /404.html, and /assets/**; a configured exclude list replaces it.

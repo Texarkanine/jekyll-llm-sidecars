@@ -69,3 +69,15 @@ Render excerpt Liquid in `llms.txt` notes with the same rules as sidecar bodies,
     - PASS: acceptable as-is with no blocking findings and no advisories
 * Insights
     - Double rendering (excerpt note plus sidecar body) is the preflight-accepted cost; separate rendering mirrors Jekyll's own excerpt model
+
+## 2026-12-25 - REFLECT - COMPLETE
+
+* Work completed
+    - Wrote `memory-bank/active/reflection/reflection-issue-24.md`
+    - Updated `memory-bank/systemPatterns.md` so excerpt notes share `Body.render` with the body slot, and so `render_with_liquid?` is documented as a check on `item.content`
+    - Left `productContext.md` and `techContext.md` unchanged
+* Decisions made
+    - Shared `Body.render` is the design that would have been chosen from the start; slicing a rendered body would not match Jekyll's excerpt
+* Insights
+    - Jekyll 4.4 `render_with_liquid?` inspects `item.content`, so a `Body.render` example must put Liquid in the document body even when it renders a different string
+    - Preflight advisories that name a specific fixture should be checked against the current spec file before build
