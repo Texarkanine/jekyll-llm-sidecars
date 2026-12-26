@@ -1,12 +1,13 @@
 # Active Context
 
 ## Current Task: issue-23 rework — preserve reserved href encodings
-**Phase:** COMPLEXITY-ANALYSIS - COMPLETE
+**Phase:** BUILD - COMPLETE
 
 ## What Was Done
-- Rebased `fix/issue-23` onto `origin/main` after PRs #31 and #32 merged.
-- Treated the Director finding on PR #34 as approved rework intent.
-- Classified the rework as Level 1: a single-component href bug in `Generator#absolute`.
+- Rebased onto `origin/main`.
+- Added a generator example that fails when `%3F` becomes a query `?` in public hrefs.
+- Replaced unescape-then-`escape_path` with `href_path`, which keeps reserved encodings and still escapes spaces and non-ASCII.
+- Suite, RuboCop, and mutant on rewritten subjects are green.
 
 ## Next Step
-- Load the Level 1 workflow and build the fix test-first.
+- Spawn Level 1 QA.

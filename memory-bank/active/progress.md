@@ -15,3 +15,16 @@ Rework PR #34 so public hrefs keep reserved encodings such as `%3F` while still 
     - Destination decoding stays as shipped; only public href escaping changes
 * Insights
     - `Jekyll::URL.escape_path(Jekyll::URL.unescape_path("/a%3Fb/"))` yields `/a?b/` because `escape_path` leaves `?` unescaped
+
+## 2026-12-25 - BUILD - COMPLETE
+
+* Work completed
+    - Added a generator example for `permalink: /a%3Fb/` that asserts the decoded sidecar file and `%3F` public hrefs
+    - Replaced the unescape-then-escape href round-trip with `Generator#href_path`
+    - Recorded in `systemPatterns.md` that href escaping keeps reserved encodings
+* Decisions made
+    - Href escaping preserves existing `%HH` sequences instead of decoding and re-encoding the path
+    - Destination decoding is unchanged
+* Insights
+    - `Jekyll::URL.escape_path` cannot be used after unescape when the path may contain reserved encodings such as `%3F`
+    - Full-suite mutant survivors sit in files this rework did not change and that match `origin/main`

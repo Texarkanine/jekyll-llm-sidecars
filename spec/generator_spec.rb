@@ -528,6 +528,25 @@ RSpec.describe JekyllLlmSidecars::Generator do
       end
     end
 
+    # A permalink that encoded '?' as %3F must keep that encoding in public
+    # hrefs. Unescaping then calling URL.escape_path turns %3F into a query '?'.
+    it "keeps a reserved percent-encoding in sidecar links when the permalink encoded a question mark" do
+      site = process_site(
+        {
+          "_layouts/default.html" => layout,
+          "a.md" => "---\nlayout: default\npermalink: /a%3Fb/\n---\nPage body.\n"
+        },
+        "url" => "https://example.com"
+      )
+      href = "https://example.com/a%3Fb/index.md"
+      head = read_dest(site, "/a?b/index.html")[%r{<head>.*?</head>}m]
+
+      expect(File.exist?(File.join(site.dest, "a?b/index.md"))).to be true
+      expect(read_dest(site, "/llms.txt")).to include("](#{href})")
+      expect(read_dest(site, "/llms.txt")).not_to include("](https://example.com/a?b/index.md)")
+      expect(head).to include(%(<link rel="alternate" type="text/markdown" href="#{href}">))
+    end
+
     it "writes a decoded sidecar and escaped links when the source name has a space" do
       site = process_site(
         {

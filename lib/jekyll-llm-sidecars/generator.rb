@@ -146,8 +146,21 @@ module JekyllLlmSidecars
     end
 
     def absolute(site, path)
-      escaped = Jekyll::URL.escape_path(Jekyll::URL.unescape_path(path))
-      "#{site.config["url"]}#{site.config["baseurl"]}#{escaped}"
+      "#{site.config["url"]}#{site.config["baseurl"]}#{href_path(path)}"
+    end
+
+    # Percent-encodes a public href path without decoding reserved sequences
+    # such as %3F. Raw spaces and non-ASCII characters are still escaped.
+    def href_path(path)
+      path.gsub(/%[0-9A-Fa-f]{2}|./) do |token|
+        if token.length == 3
+          token
+        elsif token.match?(%r{\A[A-Za-z0-9\-._~!$&'()*+,;=:@/]\z})
+          token
+        else
+          token.bytes.map { |byte| format("%%%02X", byte) }.join
+        end
+      end
     end
   end
 end
