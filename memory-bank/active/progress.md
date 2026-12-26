@@ -78,3 +78,14 @@ Write sidecars to decoded destination paths so escaped URLs resolve, keep public
     - Return to planning for one missing test: escaping of fallback page URLs (HTML or occupied pages)
 * Insights
     - `Jekyll::URL.escape_path` leaves `?` unescaped, so unescape-then-escape turns a literal `%3F` into `?`
+
+## 2026-12-25 - PLAN - COMPLETE
+
+* Work completed
+    - Added the fallback HTML link example and tightened occupied-path and state-reset observers
+* Decisions made
+    - Observe fallback escaping with `two.html` at `permalink: /a b.html`
+    - Assert the café source index entry by link text and URL together
+    - Treat a permalink containing `%3F` as out of scope
+* Insights
+    - After href escaping, the occupant index entry also ends in `/caf%C3%A9.md`, so a whole-file exclusion cannot pass

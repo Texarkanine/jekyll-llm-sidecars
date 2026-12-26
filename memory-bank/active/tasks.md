@@ -13,14 +13,15 @@ Write each sidecar at Jekyll's decoded destination path, emit escaped public sid
 - Escaped space URL: process `my page.md` → file exists at `_site/my page.md`, `_site/my%20page.md` does not exist, `llms.txt` links `https://example.com/my%20page.md`, and the HTML alternate tag uses that same escaped href
 - Escaped non-ASCII URL: process `café.md` → file exists at `_site/café.md`, `_site/caf%C3%A9.md` does not exist, `llms.txt` links `https://example.com/caf%C3%A9.md`, and the HTML alternate tag uses that same escaped href
 - Permalink literal with spaces and non-ASCII: process `a.md` with `permalink: /my café/` → sidecar file at `_site/my café/index.md`, and `llms.txt` plus the alternate tag use `https://example.com/my%20caf%C3%A9/index.md`
-- Occupied decoded sidecar path: source `café.md` with no permalink, plus a separate `occ.html` with `permalink: /café.md` → plugin warns once, leaves `_site/café.md` as the HTML occupant, writes no `_site/caf%C3%A9.md` sidecar, adds no alternate tag on the café page, and the café source page's `llms.txt` entry does not link `/caf%C3%A9.md`. Assert the café source page specifically, because the occupant also gets its own index entry ending `/café.md`
+- Fallback HTML page URL: process `two.html` with `permalink: /a b.html` → `llms.txt` links `https://example.com/a%20b.html`
+- Occupied decoded sidecar path: source `café.md` with no permalink, plus a separate `occ.html` with `permalink: /café.md` → plugin warns once, leaves `_site/café.md` as the HTML occupant, writes no `_site/caf%C3%A9.md` sidecar, adds no alternate tag on the café HTML page, and the café source page's index entry is `[café.md](https://example.com/caf%C3%A9.html)` rather than a sidecar link. Do not assert `llms.txt` lacks `/caf%C3%A9.md` as a whole file, because the occupant's own entry uses that escaped path
 - Existing occupied plain path: `permalink: /about.md` → current occupied-path example stays green
 - Rebuild keep: after `site.process` for `my page.md`, run `site.generate` then `site.cleanup` with no write → `_site/my page.md` still exists. Observe keep this way, because a later write would recreate the file even with an empty keep list. Use a root-level file, because the cleaner removes whole directories that hold no Jekyll file
 - Rebuild obsolete encoded leftover: plant `_site/my%20page.md`, then `generate` plus `cleanup` → that encoded file is gone
 - Rebuild obsolete decoded sidecar: remove `my page.md` from source, then `site.reset`, `site.read`, `site.generate`, and `site.cleanup` → `_site/my page.md` is gone. `generate` alone does not re-read source, so the deleted page would otherwise stay in memory
 - Write uses the generate-time decision: occupied sidecar rows are omitted from stored files; `Hooks.write` writes those files and does not rebuild a site-destination set
 - Unified state: `Hooks.inject`, `Hooks.keep_destinations`, and `Hooks.write` read one module-level `BuildState`; generate does not call `site.instance_variable_set`; clean still keeps current plugin destinations when the hook receives only the obsolete-path list
-- State reset: after a successful build, a later `build_site` that never generates still makes `Hooks.write` and `Hooks.inject` no-op, including under random example order
+- State reset: after a successful build, delete leftover dest files, then a later `build_site` that never generates still makes `Hooks.write` write nothing. `Hooks.inject` is not an observer here, because stored hrefs are keyed by the previous site's page objects
 - Nil stored build: cleanup with nil state still deletes leftovers
 - Plain sidecar regression: existing generator and hooks examples for `/about.md`, post sidecars, and occupied `/about.md` stay green
 
@@ -43,9 +44,9 @@ Each executable step writes only the tests that step's production change will ma
 
 - Files: `spec/hooks_spec.rb`, `spec/generator_spec.rb`, `lib/jekyll-llm-sidecars/generator.rb`, `lib/jekyll-llm-sidecars/hooks.rb`
 
-1. Stub tests: add empty examples for `my page.md`, `café.md`, and `permalink: /my café/`
+1. Stub tests: add empty examples for `my page.md`, `café.md`, `permalink: /my café/`, and HTML `permalink: /a b.html`
 2. Stub interface: none
-3. Write tests and run red: assert decoded dest files, no encoded leftover files, and escaped `llms.txt` plus alternate hrefs. Current code writes encoded source-name sidecars and leaves permalink hrefs unescaped, so these examples fail
+3. Write tests and run red: assert decoded dest files, no encoded leftover files, escaped sidecar hrefs, and the escaped HTML fallback link `https://example.com/a%20b.html`. Current code writes encoded source-name sidecars and leaves permalink hrefs unescaped, so these examples fail
 4. Write code and run green: in `Hooks.write`, join dest with `Jekyll::URL.unescape_path`. Escape hrefs in `Generator#absolute`. Decoding the write path also decodes the current write-time occupation check, because both use the same `dest_path`. Do not yet change `Generator#generate`'s occupation comparison or the keep list
 
 ### 2. Occupied decoded sidecar path — executable
@@ -54,7 +55,7 @@ Each executable step writes only the tests that step's production change will ma
 
 1. Stub tests: add an empty occupied-path example with source `café.md` and occupant `occ.html` at `permalink: /café.md`
 2. Stub interface: none
-3. Write tests and run red: after step 1, write-time occupation may already preserve the occupant and skip the encoded sidecar write. The examples still fail on the café HTML alternate tag and the café source page's `llms.txt` sidecar link, which come from generate. Do not use a single `café.md` with `permalink: /café.md`; that case is already detected today
+3. Write tests and run red: after step 1, write-time occupation may already preserve the occupant and skip the encoded sidecar write. The examples still fail on the café HTML alternate tag and the café source page's index entry, which should be `[café.md](https://example.com/caf%C3%A9.html)`. Do not use a whole-file `llms.txt` exclusion of `/caf%C3%A9.md`. Do not use a single `café.md` with `permalink: /café.md`; that case is already detected today
 4. Write code and run green: compare generate-time occupation using the decoded sidecar destination. Keep the existing `/about.md` occupied example green
 
 ### 3. Rebuild keep and clean for decoded sidecars — executable
@@ -79,7 +80,7 @@ Each executable step writes only the tests that step's production change will ma
 
 - Files: `lib/jekyll-llm-sidecars/generator.rb`, `lib/jekyll-llm-sidecars/hooks.rb`, `lib/jekyll-llm-sidecars.rb`, `spec/hooks_spec.rb`, `memory-bank/systemPatterns.md`
 
-1. Stub tests: retarget the nil-destinations cleanup example; keep the no-stored-build inject/write examples; add an empty example that a later `build_site` without generate does not see the previous build's state
+1. Stub tests: retarget the nil-destinations cleanup example; keep the no-stored-build write example; add an empty reset example that deletes leftover dest files after a prior build, then calls `build_site` and `Hooks.write`
 2. Stub interface: replace `JekyllLlmSidecars.current_destinations` with one accessor holding `BuildState`; `BuildState` holds hrefs and a hash of absolute decoded destination to content
 3. Write tests and run red: cleanup and write examples that assign or clear `current_destinations` fail until they use the unified accessor. The reset example is a guard for the move to module state and may already pass while state still lives on each site
 4. Write code and run green: `Generator#generate` assigns the module accessor and stops calling `site.instance_variable_set`. `Hooks.inject` and `Hooks.write` read that object. `Hooks.keep_destinations` keeps obsolete paths that are keys of `state.files`. Register `:site, :after_reset` to clear the module state, because `Jekyll::Site#initialize` and `#process` both reset before generate. Update the `BuildState` doc comment so it names hrefs and destination files. Update `memory-bank/systemPatterns.md` so it no longer names `current_destinations` or the site ivar
@@ -130,6 +131,8 @@ No new technology - validation not required. Destination decode uses `Jekyll::UR
 - A removed-source example that skips `reset` and `read` would keep the deleted page in memory: re-read before generate
 - Unifying state without `:after_reset` would make no-build examples order-dependent: clear state on reset
 - Specs that only assert `llms.txt` links would pass while files still land at encoded names: step 1 asserts both the decoded file and the escaped link
+- Escaping only sidecar hrefs would leave HTML fallback links broken: step 1 includes `permalink: /a b.html`
+- Accept that `escape_path(unescape_path("/a%3Fb.md"))` becomes `/a?b.md`; that permalink spelling is out of scope
 
 ## Status
 

@@ -1,11 +1,11 @@
 # Active Context
 
 ## Current Task: Sidecar paths for escaped URLs (issue #23)
-**Phase:** PREFLIGHT - COMPLETE (FAIL (fixable))
+**Phase:** PLAN - COMPLETE
 
 ## What Was Done
-- Second preflight returned `FAIL (fixable)` because the removed-source rebuild example did not re-read the site
-- Revised the plan: removed-source uses `reset`, `read`, `generate`, `cleanup`; red-test wording matches what actually fails; href escaping lives in `Generator#absolute`
+- Third preflight returned `FAIL (fixable)` because fallback page-link escaping had no test
+- Added the HTML `permalink: /a b.html` behavior and step 1 example, tightened occupied-path and state-reset assertions, and recorded the `%3F` permalink spelling as out of scope
 
 ## Next Step
 - Re-run Level 2 preflight on the revised plan
