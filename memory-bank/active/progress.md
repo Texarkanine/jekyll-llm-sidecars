@@ -16,3 +16,14 @@ Resolve all 19 surviving Mutant mutations across `JekyllLlmSidecars::Census` and
     - `Census#warn_unwritable_collections` still called `@configuration.include.uniq.each` even though PR #36 moved `.uniq` into `Configuration#include`.
     - `Configuration#initialize` lost Mutant selection of `#markdown`'s Hash subclass example when PR #36 added `describe "#initialize"`.
     - `self.inspect` survived in both `warn_unknown_labels` and `warn_unknown_keys` because `self` holds `@configuration`/`@block` containing the inspected key string and the specs only checked `include('"post"')` / `include('"include_path"')`.
+
+## 2026-12-26 - PLAN - COMPLETE
+
+* Work completed
+    - Authored full Level 2 implementation plan, TDD behavior list, survivor triage table, Challenges & Mitigations, and Pre-Mortem in `memory-bank/active/tasks.md`.
+    - Updated `memory-bank/active/projectbrief.md` with the Director's Mutant ignore bar and updated `memory-bank/active/activeContext.md`.
+* Decisions made
+    - Kill all 19 survivors without adding any `config/mutant.yml` ignores: 17 via observing specs (Bucket B) in `spec/configuration_spec.rb` and `spec/census_spec.rb`, and 2 via removing redundant `.uniq` (Bucket A) in `lib/jekyll-llm-sidecars/census.rb`.
+    - Leave `lib/jekyll-llm-sidecars/configuration.rb` unchanged since both `block.is_a?(Hash)` checks are clean and directly observed by a single Hash subclass example in `describe "#initialize"`.
+* Insights
+    - Capturing raw `args` arrays in `warnings_for` (instead of `args.join(" ")`) allows asserting exact `[topic, message]` tuples cleanly, killing dropped-topic, `nil`-topic, empty-topic, `self.inspect`, `self.class`, `block`, and `nil` interpolation mutations in one shot.
