@@ -1,6 +1,6 @@
 # Active Context
 
 - **Current Task:** Align gemspec support claims with CI for issue #28
-- **Phase:** COMPLEXITY-ANALYSIS - COMPLETE
-- **What Was Done:** Classified as Level 2. The work is a contained CI, gemspec, and docs alignment with a design choice between testing the oldest allowed versions and raising the minimums.
-- **Next Step:** Load the Level 2 workflow and run the plan phase.
+- **Phase:** PLAN - COMPLETE
+- **What Was Done:** Planned a Level 2 change: keep Ruby `>= 3.3.0`, raise Jekyll to `>= 4.4.0`, add CI jobs for Ruby 3.3 with the lockfile and for Jekyll 4.4.0, and match README and CONTRIBUTING to the gemspec.
+- **Next Step:** Spawn preflight. Do not start Build until preflight returns PASS or PASS WITH ADVISORY.
