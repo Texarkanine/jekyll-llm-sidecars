@@ -145,5 +145,54 @@ RSpec.describe JekyllLlmSidecars::Preamble do
 
       expect(text).to eq("# Note\n\n")
     end
+
+    # Accepts a String subclass for a post author and formats "YYYY-MM-DD - <author>".
+    it "joins a post date and a string-subclass author" do
+      site = build_site("_posts/2020-01-04-named.md" => "---\ntitle: Named\n---\nBody\n")
+      post = site.posts.docs.first
+      post.data["author"] = Class.new(String).new("niko")
+
+      expect(described_class.call(post)).to eq("# Named\n\n2020-01-04 - niko\n\n")
+    end
+
+    # Omits the meta line without raising when a page subclass responds to collection with nil.
+    it "omits the meta line on a page subclass whose collection is nil" do
+      site = build_site({})
+      page = generated_page(site, data: { "title" => "Generated" }) { def collection = nil }
+
+      expect(described_class.call(page)).to eq("# Generated\n\n")
+    end
+
+    # Reads post date and author from stored item.data rather than subclass Liquid attributes.
+    it "reads date and author from stored data rather than Liquid attributes" do
+      site = build_site({})
+      posts = site.posts
+      page = generated_page(
+        site,
+        data: { "title" => "Generated", "date" => Time.utc(2020, 1, 4), "author" => "stored-author" },
+        liquid_attributes: %w[date author]
+      ) do
+        define_method(:collection) { posts }
+        define_method(:date) { Time.utc(1999, 1, 1) }
+        define_method(:author) { "liquid-author" }
+      end
+
+      expect(described_class.call(page)).to eq("# Generated\n\n2020-01-04 - stored-author\n\n")
+    end
+
+    # Resolves a post date through Jekyll's configured front matter defaults when data has no explicit date key.
+    it "reads a post date from Jekyll front matter defaults" do
+      site = build_site(
+        {},
+        "defaults" => [
+          { "scope" => { "path" => "" }, "values" => { "date" => Time.utc(2020, 1, 4), "author" => "Default Writer" } }
+        ]
+      )
+      posts = site.posts
+      page = generated_page(site, data: { "title" => "Generated" }) { define_method(:collection) { posts } }
+
+      expect(page.data.key?("date")).to be false
+      expect(described_class.call(page)).to eq("# Generated\n\n2020-01-04 - Default Writer\n\n")
+    end
   end
 end

@@ -47,6 +47,20 @@ module SiteFixtures
       #{body}
     MARKDOWN
   end
+
+  def generated_page(site, name: "generated.md", data: {}, liquid_attributes: [], &block)
+    subclass = Class.new(Jekyll::PageWithoutAFile)
+    unless liquid_attributes.empty?
+      subclass.const_set(
+        :ATTRIBUTES_FOR_LIQUID,
+        (Jekyll::Page::ATTRIBUTES_FOR_LIQUID + liquid_attributes).freeze
+      )
+    end
+    subclass.class_eval(&block) if block
+    page = subclass.new(site, site.source, "", name)
+    page.data.merge!(data)
+    page
+  end
 end
 
 RSpec.configure do |config|

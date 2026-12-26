@@ -68,7 +68,7 @@ module JekyllLlmSidecars
     def corpus_text(row)
       blocks = ordered_entries(row.entries).map { |entry| corpus_block(entry) }
       body = blocks.join("\n\n")
-      title = row.scope.title.to_s
+      title = row.scope.title
       return body if title.empty?
 
       "# #{title}\n\n#{body}"

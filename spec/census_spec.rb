@@ -33,7 +33,7 @@ RSpec.describe JekyllLlmSidecars::Census do
 
     def warnings_for
       warnings = []
-      allow(Jekyll.logger).to receive(:warn) { |*args| warnings << args.join(" ") }
+      allow(Jekyll.logger).to receive(:warn) { |*args| warnings << args }
       yield
       warnings
     end
@@ -86,8 +86,9 @@ RSpec.describe JekyllLlmSidecars::Census do
 
       warnings = warnings_for { census_for(site) }
 
-      expect(warnings.size).to eq(1)
-      expect(warnings.first).to include('"post"')
+      expect(warnings).to eq(
+        [["Jekyll LLM Sidecars:", 'Unknown include_paths label "post"; no such collection, it will be ignored']]
+      )
     end
 
     it "does not warn about pages and real collections" do

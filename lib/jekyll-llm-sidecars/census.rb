@@ -56,7 +56,7 @@ module JekyllLlmSidecars
     end
 
     def warn_unwritable_collections
-      @configuration.include.uniq.each do |name|
+      @configuration.include.each do |name|
         collection = @site.collections[name]
         next unless collection
         next if collection.write?

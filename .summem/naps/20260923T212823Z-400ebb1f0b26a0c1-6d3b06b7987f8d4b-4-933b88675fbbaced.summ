@@ -1,0 +1,1 @@
+Dest writes use post_write + clean hook; census reads collection.docs. Page#dir is URL dest dir, not source dir. Jekyll 4.4 skips Liquid without tags; nil Page path crashes normalize_path. Clear global scope_builders around specs to avoid order leaks.

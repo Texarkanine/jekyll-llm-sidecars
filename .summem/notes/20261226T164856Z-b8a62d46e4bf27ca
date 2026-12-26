@@ -1,0 +1,1 @@
+SimpleCov enforces 100% line coverage only when ENFORCE_COVERAGE=1 (set on CI Test job); plain bundle exec rspec keeps single-file TDD runs passing.

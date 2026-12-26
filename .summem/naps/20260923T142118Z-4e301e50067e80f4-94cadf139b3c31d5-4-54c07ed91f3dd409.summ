@@ -1,1 +1,0 @@
-llms.txt title is stored title else filename; notes description else excerpt else omitted. Default exclude /README.md /CHANGELOG.md /404.html /assets/**. H2s Posts, Pages, then collections. Notes newlines become spaces. Newest date, then path. Was Jekyll::LlmsTxt.

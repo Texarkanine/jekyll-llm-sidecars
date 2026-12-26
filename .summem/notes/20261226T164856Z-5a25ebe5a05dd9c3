@@ -1,0 +1,1 @@
+Jekyll Page#[] dispatches through subclass ATTRIBUTES_FOR_LIQUID and Hash#fetch bypasses data.default_proc, so metadata lookups keep item.data[...] bracket access.
