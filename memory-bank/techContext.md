@@ -1,6 +1,6 @@
 # Tech Context
 
-Jekyll 4 plugin. The `jekyll` dependency is `>= 4.0`, `< 5.0` in `jekyll-llm-sidecars.gemspec`. Ruby is pinned in `.ruby-version`.
+Jekyll 4 plugin. The `jekyll` dependency is `>= 4.4.0`, `< 5.0` in `jekyll-llm-sidecars.gemspec`. Ruby is pinned in `.ruby-version`.
 
 ## Environment Setup
 

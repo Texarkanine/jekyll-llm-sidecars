@@ -29,3 +29,31 @@ jobs:
         run: bundle exec rspec
       - name: Run Rubocop
         run: bundle exec rubocop
+
+  test-ruby-3-3:
+    name: "Test Ruby 3.3"
+    runs-on: ubuntu-latest
+    container:
+      image: "ruby:3.3"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install dependencies
+        run: bundle install
+      - name: Run tests
+        run: bundle exec rspec
+
+  test-jekyll-4-4-0:
+    name: "Test Jekyll 4.4.0"
+    runs-on: ubuntu-latest
+    container:
+      image: "ruby:3.3"
+    env:
+      JEKYLL_VERSION: "4.4.0"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install dependencies
+        run: bundle install
+      - name: Assert Jekyll version
+        run: bundle exec ruby -e 'require "jekyll"; expected = ENV.fetch("JEKYLL_VERSION"); abort("expected #{expected}, got #{Jekyll::VERSION}") unless Jekyll::VERSION == expected'
+      - name: Run tests
+        run: bundle exec rspec

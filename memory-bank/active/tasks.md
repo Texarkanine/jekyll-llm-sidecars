@@ -122,6 +122,6 @@ A fresh resolve of Jekyll 4.4.0 on Ruby 3.4.7 failed with `cannot load such file
 - [x] Implementation plan complete
 - [x] Technology validation complete
 - [x] Pre-Mortem complete
-- [ ] Preflight
-- [ ] Build
+- [x] Preflight
+- [x] Build
 - [ ] QA

@@ -61,5 +61,19 @@ Align the gemspec Ruby and Jekyll minimums with CI so "supported" means a combin
     - Confirmed all three previous findings were resolved: Unit 1 updates the gemspec and refreshes `Gemfile.lock` before Unit 2; Unit 2 uses `ENV.fetch("JEKYLL_VERSION", "")` which passes RuboCop; Unit 3 configures concrete job-level `JEKYLL_VERSION` and asserts `Jekyll::VERSION` in CI.
     - Recorded Radical Innovation advisory in `memory-bank/active/.preflight-status`.
 
+## 2026-12-25 - BUILD - COMPLETE
+
+* Work completed
+    - Raised `jekyll` in `jekyll-llm-sidecars.gemspec` to `>= 4.4.0`, `< 5.0` and refreshed `Gemfile.lock`.
+    - Added `JEKYLL_VERSION` override in `Gemfile` using `ENV.fetch`.
+    - Added CI jobs `Test Ruby 3.3` and `Test Jekyll 4.4.0`. The main `Test` job is unchanged.
+    - Updated README, CONTRIBUTING, and `memory-bank/techContext.md`.
+    - Ran the suite on the default Ruby with the lockfile, on Ruby 3.3.11 with the lockfile, and on Ruby 3.3.11 with Jekyll 4.4.0. Each run: 157 examples, 0 failures. RuboCop clean.
+* Decisions made
+    - Built to plan. Left the Radical Innovation advisory unimplemented.
+* Insights
+    - `JEKYLL_VERSION=4.4.0 bundle install` resolves Jekyll 4.4.0 from the committed lockfile.
+
+
 
 

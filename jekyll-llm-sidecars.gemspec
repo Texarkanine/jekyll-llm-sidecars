@@ -29,7 +29,7 @@ Gem::Specification.new do |spec|
   ]
   spec.require_paths = ["lib"]
 
-  spec.add_dependency "jekyll", ">= 4.0", "< 5.0"
+  spec.add_dependency "jekyll", ">= 4.4.0", "< 5.0"
 
   spec.add_development_dependency "mutant", "~> 0.16"
   spec.add_development_dependency "mutant-rspec", "~> 0.16"
