@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    jekyll-llm-sidecars (0.3.1)
+    jekyll-llm-sidecars (0.3.2)
       jekyll (>= 4.4.0, < 5.0)
 
 GEM
