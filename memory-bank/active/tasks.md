@@ -155,3 +155,4 @@ No new technology - validation not required. Destination decode uses `Jekyll::UR
 - [x] Preflight
 - [x] Build
 - [x] QA
+- [x] Reflect

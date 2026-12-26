@@ -123,3 +123,15 @@ Write sidecars to decoded destination paths so escaped URLs resolve, keep public
     - PASS WITH ADVISORY: all requirements and acceptance criteria are met with no blocking defects
 * Insights
     - Non-blocking advisories noted: unused `_site` parameter and stale `@param site` comment on `Hooks.write`, inline `<head>` regex in `spec/hooks_spec.rb:214` bypassing the `head` helper, broad `send{selector=destination}` Mutant ignore in `config/mutant.yml` (structurally valid per Jekyll 4 `in_dest_dir`), and the standalone comment in `Generator#site_destinations`
+
+## 2026-12-25 - REFLECT - COMPLETE
+
+* Work completed
+    - Wrote `memory-bank/active/reflection/reflection-issue-23.md`
+    - Recorded the URL-form versus decoded-destination path-layer contract in `memory-bank/systemPatterns.md`
+* Decisions made
+    - Reflection is complete; next phase is archive
+    - Left `productContext.md` and `techContext.md` unchanged: the product picture and test-process pointers still hold
+* Insights
+    - Jekyll URL space and destination space are different layers; generate is the translation point that shipped, and a row that stored both `url` and `dest` would have been the foundational shape
+    - Preflight's four plan revisions were tests that could not fail; after that, build and QA needed no rework
