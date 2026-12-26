@@ -1,0 +1,1 @@
+Jekyll floor is 4.4.0: 4.0 cannot configure on Ruby 3.3, and 4.3 cannot load on Ruby 3.4 without csv. CI tests Ruby 3.3 and JEKYLL_VERSION=4.4.0; the main Test job stays on Gemfile.lock.
