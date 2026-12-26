@@ -50,3 +50,12 @@ Write sidecars to decoded destination paths so escaped URLs resolve, keep public
 * Insights
     - A `café.md` page whose own permalink is `/café.md` is already treated as occupied on current code
     - Permalink `/my café/` currently writes `_site/my café/index.md` and links the unescaped URL
+
+## 2026-12-25 - PREFLIGHT - COMPLETE
+
+* Work completed
+    - Validated the revised plan against the code; `.preflight-status` first line is `FAIL (fixable)`
+* Decisions made
+    - Return to planning for one test recipe: the removed-source rebuild example needs `site.reset` and `site.read` before `generate`
+* Insights
+    - `Jekyll::Site#generate` does not re-read source, so a deleted page stays in `site.pages` until reset and read
