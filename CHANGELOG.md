@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.2](https://github.com/Texarkanine/jekyll-llm-sidecars/compare/v0.3.1...v0.3.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **census:** skip documents Jekyll does not write ([#31](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/31)) ([8f8ed48](https://github.com/Texarkanine/jekyll-llm-sidecars/commit/8f8ed4818d277925f950ce62313a3f45ef6ed326))
+* Dedupe repeated include_paths labels and warn on config typos ([#36](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/36)) ([04694d1](https://github.com/Texarkanine/jekyll-llm-sidecars/commit/04694d11c8975ac1c8bade711950a381c51500db))
+* **docs:** land capstone archive for recent wave of updates ([#39](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/39)) ([7d7501a](https://github.com/Texarkanine/jekyll-llm-sidecars/commit/7d7501aacf88522670564acdc3a2a125769ee9f9))
+* raise Jekyll minimum to 4.4.0 and test oldest supported versions ([#33](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/33)) ([d5ec722](https://github.com/Texarkanine/jekyll-llm-sidecars/commit/d5ec7229c911f7e0acb356d4d39ae54ee1749498))
+* render excerpt Liquid in llms.txt notes and strip whitespace ([#32](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/32)) ([f6a6b98](https://github.com/Texarkanine/jekyll-llm-sidecars/commit/f6a6b9800c0eda7f43908167bd7851334a92dee0))
+* write sidecars at decoded destination paths ([#34](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/34)) ([e93b205](https://github.com/Texarkanine/jekyll-llm-sidecars/commit/e93b20582949fddfd9e9a6e30a34f0a902d9a791))
+
 ## [0.3.1](https://github.com/Texarkanine/jekyll-llm-sidecars/compare/v0.3.0...v0.3.1) (2026-12-18)
 
 
