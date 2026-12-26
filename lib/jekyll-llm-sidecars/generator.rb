@@ -2,10 +2,10 @@
 
 module JekyllLlmSidecars
   class << self
-    attr_accessor :current_destinations
+    attr_accessor :build_state
   end
 
-  # Census, scopes, and rendered destination files for one site build.
+  # Href targets and destination files for one site build.
   class BuildState
     def initialize(hrefs:, files:)
       @hrefs = hrefs
@@ -31,20 +31,24 @@ module JekyllLlmSidecars
       rows = Manifest.build(configuration, scopes, entries)
       sidecar_rows = rows.select { |row| row.kind == :sidecar }
       occupied = site_destinations(site)
-      published = sidecar_rows.reject do |row|
-        occupied.include?(Jekyll.sanitized_path(site.dest, row.path))
+      occupied_sidecars = sidecar_rows.select do |row|
+        occupied.include?(destination_path(site, row.path))
       end
+      occupied_sidecars.each do |row|
+        Jekyll.logger.warn(
+          "Jekyll LLM Sidecars:",
+          "Skipping sidecar #{row.path} because that file already exists"
+        )
+      end
+      published = sidecar_rows - occupied_sidecars
       sidecar_paths = published.to_h { |row| [row.entries.first, row.path] }
       hrefs = published.to_h { |row| [row.entries.first.item, absolute(site, row.path)] }
 
-      files = rows.map { |row| [row.path, render_row(row, site, sidecar_paths)] }
-      JekyllLlmSidecars.current_destinations = files.map do |path, _content|
-        Jekyll.sanitized_path(site.dest, path)
+      kept_rows = rows - occupied_sidecars
+      files = kept_rows.to_h do |row|
+        [destination_path(site, row.path), render_row(row, site, sidecar_paths)]
       end
-      site.instance_variable_set(
-        :@llm_sidecars,
-        BuildState.new(hrefs: hrefs, files: files)
-      )
+      JekyllLlmSidecars.build_state = BuildState.new(hrefs: hrefs, files: files)
     end
 
     private
@@ -131,13 +135,32 @@ module JekyllLlmSidecars
     end
 
     def site_destinations(site)
-      paths = {}
-      site.each_site_file { |item| paths[item.destination(site.dest)] = true }
-      paths
+      destinations = Set.new
+      # Jekyll 4 Site#in_dest_dir ignores destination's dest argument and always prefixes Site#dest.
+      site.each_site_file { |item| destinations << item.destination(site.dest) }
+      destinations
+    end
+
+    def destination_path(site, path)
+      Jekyll.sanitized_path(site.dest, Jekyll::URL.unescape_path(path))
     end
 
     def absolute(site, path)
-      "#{site.config["url"]}#{site.config["baseurl"]}#{path}"
+      "#{site.config["url"]}#{site.config["baseurl"]}#{href_path(path)}"
+    end
+
+    # Percent-encodes a public href path without decoding reserved sequences
+    # such as %3F. Raw spaces and non-ASCII characters are still escaped.
+    def href_path(path)
+      path.gsub(/%[0-9A-Fa-f]{2}|./) do |token|
+        if token.length == 3
+          token
+        elsif token.match?(%r{\A[A-Za-z0-9\-._~!$&'()*+,;=:@/]\z})
+          token
+        else
+          token.bytes.map { |byte| format("%%%02X", byte) }.join
+        end
+      end
     end
   end
 end

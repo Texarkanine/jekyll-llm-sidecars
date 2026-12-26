@@ -8,7 +8,7 @@ module JekyllLlmSidecars
     # @param site [Jekyll::Site]
     # @return [void]
     def self.inject(site)
-      state = site.instance_variable_get(:@llm_sidecars)
+      state = JekyllLlmSidecars.build_state
       return unless state
 
       documents(site).each do |document|
@@ -24,49 +24,33 @@ module JekyllLlmSidecars
     # @param obsolete [Array<String>] absolute destination paths the cleaner will delete
     # @return [void]
     def self.keep_destinations(obsolete)
-      kept = JekyllLlmSidecars.current_destinations
-      return if kept.nil?
+      state = JekyllLlmSidecars.build_state
+      return if state.nil?
 
-      obsolete.delete_if { |path| kept.include?(path) }
+      obsolete.delete_if { |path| state.files.key?(path) }
     end
 
     # @param site [Jekyll::Site]
     # @return [void]
-    def self.write(site)
-      state = site.instance_variable_get(:@llm_sidecars)
+    def self.write(_site)
+      state = JekyllLlmSidecars.build_state
       return unless state
 
-      occupied = site_destinations(site)
-      state.files.each do |path, content|
-        dest_path = Jekyll.sanitized_path(site.dest, path)
-        if sidecar?(path) && occupied.include?(dest_path)
-          Jekyll.logger.warn(
-            "Jekyll LLM Sidecars:",
-            "Skipping sidecar #{path} because that file already exists"
-          )
-          next
-        end
-
+      state.files.each do |dest_path, content|
         FileUtils.mkdir_p(File.dirname(dest_path))
         File.write(dest_path, content, mode: "wb")
       end
     end
 
-    def self.sidecar?(path)
-      path.end_with?(".md")
-    end
-
-    def self.site_destinations(site)
-      paths = {}
-      site.each_site_file { |item| paths[item.destination(site.dest)] = true }
-      paths
-    end
-
     def self.documents(site)
       site.pages + site.documents
     end
-    private_class_method :documents, :sidecar?, :site_destinations
+    private_class_method :documents
   end
+end
+
+Jekyll::Hooks.register(:site, :after_reset) do |_site|
+  JekyllLlmSidecars.build_state = nil
 end
 
 Jekyll::Hooks.register(:site, :post_render) do |site|

@@ -1,0 +1,1 @@
+Manifest row paths stay URL-form. Generate unescapes those paths for destination files and occupation, and escapes them for public hrefs. Write uses the stored decoded keys.

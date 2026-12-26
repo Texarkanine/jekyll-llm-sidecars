@@ -1,0 +1,1 @@
+Mutant ignores Jekyll Utils const spellings; fetch after key?; timeout 30s. Plugin flags are independent. llms-full.txt joins sidecar bodies with one newline, no chomp. Entry.new reuses the document Entry; Census clears the table each build.

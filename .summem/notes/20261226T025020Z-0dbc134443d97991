@@ -1,0 +1,1 @@
+Public hrefs keep reserved percent-encodings such as %3F. Href escaping must not unescape first, because Jekyll::URL.escape_path leaves ? unescaped.
