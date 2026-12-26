@@ -1,0 +1,1 @@
+Jekyll Site#collections is a Hash keyed by collection label. pages is not a key. posts is always present after configuration defaults. Unknown include_paths labels are names that are neither pages nor a collections key.
