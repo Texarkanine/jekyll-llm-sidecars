@@ -17,3 +17,6 @@ matcher:
 mutation:
   # A neutral that runs the generator suite can exceed the 5s default.
   timeout: 30.0
+  ignore_patterns:
+    # Jekyll 4 destination(nil) equals destination(site.dest); ignore that send so the equivalent nil argument is not emitted.
+    - send{selector=destination}

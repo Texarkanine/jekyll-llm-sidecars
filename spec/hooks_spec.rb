@@ -67,18 +67,84 @@ RSpec.describe JekyllLlmSidecars::Hooks do
       expect(File.exist?(leftover)).to be false
     end
 
+    it "keeps a decoded sidecar through cleanup without a later write" do
+      site = process_site(
+        { "my page.md" => "---\ntitle: Spaced\n---\nPage body.\n" },
+        "url" => "https://example.com"
+      )
+      sidecar = File.join(site.dest, "my page.md")
+
+      expect(File.exist?(sidecar)).to be true
+
+      site.generate
+      site.cleanup
+
+      expect(File.exist?(sidecar)).to be true
+    end
+
+    it "deletes a planted encoded leftover sidecar on cleanup" do
+      site = process_site(
+        { "my page.md" => "---\ntitle: Spaced\n---\nPage body.\n" },
+        "url" => "https://example.com"
+      )
+      leftover = File.join(site.dest, "my%20page.md")
+      File.write(leftover, "encoded leftover")
+
+      site.generate
+      site.cleanup
+
+      expect(File.exist?(leftover)).to be false
+    end
+
+    it "deletes a decoded sidecar after its source page is removed" do
+      site = process_site(
+        { "my page.md" => "---\ntitle: Spaced\n---\nPage body.\n" },
+        "url" => "https://example.com"
+      )
+      sidecar = File.join(site.dest, "my page.md")
+
+      expect(File.exist?(sidecar)).to be true
+
+      File.delete(File.join(site.source, "my page.md"))
+      site.reset
+      site.read
+      site.generate
+      site.cleanup
+
+      expect(File.exist?(sidecar)).to be false
+    end
+
     it "deletes an obsolete file when no destinations were recorded" do
       site = process_site(
         { "a.md" => "---\ntitle: A\n---\nA\n" },
         "url" => "https://example.com"
       )
-      JekyllLlmSidecars.current_destinations = nil
+      JekyllLlmSidecars.build_state = nil
       leftover = File.join(site.dest, "old.txt")
       File.write(leftover, "old")
 
       site.cleanup
 
       expect(File.exist?(leftover)).to be false
+    end
+
+    it "writes nothing after a later build_site that never generates" do
+      site = process_site(
+        { "about.md" => page_body(title: "About") },
+        "url" => "https://example.com"
+      )
+      dest_file = File.join(site.dest, "llms.txt")
+
+      expect(File.exist?(dest_file)).to be true
+
+      File.delete(dest_file)
+      File.delete(File.join(site.dest, "about.md"))
+      later = build_site({ "about.md" => page_body(title: "About") }, "url" => "https://example.com")
+
+      described_class.write(later)
+
+      expect(File.exist?(File.join(later.dest, "llms.txt"))).to be false
+      expect(File.exist?(File.join(later.dest, "about.md"))).to be false
     end
 
     it "writes nothing when no build was stored" do
@@ -128,6 +194,31 @@ RSpec.describe JekyllLlmSidecars::Hooks do
 
       expect(head(read_dest(site, "/2020/01/04/later.html")).scan("text/markdown").size).to eq(1)
       expect(head(read_dest(site, "/garden/note.html")).scan("text/markdown").size).to eq(1)
+    end
+
+    it "warns and leaves a decoded sidecar path occupied by another page" do
+      allow(Jekyll.logger).to receive(:warn).and_call_original
+      expect(Jekyll.logger).to receive(:warn).with(
+        "Jekyll LLM Sidecars:", a_string_including("Skipping sidecar")
+      ).once.and_call_original
+
+      site = process_site(
+        {
+          "_layouts/default.html" => layout,
+          "café.md" => "---\nlayout: default\n---\nCafé body.\n",
+          "occ.html" => "---\nlayout: default\npermalink: /café.md\n---\n<p>Occupant</p>\n"
+        },
+        "url" => "https://example.com"
+      )
+      occupant = read_dest(site, "/café.md")
+      cafe_head = read_dest(site, "/café.html")[%r{<head>.*?</head>}m]
+      index = read_dest(site, "/llms.txt")
+
+      expect(occupant).to include("<p>Occupant</p>")
+      expect(occupant).not_to include("Café body.")
+      expect(File.exist?(File.join(site.dest, "caf%C3%A9.md"))).to be false
+      expect(cafe_head).not_to include("text/markdown")
+      expect(index).to include("[café.md](https://example.com/caf%C3%A9.html)")
     end
 
     it "warns and leaves a page that already occupies the sidecar path" do

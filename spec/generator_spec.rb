@@ -527,5 +527,114 @@ RSpec.describe JekyllLlmSidecars::Generator do
         expect(read_dest(site, "/custom/llms.txt")).not_to include("Private note")
       end
     end
+
+    it "writes a decoded sidecar and escaped links when the source name has a space" do
+      site = process_site(
+        {
+          "_layouts/default.html" => layout,
+          "my page.md" => "---\nlayout: default\n---\nPage body.\n"
+        },
+        "url" => "https://example.com"
+      )
+      href = "https://example.com/my%20page.md"
+      head = read_dest(site, "/my page.html")[%r{<head>.*?</head>}m]
+
+      expect(File.exist?(File.join(site.dest, "my page.md"))).to be true
+      expect(File.exist?(File.join(site.dest, "my%20page.md"))).to be false
+      expect(read_dest(site, "/llms.txt")).to include("](#{href})")
+      expect(head).to include(%(<link rel="alternate" type="text/markdown" href="#{href}">))
+    end
+
+    it "writes a decoded sidecar and escaped links when the source name has non-ASCII" do
+      site = process_site(
+        {
+          "_layouts/default.html" => layout,
+          "café.md" => "---\nlayout: default\n---\nPage body.\n"
+        },
+        "url" => "https://example.com"
+      )
+      href = "https://example.com/caf%C3%A9.md"
+      head = read_dest(site, "/café.html")[%r{<head>.*?</head>}m]
+
+      expect(File.exist?(File.join(site.dest, "café.md"))).to be true
+      expect(File.exist?(File.join(site.dest, "caf%C3%A9.md"))).to be false
+      expect(read_dest(site, "/llms.txt")).to include("](#{href})")
+      expect(head).to include(%(<link rel="alternate" type="text/markdown" href="#{href}">))
+    end
+
+    it "writes a decoded sidecar and escaped links for a permalink with spaces and non-ASCII" do
+      site = process_site(
+        {
+          "_layouts/default.html" => layout,
+          "a.md" => "---\nlayout: default\npermalink: /my café/\n---\nPage body.\n"
+        },
+        "url" => "https://example.com"
+      )
+      href = "https://example.com/my%20caf%C3%A9/index.md"
+      head = read_dest(site, "/my café/index.html")[%r{<head>.*?</head>}m]
+
+      expect(File.exist?(File.join(site.dest, "my café/index.md"))).to be true
+      expect(read_dest(site, "/llms.txt")).to include("](#{href})")
+      expect(head).to include(%(<link rel="alternate" type="text/markdown" href="#{href}">))
+    end
+
+    it "escapes a fallback HTML page URL that a permalink left unescaped" do
+      site = process_site(
+        { "two.html" => "---\ntitle: Two\npermalink: /a b.html\n---\n<p>Two</p>\n" },
+        "url" => "https://example.com"
+      )
+
+      expect(read_dest(site, "/llms.txt")).to include("](https://example.com/a%20b.html)")
+    end
+
+    it "warns and leaves a page that already occupies the sidecar path" do
+      allow(Jekyll.logger).to receive(:warn).and_call_original
+      expect(Jekyll.logger).to receive(:warn).with(
+        "Jekyll LLM Sidecars:",
+        "Skipping sidecar /about.md because that file already exists"
+      ).and_call_original
+
+      site = process_site(
+        { "about.md" => "---\npermalink: /about.md\n---\nSource body.\n" },
+        "url" => "https://example.com"
+      )
+      written = read_dest(site, "/about.md")
+
+      expect(written).to include("Source body.")
+      expect(written).not_to include("# about.md")
+      expect(read_dest(site, "/llms.txt")).to include("[about.md](https://example.com/about.md)")
+    end
+
+    it "warns and leaves a decoded sidecar path occupied by another page" do
+      allow(Jekyll.logger).to receive(:warn).and_call_original
+      expect(Jekyll.logger).to receive(:warn).with(
+        "Jekyll LLM Sidecars:", a_string_including("Skipping sidecar")
+      ).once.and_call_original
+
+      site = process_site(
+        {
+          "café.md" => "---\n---\nCafé body.\n",
+          "occ.html" => "---\npermalink: /café.md\n---\n<p>Occupant</p>\n"
+        },
+        "url" => "https://example.com"
+      )
+
+      expect(read_dest(site, "/café.md")).to include("<p>Occupant</p>")
+      expect(File.exist?(File.join(site.dest, "caf%C3%A9.md"))).to be false
+      expect(read_dest(site, "/llms.txt")).to include("[café.md](https://example.com/caf%C3%A9.html)")
+    end
+
+    it "still writes llms.txt when a source file already occupies that destination" do
+      site = process_site(
+        {
+          "llms.txt" => "source index\n",
+          "about.md" => "---\ntitle: About\n---\nAbout body.\n"
+        },
+        "url" => "https://example.com"
+      )
+
+      expect(read_dest(site, "/llms.txt")).to include("[About](https://example.com/about.md)")
+      expect(read_dest(site, "/llms.txt")).not_to include("source index")
+    end
   end
 end

@@ -1,0 +1,1 @@
+Jekyll 4 Site#in_dest_dir ignores destination's dest argument and always prefixes Site#dest, so destination(nil) equals destination(site.dest).

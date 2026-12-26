@@ -1,0 +1,1 @@
+Mutant selects Generator#generate from spec/generator_spec.rb #generate examples only; hooks_spec occupation examples do not kill that subject.

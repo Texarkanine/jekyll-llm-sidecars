@@ -98,3 +98,17 @@ Write sidecars to decoded destination paths so escaped URLs resolve, keep public
     - Proceed to build with the plan unchanged; the advisories are optional
 * Insights
     - A scratch run of steps 1-5 passed the existing suite and the planned examples
+
+## 2026-12-25 - BUILD - COMPLETE
+
+* Work completed
+    - Implemented decoded sidecar destinations, escaped public hrefs, one occupation decision, and one module-level `BuildState`
+    - Full suite: 169 examples, 0 failures, 100% line coverage; RuboCop clean
+    - Mutant on rewritten subjects: `Generator#generate`, `Generator#site_destinations`, `Generator#destination_path`, `Generator#absolute`, `Hooks.*`, and `BuildState` at 100%
+* Decisions made
+    - Store decoded absolute destinations in `BuildState.files`; hooks write those keys and do not decode again
+    - Keep occupation observers in `spec/generator_spec.rb` under `#generate` so Mutant can kill generate mutations
+    - Ignore Mutant `send{selector=destination}` because Jekyll 4 `in_dest_dir` ignores the dest argument
+* Insights
+    - Mutant selects `Generator#generate` from `spec/generator_spec.rb` `#generate` examples only; hooks examples do not kill that subject
+    - Fourteen Mutant survivors in Body, Preamble, Scope, ScopeBuilder, and `Generator#corpus_text` already exist on pre-build HEAD

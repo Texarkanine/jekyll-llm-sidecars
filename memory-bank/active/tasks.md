@@ -40,7 +40,7 @@ Adopt the preflight advisory shape: `BuildState` holds hrefs plus one hash of ab
 
 Each executable step writes only the tests that step's production change will make pass. Do not implement occupation or keep-list decode in the write-path step.
 
-### 1. Decoded sidecar files and escaped links — executable
+### 1. Decoded sidecar files and escaped links — executable (complete)
 
 - Files: `spec/hooks_spec.rb`, `spec/generator_spec.rb`, `lib/jekyll-llm-sidecars/generator.rb`, `lib/jekyll-llm-sidecars/hooks.rb`
 
@@ -49,7 +49,7 @@ Each executable step writes only the tests that step's production change will ma
 3. Write tests and run red: assert decoded dest files, no encoded leftover files, escaped sidecar hrefs, and the escaped HTML fallback link `https://example.com/a%20b.html`. Current code writes encoded source-name sidecars and leaves permalink hrefs unescaped, so these examples fail
 4. Write code and run green: in `Hooks.write`, join dest with `Jekyll::URL.unescape_path`. Escape hrefs in `Generator#absolute`. Decoding the write path also decodes the current write-time occupation check, because both use the same `dest_path`. Do not yet change `Generator#generate`'s occupation comparison or the keep list
 
-### 2. Occupied decoded sidecar path — executable
+### 2. Occupied decoded sidecar path — executable (complete)
 
 - Files: `spec/hooks_spec.rb`, `lib/jekyll-llm-sidecars/generator.rb`, `lib/jekyll-llm-sidecars/hooks.rb`
 
@@ -58,7 +58,7 @@ Each executable step writes only the tests that step's production change will ma
 3. Write tests and run red: after step 1, write-time occupation may already preserve the occupant and skip the encoded sidecar write. The examples still fail on the café HTML alternate tag and the café source page's index entry, which should be `[café.md](https://example.com/caf%C3%A9.html)`. Do not use a whole-file `llms.txt` exclusion of `/caf%C3%A9.md`. Do not use a single `café.md` with `permalink: /café.md`; that case is already detected today
 4. Write code and run green: compare generate-time occupation using the decoded sidecar destination. Keep the existing `/about.md` occupied example green
 
-### 3. Rebuild keep and clean for decoded sidecars — executable
+### 3. Rebuild keep and clean for decoded sidecars — executable (complete)
 
 - Files: `spec/hooks_spec.rb`, `lib/jekyll-llm-sidecars/generator.rb`
 
@@ -67,7 +67,7 @@ Each executable step writes only the tests that step's production change will ma
 3. Write tests and run red: after step 1, process writes `_site/my page.md`, but the keep list still records the encoded path, so cleanup deletes the decoded sidecar and can leave a planted encoded leftover. The removed-source example is not expected to be red after step 1
 4. Write code and run green: record decoded absolute destinations in `JekyllLlmSidecars.current_destinations`. Confirm generate plus cleanup keeps the decoded sidecar and deletes a planted encoded leftover. Confirm reset, read, generate, and cleanup delete the decoded sidecar after the source page is removed
 
-### 4. One occupation decision; write does not recheck — executable
+### 4. One occupation decision; write does not recheck — executable (complete)
 
 - Files: `lib/jekyll-llm-sidecars/generator.rb`, `lib/jekyll-llm-sidecars/hooks.rb`, `spec/hooks_spec.rb`
 
@@ -76,7 +76,7 @@ Each executable step writes only the tests that step's production change will ma
 3. Write tests and run red: occupied examples are already green after step 2; this step preserves that behavior while moving the decision
 4. Write code and run green: decide occupation in `Generator#generate` before hrefs and files are stored; warn there; omit occupied sidecar rows from published hrefs, sidecar link paths, and files to write. `Hooks.write` writes stored files with no second `site_destinations` scan. Delete `Hooks.sidecar?` and `Hooks.site_destinations`. Keep `Generator#site_destinations` as the single occupation source. Dropping the write-time guard accepts the issue's noted `:lowest` race
 
-### 5. One module-reachable BuildState — executable
+### 5. One module-reachable BuildState — executable (complete)
 
 - Files: `lib/jekyll-llm-sidecars/generator.rb`, `lib/jekyll-llm-sidecars/hooks.rb`, `lib/jekyll-llm-sidecars.rb`, `spec/hooks_spec.rb`, `memory-bank/systemPatterns.md`
 
@@ -85,7 +85,7 @@ Each executable step writes only the tests that step's production change will ma
 3. Write tests and run red: cleanup and write examples that assign or clear `current_destinations` fail until they use the unified accessor. The reset example is a guard for the move to module state and may already pass while state still lives on each site
 4. Write code and run green: `Generator#generate` assigns the module accessor and stops calling `site.instance_variable_set`. `Hooks.inject` and `Hooks.write` read that object. `Hooks.keep_destinations` keeps obsolete paths that are keys of `state.files`. Register `:site, :after_reset` to clear the module state, because `Jekyll::Site#initialize` and `#process` both reset before generate. Update the `BuildState` doc comment so it names hrefs and destination files. Update `memory-bank/systemPatterns.md` so it no longer names `current_destinations` or the site ivar
 
-### 6. README sidecar destination contract — prose/policy
+### 6. README sidecar destination contract — prose/policy (complete)
 
 - Files: `README.md`
 - No tests: prose/policy artifact
@@ -93,7 +93,7 @@ Each executable step writes only the tests that step's production change will ma
 1. In the Sidecars section, state that the sidecar file is written at the decoded destination path, matching Jekyll, while `llms.txt` and the alternate tag use the escaped URL
 2. Leave the occupied-path paragraph accurate: occupation is about the destination file Jekyll already wrote
 
-### 7. Suite, lint, and mutation — executable
+### 7. Suite, lint, and mutation — executable (complete)
 
 - Files: touched `lib/` and `spec/` files; `config/mutant.yml` unchanged
 
@@ -142,5 +142,5 @@ No new technology - validation not required. Destination decode uses `Jekyll::UR
 - [x] Technology validation complete
 - [x] Pre-Mortem complete
 - [x] Preflight
-- [ ] Build
+- [x] Build
 - [ ] QA
