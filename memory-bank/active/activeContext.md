@@ -15,7 +15,7 @@
   - #23: `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/issue-23` (`fix/issue-23`)
   - #20: `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/issue-20` (`fix/issue-20`)
 - Initial `/niko` workers launched for wave 1:
-  - #28: `4e565977-5fe5-460c-8fe5-19dd131aaa30`
+  - #28: complete; PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/33 open, landing none
   - #24: complete; PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/32 open, landing none
   - #23: `7ba27cb7-bd98-48f3-8217-b85cbefed6ec` preflight PASS WITH ADVISORY; build `83b71df0-3468-45b1-b3f8-d94808b09883`
   - #20: complete; PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/31 open, landing none

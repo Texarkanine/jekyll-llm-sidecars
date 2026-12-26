@@ -24,7 +24,7 @@ flowchart TD
     I24 --> I19
 ```
 
-- [ ] Operate worker on issue #28 through Playbill DoD
+- [x] Operate worker on issue #28 through Playbill DoD
 - [x] Operate worker on issue #24 through Playbill DoD
 - [ ] Operate worker on issue #23 through Playbill DoD
 - [x] Operate worker on issue #20 through Playbill DoD
