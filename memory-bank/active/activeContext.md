@@ -1,13 +1,15 @@
 # Active Context
 
 **Current Task:** issue-20 — skip documents Jekyll does not write
-**Phase:** COMPLEXITY-ANALYSIS - COMPLETE
+**Phase:** BUILD - COMPLETE
 **Complexity:** Level 1
 
 ## What Was Done
 
-Issue #20 is open, valid, and still reproduces on `main` / `fix/issue-20`. Complexity is Level 1: a bug in census selection, isolated to one component. `Census` includes every document from an `include_paths` collection. `ScopeBuilder` already skips unwritable collections for collection scopes, but root indexes, sidecars, corpora, category scopes, and custom scopes still receive those census entries.
+Census now skips any page or document whose `write?` is false and logs one `Jekyll LLM Sidecars:` warning per listed collection that Jekyll does not write. The issue repro no longer writes `_site/notes/secret.md`, and `llms.txt` / `llms-full.txt` omit the private note. Pages, posts, and `output: true` collections still publish.
+
+RSpec: 165 examples, 0 failures, 100% line coverage. RuboCop: no offenses. Census mutant: 297/297 kills.
 
 ## Next Step
 
-Load the Level 1 workflow and run the Level 1 build phase.
+Level 1 QA.

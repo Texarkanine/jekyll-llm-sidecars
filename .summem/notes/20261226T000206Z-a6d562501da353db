@@ -1,0 +1,1 @@
+Census skips item.write? false and warns once per listed collection whose write? is false. Jekyll has no pages collection, so collections['pages'] is nil.
