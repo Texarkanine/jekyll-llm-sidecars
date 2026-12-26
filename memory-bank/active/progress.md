@@ -69,3 +69,12 @@ Resolve all 19 surviving Mutant mutations across `JekyllLlmSidecars::Census` and
     - Stop at Reflect terminal breakpoint so operator can initiate `/niko-archive`; push `ci/issue-19` so PR #38 CI runs against the green commit.
 * Insights
     - Expression-scoped Mutant selection, raw-tuple warning assertions, and upstream deduplication cleanup were the three recurring patterns across all 19 survivors.
+
+## 2026-12-26 - ARCHIVE - IN PROGRESS
+
+* Work completed
+    - Operator initiated `/niko-archive` after the Reflect terminal breakpoint.
+* Decisions made
+    - Archive the rework as `enhancements/20261226-issue-19-rework.md`. The original issue-19 archive stays at `enhancements/20261226-issue-19.md`.
+* Insights
+    - None yet; archive document is next.

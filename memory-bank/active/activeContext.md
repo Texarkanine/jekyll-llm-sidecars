@@ -6,7 +6,7 @@ Issue 19 Rework — Resolve Post-Rebase Mutant Survivors (`issue-19-rework`)
 
 ## Phase
 
-REFLECT COMPLETE
+ARCHIVE IN PROGRESS
 
 ## What Was Done
 
@@ -16,4 +16,4 @@ REFLECT COMPLETE
 
 ## Next Step
 
-Run `/niko-archive` to create the archive document and finalize the rework (waiting on operator input at the Reflect terminal breakpoint). Push `ci/issue-19` to `origin` so PR #38 goes green.
+Create the archive document, clear ephemeral files, and commit. Push `ci/issue-19` to `origin` so PR #38 goes green.
