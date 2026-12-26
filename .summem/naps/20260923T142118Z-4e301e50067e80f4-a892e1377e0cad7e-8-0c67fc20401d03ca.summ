@@ -1,0 +1,1 @@
+llms.txt: stored title/filename, description/excerpt notes (newlines->spaces), H2s Posts/Pages/collections, newest-date then path; default exclude /README.md /CHANGELOG.md /404.html /assets/**. Mutant 30s timeout; flags independent; Entry.new reuses entry; Census clears.

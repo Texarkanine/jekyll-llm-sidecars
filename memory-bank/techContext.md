@@ -12,6 +12,7 @@ Bundler, configured by `Gemfile` and `jekyll-llm-sidecars.gemspec`.
 
 ## Testing Process
 
-- RSpec: `bundle exec rspec`
+- RSpec: `bundle exec rspec` (`ENFORCE_COVERAGE=1 bundle exec rspec` enforces SimpleCov's 100% line coverage threshold in `spec/spec_helper.rb`)
 - RuboCop: `bundle exec rubocop`, configured in `.rubocop.yml`
 - Mutant 0.17: `bundle exec mutant run`, configured in `config/mutant.yml`. Mutant runs the examples that executed the mutated subject. An assertion in another example group does not kill that subject.
+- CI (`Test` job in `.github/workflows/ci.yaml`): runs `ENFORCE_COVERAGE=1 bundle exec rspec`, `bundle exec rubocop`, and `bundle exec mutant run` on `.ruby-version` and `Gemfile.lock`.

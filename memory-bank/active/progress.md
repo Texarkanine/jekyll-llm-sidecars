@@ -114,3 +114,13 @@ Add 100% line coverage enforcement and `bundle exec mutant run` to the `Test` jo
 
 - Result: `PASS` in `.qa-validation-status`. The reviewed changes preserve documented output and Jekyll behavior, and both coverage gates are scoped to the main `Test` job. No implementation changes are required.
 - Independently verified 201 examples at 100% line coverage on locked dependencies, the expected partial-suite exits, all 201 examples on Ruby 3.3.11/Jekyll 4.4.0, zero RuboCop offenses, and 3029/3029 mutations killed with zero timeouts. GitHub-hosted timing on the pinned Ruby image remains unverified.
+
+## 2026-12-26 - REFLECT - COMPLETE
+
+* Work completed
+    - Authored `memory-bank/active/reflection/reflection-issue-19.md` capturing plan revisions, Preflight/QA outcomes, and technical insights.
+    - Reconciled persistent files: updated `memory-bank/techContext.md` Testing Process; skipped `productContext.md` and `systemPatterns.md` (no changes or new standing contracts).
+* Decisions made
+    - Documented `ENFORCE_COVERAGE=1` and the `Test` job gates in `memory-bank/techContext.md` so future contributors know how the coverage threshold is triggered.
+* Insights
+    - Real `Jekyll::PageWithoutAFile` subclasses make `item.data[...]`, `item[...]`, and `item.data.fetch(...)` distinct behaviors via `ATTRIBUTES_FOR_LIQUID` and `data.default_proc`.
