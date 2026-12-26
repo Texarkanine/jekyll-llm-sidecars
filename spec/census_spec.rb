@@ -31,6 +31,13 @@ RSpec.describe JekyllLlmSidecars::Census do
       described_class.call(site, JekyllLlmSidecars::Configuration.new(site))
     end
 
+    def warnings_for
+      warnings = []
+      allow(Jekyll.logger).to receive(:warn) { |*args| warnings << args.join(" ") }
+      yield
+      warnings
+    end
+
     def deprecation_lines
       Jekyll.logger.log_level = :warn
       Jekyll.logger.messages.clear
@@ -57,6 +64,39 @@ RSpec.describe JekyllLlmSidecars::Census do
       site = build_site(base_files, "collections" => { "garden" => { "output" => true } })
 
       expect(relative_paths(census_for(site))).to eq(["_posts/2020-01-02-hello.md", "about.md"])
+    end
+
+    it "includes each document once when a label is repeated" do
+      site = build_site(
+        base_files,
+        "llm_sidecars" => { "include_paths" => %w[pages posts posts] }
+      )
+
+      paths = relative_paths(census_for(site))
+
+      expect(paths).to eq(paths.uniq)
+      expect(paths).to include("_posts/2020-01-02-hello.md")
+    end
+
+    it "warns once about a repeated unknown include label" do
+      site = build_site(
+        base_files,
+        "llm_sidecars" => { "include_paths" => %w[pages post post] }
+      )
+
+      warnings = warnings_for { census_for(site) }
+
+      expect(warnings.size).to eq(1)
+      expect(warnings.first).to include('"post"')
+    end
+
+    it "does not warn about pages and real collections" do
+      site = build_site(
+        base_files,
+        "llm_sidecars" => { "include_paths" => %w[pages posts] }
+      )
+
+      expect(warnings_for { census_for(site) }).to eq([])
     end
 
     it "skips an include name that is not a collection" do
