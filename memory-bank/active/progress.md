@@ -27,3 +27,13 @@ Resolve all 19 surviving Mutant mutations across `JekyllLlmSidecars::Census` and
     - Leave `lib/jekyll-llm-sidecars/configuration.rb` unchanged since both `block.is_a?(Hash)` checks are clean and directly observed by a single Hash subclass example in `describe "#initialize"`.
 * Insights
     - Capturing raw `args` arrays in `warnings_for` (instead of `args.join(" ")`) allows asserting exact `[topic, message]` tuples cleanly, killing dropped-topic, `nil`-topic, empty-topic, `self.inspect`, `self.class`, `block`, and `nil` interpolation mutations in one shot.
+
+## 2026-12-26 - PREFLIGHT - COMPLETE
+
+* Work completed
+    - Validated the Level 2 plan against `census.rb`, `configuration.rb`, `spec/census_spec.rb`, `spec/configuration_spec.rb`, `config/mutant.yml`, and `CONTRIBUTING.md`. The result is `PASS WITH ADVISORY` (first line of `memory-bank/active/.preflight-status`).
+* Decisions made
+    - No plan edits. TDD ordering is correct in both code units, and there were no change-detectors to strike.
+* Insights
+    - The new `#initialize` Hash subclass example must assert both `markdown == false` (which kills `39f67`) and `warnings == []` (which kills `59970`).
+    - Advisory follow-up: centralize the five repeated `Jekyll.logger.warn("Jekyll LLM Sidecars:", ...)` sites into one helper.

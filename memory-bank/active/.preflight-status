@@ -1,0 +1,21 @@
+PASS WITH ADVISORY
+
+Prerequisites: tasks.md Status shows initialization, test planning, implementation plan, technology validation, and pre-mortem complete. Complexity is Level 2 in progress.md, so the default L2/L3 checks apply. No creative docs were flagged or needed.
+
+TDD Plan Encoding: passes. Unit 1 (Configuration specs) is spec-only. Its stub and test steps (1-3) come before its "write code" step (4), which correctly says no production edit is needed. Unit 2 (Census) tightens the spec and runs Mutant (step 3) before it removes `.uniq` from `Census#warn_unwritable_collections` (step 4). Unit 3 is verification and push. No change-detectors and no out-of-order steps, so nothing was struck or swapped.
+
+Convention Compliance: passes. All new examples go under the existing `describe "#initialize"` (Configuration) and `describe ".call"` (Census) groups, as CONTRIBUTING.md requires. `Jekyll.logger` stays the stubbed collaborator through the existing `warnings_for` helpers. There is no `send` and no stub of the system under test. Bucket A and Bucket B choices match CONTRIBUTING.md, and `config/mutant.yml` is untouched.
+
+Dependency Impact: passes. `Census.call` callers are `Generator#generate`, `census_spec`, `manifest_spec`, and `scope_spec`. All of them pass a real `Configuration`, whose `#include` already returns `.uniq`, so removing the redundant `.uniq` in `warn_unwritable_collections` cannot change behavior. `ScopeBuilder` also reads `@configuration.include` and is unaffected. Changing `warnings_for` to collect raw `args` arrays only affects assertions in the same two spec files, and every other use there is `.size` or `eq([])`.
+
+Conflict Detection: passes. The exact strings planned for assertion match the production code byte for byte: `'Unknown include_paths label "post"; no such collection, it will be ignored'` (census.rb), `'Unknown llm_sidecars option "include_path"; it will be ignored'`, and `"llm_sidecars should be a mapping of options, got TrueClass; ignoring it"` (configuration.rb). The topic is `"Jekyll LLM Sidecars:"` in all of them. No public contract changes.
+
+Completeness Precheck: passes. Each of the 19 survivors maps to a concrete spec or code change in the triage table. The ignore bar, the push requirement, and the three green gates each have a step.
+
+Advisory 1 (red signal): For the Bucket B examples, RSpec will be green on the first run because the production code is already correct. The real red signal is the recorded Mutant baseline (19 alive), as unit 1 step 3 says. Build should not contort the examples to force an RSpec failure.
+
+Advisory 2 (Hash subclass example): Survivor `39f67` (`Configuration#initialize`) is killed only by asserting `configuration.markdown == false`. Survivor `59970` (`#warn_non_mapping`) is killed only by asserting `warnings == []`. The new `#initialize` example "accepts a hash subclass without a non-mapping warning" must assert both, as the Behaviors list says. Unit 1 step 3 is terser than that list.
+
+Advisory 3 (labeling): Unit 1 changes only specs, so no user-observable behavior changes. Its "executable" label is harmless but not strictly accurate.
+
+Advisory 4 (radical innovation, do not adopt in this rework without operator approval): Five production call sites repeat `Jekyll.logger.warn("Jekyll LLM Sidecars:", ...)`: two in census.rb, two in configuration.rb, and one in generator.rb. A module function such as `JekyllLlmSidecars.warn(message)` with a `LOG_TOPIC` constant would move the topic into one place. Mutant would then raise topic-drop, nil-topic, and empty-topic mutations once, killed by one spec, instead of at every site. Pairing it with one shared `spec/support` capture helper that records `[topic, message]` tuples would remove the duplicated `warnings_for` helpers and make exact-tuple assertions the default for future warnings. Cost: it touches generator.rb and its specs and widens this rework's scope, so it is better as a follow-up issue.
