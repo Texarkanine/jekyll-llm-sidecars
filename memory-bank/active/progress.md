@@ -105,5 +105,40 @@ Operate GitHub issues #28, #24, #23, #20, and #19 as a Level 4 wave with non-dra
     - Provisioned `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/issue-19` on `ci/issue-19` from `origin/main`
     - Ran `bundle install` in that worktree
     - Launched `/niko` worker `38ab01c2-ab6e-47a9-a87d-1964d81ac88c` on Gemini Neon
+    - #19 `/niko` complete as Level 2; QA PASS; LocalReview none
+    - Harvested `memory-bank/active/reflection/reflection-issue-19.md`
+    - Launched `/niko-archive` worker `18f700c5-e501-4737-b497-2e90ffd98370`; archived as `memory-bank/archive/enhancements/20261226-issue-19.md`
+    - Launched non-draft `/gh-open-pr` worker `5edbd533-06e6-4eb3-9035-91ef86b8c2db`
+    - Opened non-draft pull request https://github.com/Texarkanine/jekyll-llm-sidecars/pull/38
+    - After rebase onto merged PR #36, independent `bundle exec mutant run` is 3158/3177 kills, 19 alive, 99.40%
+    - Launching `/niko` rework for those post-#36 Mutant survivors
+    - Director: CONTRIBUTING ignore rule is the default, not absolute; prove unkillable or impractical survivors may be ignored
+    - Director: an ignore needs receipts that survive scrutiny: why the mutant is unkillable, and why the code that produced it is the right code
+    - Director: this ignore bar likely belongs in every Ruby gem repo; for now, tell the Neon rework worker
+    - #19 rework `/niko` complete as Level 2; QA PASS; 19 survivors killed, 0 ignores
+    - Independent QA Mutant: 3175/3175, 100.00%
+    - Harvested `memory-bank/active/reflection/reflection-issue-19-rework.md`
+    - Launched `/niko-archive` worker `c504c08d-480b-4ab3-a768-f7eb60ed39c3`; archived as `memory-bank/archive/enhancements/20261226-issue-19-rework.md` (`2926872`)
+    - Launching `/gh-open-pr` worker to push archive commits and refresh PR #38
+    - Refreshed non-draft pull request https://github.com/Texarkanine/jekyll-llm-sidecars/pull/38
+    - Hosted CI on PR #38 is green, including `Test` Mutant
 * Decisions made
     - Issue #19 starts from the post-#28/#24/#23/#20 `main`
+    - Issue #19 requires remaining survivors resolved, including code that landed with #36
+    - Do not mark milestone #19 complete while Mutant is red
+    - Landing `none`: leave PR #38 open; rework stays on `ci/issue-19`
+    - Default remains kill by simplify or observe; ignore only with proof that a survivor is unkillable or killing it is impractical
+
+## 2026-12-26 - MILESTONE issue-19 - COMPLETE
+
+* Work completed
+    - Level 2 `/niko` finished; QA PASS; archived
+    - LocalReview none
+    - Harvested `memory-bank/active/reflection/reflection-issue-19.md`
+    - After rebase onto #36, rework killed 19 Mutant survivors with 0 ignores; QA PASS; archived
+    - Harvested `memory-bank/active/reflection/reflection-issue-19-rework.md`
+    - Opened non-draft pull request https://github.com/Texarkanine/jekyll-llm-sidecars/pull/38
+    - Hosted CI green: Test, Test Ruby 3.3, Test Jekyll 4.4.0
+* Decisions made
+    - Landing `none`: leave PR #38 open for the Director to merge
+    - All wave milestones are complete
