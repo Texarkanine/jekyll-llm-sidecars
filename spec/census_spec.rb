@@ -78,6 +78,52 @@ RSpec.describe JekyllLlmSidecars::Census do
       expect(relative_paths(census_for(site))).to include("_garden/note.md")
     end
 
+    it "skips documents whose write? is false" do
+      site = build_site(
+        base_files.merge("_notes/secret.md" => page_body(title: "Private note", body: "Not meant to be published.")),
+        "collections" => {
+          "garden" => { "output" => true },
+          "notes" => { "output" => false }
+        },
+        "llm_sidecars" => { "include_paths" => %w[pages posts garden notes] }
+      )
+      secret = site.collections["notes"].docs.find { |doc| doc.relative_path == "_notes/secret.md" }
+
+      expect(secret.write?).to be false
+      expect(relative_paths(census_for(site))).to eq(
+        ["_garden/note.md", "_posts/2020-01-02-hello.md", "about.md"]
+      )
+    end
+
+    it "warns once and names a listed collection that Jekyll does not write" do
+      allow(Jekyll.logger).to receive(:warn).and_call_original
+      expect(Jekyll.logger).to receive(:warn).with(
+        "Jekyll LLM Sidecars:",
+        a_string_including("notes")
+      ).once.and_call_original
+
+      site = build_site(
+        base_files.merge("_notes/secret.md" => page_body(title: "Private note")),
+        "collections" => { "notes" => { "output" => false } },
+        "llm_sidecars" => { "include_paths" => %w[pages posts notes notes] }
+      )
+
+      census_for(site)
+    end
+
+    it "does not warn when a listed collection is writeable" do
+      allow(Jekyll.logger).to receive(:warn).and_call_original
+      expect(Jekyll.logger).not_to receive(:warn)
+
+      site = build_site(
+        base_files,
+        "collections" => { "garden" => { "output" => true } },
+        "llm_sidecars" => { "include_paths" => %w[pages posts garden] }
+      )
+
+      expect(relative_paths(census_for(site))).to include("_garden/note.md", "about.md")
+    end
+
     it "reads an included collection from that collection's documents" do
       site = build_site(
         base_files,

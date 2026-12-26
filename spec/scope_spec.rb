@@ -225,6 +225,23 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       expect(scopes_for(site).map(&:path_prefix)).not_to include("/garden/")
     end
 
+    it "skips an unwritable collection even when the caller supplies its entries" do
+      site = build_site(
+        { "_garden/note.md" => page_body(title: "Note") },
+        "collections" => { "garden" => { "output" => false } },
+        "llm_sidecars" => { "include_collections" => true, "include_paths" => %w[pages posts garden] }
+      )
+      document = site.collections["garden"].docs.first
+      entry = JekyllLlmSidecars::Entry.new(
+        item: document,
+        summary_computer: ->(item) { JekyllLlmSidecars::Summary.line(item) },
+        body_computer: ->(item) { JekyllLlmSidecars::Body.call(item) }
+      )
+      scopes = described_class.call(site, JekyllLlmSidecars::Configuration.new(site), [entry])
+
+      expect(scopes.map(&:path_prefix)).not_to include("/garden/")
+    end
+
     it "keeps a later collection when an earlier name is missing or empty" do
       site = build_site(
         { "_garden/note.md" => page_body(title: "Note") },

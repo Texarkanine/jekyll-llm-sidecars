@@ -17,7 +17,9 @@ module JekyllLlmSidecars
     end
 
     def entries
+      warn_unwritable_collections
       documents.filter_map do |item|
+        next unless item.write?
         next if opted_out?(item)
         next if excluded?(item)
 
@@ -39,6 +41,19 @@ module JekyllLlmSidecars
       return @site.pages if name == "pages"
 
       @site.collections[name]&.docs || []
+    end
+
+    def warn_unwritable_collections
+      @configuration.include.uniq.each do |name|
+        collection = @site.collections[name]
+        next unless collection
+        next if collection.write?
+
+        Jekyll.logger.warn(
+          "Jekyll LLM Sidecars:",
+          "Skipping collection #{collection.label} because Jekyll does not write it"
+        )
+      end
     end
 
     def opted_out?(item)

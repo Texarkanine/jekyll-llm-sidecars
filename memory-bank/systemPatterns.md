@@ -2,7 +2,7 @@
 
 ## How This System Works
 
-`README.md` is the output contract. One generator pass selects documents, registers one `JekyllLlmSidecars::Entry` per document, and fills that entry's summary slot and body slot at most once. Scopes and the manifest hold those entry objects.
+`README.md` is the output contract. One generator pass selects documents, registers one `JekyllLlmSidecars::Entry` per document, and fills that entry's summary slot and body slot at most once. Census selects only documents whose `write?` is true, so a document Jekyll does not write never reaches a scope, sidecar, index, or corpus. When `include_paths` names a collection whose `write?` is false, census logs one `Jekyll LLM Sidecars:` warning that names that collection. Scopes and the manifest hold those entry objects.
 
 `Entry.new` returns the entry already registered for that document object. `Census.call` clears the table at the start of each build, so a later build does not keep the previous entry. A second `Entry.new` for the same object does not install new computers.
 

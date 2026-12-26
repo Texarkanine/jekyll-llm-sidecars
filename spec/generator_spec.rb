@@ -462,5 +462,70 @@ RSpec.describe JekyllLlmSidecars::Generator do
       expect(text).not_to include(">")
       expect(text).to include("](https://example.com/my-page.md)")
     end
+
+    context "when include_paths names an output false collection" do
+      def unpublished_notes_site
+        saved = JekyllLlmSidecars.scope_builders.dup
+        JekyllLlmSidecars.scope_builders.clear
+        JekyllLlmSidecars.register_scope_builder do |_site, _configuration, entries|
+          [
+            JekyllLlmSidecars::Scope.new(
+              path_prefix: "/custom/",
+              title: "custom",
+              description: "Custom: all",
+              entries: entries
+            )
+          ]
+        end
+        process_site(
+          {
+            "index.md" => "---\ntitle: Home\n---\nHello\n",
+            "_posts/2020-01-02-hello.md" => "---\ntitle: Hello\ncategories: [news]\n---\nPost body.\n",
+            "_notes/secret.md" => "---\ntitle: Private note\ncategories: [news]\n---\nNot meant to be published.\n"
+          },
+          "title" => "T",
+          "url" => "https://example.com",
+          "collections" => { "notes" => { "output" => false } },
+          "llm_sidecars" => {
+            "create_llms_full" => true,
+            "include_categories" => true,
+            "include_collections" => true,
+            "include_paths" => %w[pages posts notes]
+          }
+        )
+      ensure
+        JekyllLlmSidecars.scope_builders.replace(saved)
+      end
+
+      it "writes no sidecar for the unpublished document" do
+        site = unpublished_notes_site
+
+        expect(File.exist?(File.join(site.dest, "notes/secret.md"))).to be false
+      end
+
+      it "omits the unpublished document from llms.txt and keeps published pages" do
+        text = read_dest(unpublished_notes_site, "/llms.txt")
+
+        expect(text).not_to include("Private note")
+        expect(text).not_to include("notes/secret.md")
+        expect(text).to include("Home")
+        expect(text).to include("Hello")
+      end
+
+      it "omits the unpublished document from llms-full.txt" do
+        text = read_dest(unpublished_notes_site, "/llms-full.txt")
+
+        expect(text).not_to include("Not meant to be published.")
+        expect(text).to include("Hello")
+      end
+
+      it "omits the unpublished document from category, collection, and custom scopes" do
+        site = unpublished_notes_site
+
+        expect(read_dest(site, "/category/news/llms.txt")).not_to include("Private note")
+        expect(File.exist?(File.join(site.dest, "notes/llms.txt"))).to be false
+        expect(read_dest(site, "/custom/llms.txt")).not_to include("Private note")
+      end
+    end
   end
 end

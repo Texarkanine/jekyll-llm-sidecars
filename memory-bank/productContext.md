@@ -29,4 +29,5 @@ Generated files and HTML alternate links match the output and configuration cont
 - A sidecar is not written when Jekyll has already written a page, a post, or a static file at that path. The existing file stays. The index lists that page at its own URL, and the page gets no alternate link.
 - `create_llms_txt`, `create_llms_full`, and `create_markdown` choose which artifacts are written. `include_categories`, `include_collections`, and registered scope builders choose which scopes exist.
 - Default include list is pages and posts. Default exclude list is `/README.md`, `/CHANGELOG.md`, `/404.html`, and `/assets/**/*`. A site that sets `exclude_paths` replaces that list.
+- Content that Jekyll does not write stays unpublished. Listing a collection in `include_paths` does not publish documents from a collection with `output: false`.
 - The project is licensed under the GNU Affero General Public License, version 3 (`LICENSE`).
