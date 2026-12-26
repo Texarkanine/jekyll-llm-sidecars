@@ -21,3 +21,13 @@ issue-20: skip documents Jekyll does not write
 - `spec/census_spec.rb`: skip and warning coverage
 - `spec/generator_spec.rb`: issue repro across sidecar, `llms.txt`, `llms-full.txt`, category, collection, and custom scopes
 - `spec/scope_spec.rb`: ScopeBuilder still skips an unwritable collection when entries are supplied directly
+
+## QA
+
+- **Status:** PASS
+- **Verification:** RSpec 165 examples / 0 failures / 100% line coverage; RuboCop 0 offenses; Mutant 100% kills on `JekyllLlmSidecars::Census*` and `JekyllLlmSidecars::ScopeBuilder#collection_scopes` (sole survivor in `ScopeBuilder#category_names` is pre-existing and out of scope).
+- **Findings:** No blocking issues across KISS, DRY, YAGNI, completeness, regression, integrity, or documentation.
+- **Advisories:**
+  - `README.md` already specifies `output: true` collections for `include_paths`; optionally adding `output: false` / unpublished documents to the Troubleshooting section ("A Page Is Missing From llms.txt") could help users diagnosing the new warning.
+  - `spec/scope_spec.rb` retains both the `scopes_for(site)` unwritable-collection test and the new direct-entry test; harmless since the former checks `Census + ScopeBuilder` together while the latter directly covers `ScopeBuilder#collection_scopes`.
+

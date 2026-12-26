@@ -31,3 +31,14 @@ Stop publishing pages and documents that Jekyll does not write. Census currently
     - After census stopped selecting unwritable documents, ScopeBuilder's `collection.write?` check needed a direct-entry spec or Mutant could no longer observe it
     - Full-suite Mutant still reports pre-existing survivors outside Census; Census itself is 297/297
 
+## 2026-12-25 - QA - COMPLETE
+
+* Work completed
+    - Reviewed `Census`, `spec/census_spec.rb`, `spec/generator_spec.rb`, `spec/scope_spec.rb`, and `README.md` against `projectbrief.md` and `systemPatterns.md`
+    - Independently verified RSpec (165 examples, 0 failures, 100% line coverage), RuboCop (0 offenses), and Mutant on `Census*` and `ScopeBuilder*` (0 alive in `Census*` and `ScopeBuilder#collection_scopes`; 1 pre-existing unrelated survivor in `ScopeBuilder#category_names`)
+    - Recorded `PASS` in `memory-bank/active/.qa-validation-status`
+* Findings
+    - No blocking semantic issues; implementation is minimal, follows the `Hooks.write` warning pattern, restores global `scope_builders` in specs, and meets all acceptance criteria
+    - Non-blocking advisories: optional `README.md` Troubleshooting bullet for `output: false` collections; minor overlap between the two unwritable-collection specs in `spec/scope_spec.rb`
+
+

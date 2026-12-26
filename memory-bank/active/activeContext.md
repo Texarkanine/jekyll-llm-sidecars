@@ -1,7 +1,7 @@
 # Active Context
 
 **Current Task:** issue-20 — skip documents Jekyll does not write
-**Phase:** BUILD - COMPLETE
+**Phase:** LEVEL 1 COMPLETE
 **Complexity:** Level 1
 
 ## What Was Done
@@ -12,4 +12,4 @@ RSpec: 165 examples, 0 failures, 100% line coverage. RuboCop: no offenses. Censu
 
 ## Next Step
 
-Level 1 QA.
+Level 1 task complete. `memory-bank/active/` stays until the operator cleans it up.
