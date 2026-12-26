@@ -80,3 +80,9 @@ Add 100% line coverage enforcement and `bundle exec mutant run` to the `Test` jo
 - Result: `FAIL (fixable)` in `.preflight-status`.
 - The second plan revision resolved the stored-versus-Liquid accessor findings. Reproduced a remaining regression in plan unit 2: a generated post with no explicit `"date"` key currently gets its date from Jekyll's front matter defaults and builds a sidecar, but `data.fetch("date")` raises `KeyError`. Keep bracket access and plan an observing default-date example to kill that mutant.
 - Baseline RSpec passed all 192 examples at 100% line coverage, a partial run still exited 0 at 84.62%, RuboCop was clean, and targeted Mutant reproduced all 16 survivors across 10 subjects with zero timeouts. No plan steps were changed.
+
+## 2026-12-26 - PREFLIGHT RECHECK 3 - COMPLETE
+
+- Result: `PASS WITH ADVISORY` in `.preflight-status`.
+- Verified a real generated page picks up the configured date when it has no explicit date key and uses stored metadata and categories instead of differing Liquid values. The third plan revision resolves the remaining blocker. No plan steps were changed.
+- Baseline RSpec passed all 192 examples at 100% line coverage, RuboCop was clean, and targeted Mutant reproduced 16 survivors across 10 subjects with zero timeouts. The partial suite exited 0 before the gate and 2 with the proposed gate applied in memory under the CI formatter.
