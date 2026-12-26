@@ -15,11 +15,11 @@
 ## Plan
 
 - [x] Record wave scope, Playbill, and DAG
-- [ ] Drive wave 1 workers for #28, #24, #23, and #20
+- [x] Drive wave 1 workers for #28, #24, #23, and #20
   - [x] Provision worktrees and launch `/niko`
   - [x] Drive #28 to Playbill DoD
   - [x] Drive #24 to Playbill DoD
-  - [ ] Drive #23 to Playbill DoD
+  - [x] Drive #23 to Playbill DoD
   - [x] Drive #20 to Playbill DoD
 - [ ] After required merges, drive wave 2 worker for #19
 - [ ] Capstone archive
