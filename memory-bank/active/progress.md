@@ -89,3 +89,12 @@ Write sidecars to decoded destination paths so escaped URLs resolve, keep public
     - Treat a permalink containing `%3F` as out of scope
 * Insights
     - After href escaping, the occupant index entry also ends in `/caf%C3%A9.md`, so a whole-file exclusion cannot pass
+
+## 2026-12-25 - PREFLIGHT - COMPLETE
+
+* Work completed
+    - Validated the fourth plan revision against the code; `.preflight-status` first line is `PASS WITH ADVISORY`
+* Decisions made
+    - Proceed to build with the plan unchanged; the advisories are optional
+* Insights
+    - A scratch run of steps 1-5 passed the existing suite and the planned examples
