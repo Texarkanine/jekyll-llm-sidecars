@@ -1,12 +1,11 @@
 # Active Context
 
 ## Current Task: issue-19
-**Phase:** PREFLIGHT - COMPLETE (PASS WITH ADVISORY)
+**Phase:** BUILD - IN-PROGRESS
 
 ## What Was Done
-- Addressed the Must-Fix finding from Preflight pass 3 (`memory-bank/active/.preflight-status`):
-  - Kept `item.data["date"]` (bracket access) in `Preamble.meta_line` instead of `item.data.fetch("date")` so Jekyll front matter defaults (`data.default_proc`) still resolve on generated pages without an explicit `"date"` key.
-  - Replaced the `KeyError` spec with a `Preamble.call` example verifying that a `Jekyll::PageWithoutAFile` subclass in `site.posts` with no explicit `"date"` key resolves its date from Jekyll's configured `defaults`, killing the `fetch("date")` mutant cleanly.
+- Preflight passed (`PASS WITH ADVISORY`, commit `36370a5`).
+- Verified all 16 survivors across 10 subjects, 100% baseline line coverage (416/416), and clean RuboCop.
 
 ## Next Step
-- Save revised plan and re-run Preflight validation (`/niko-preflight`).
+- Execute Level 2 Build Units 1 through 4 in order following TDD.

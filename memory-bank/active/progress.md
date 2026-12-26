@@ -65,6 +65,16 @@ Add 100% line coverage enforcement and `bundle exec mutant run` to the `Test` jo
 
 ## 2026-12-26 - PREFLIGHT - COMPLETE
 
+* Work completed
+    - Preflight validation passed with advisory (`PASS WITH ADVISORY`, recorded in `memory-bank/active/.preflight-status`).
+* Decisions made
+    - Use `page.data.merge!(data)` in the `generated_page` helper so Jekyll's `data.default_proc` is preserved.
+    - Keep CI workflow focused on the required gates (skip optional failure-only artifact upload).
+* Insights
+    - Preflight confirmed that an in-memory run with `minimum_coverage line: 100` and `CoberturaFormatter` exits 2 on a partial suite.
+
+## 2026-12-26 - PREFLIGHT - COMPLETE
+
 - Result: `FAIL (fixable)` in `.preflight-status`.
 - Reproduced two regressions in the proposed simplifications: a generated Jekyll page with a nil collection and a string date builds on the baseline, but the proposed collection and date expressions raise. Replan both guards as missing-test cases before Build.
 - Confirmed baseline CI-mode RSpec at 100% line coverage (192 examples), RuboCop with no offenses, and six live mutations with no timeouts on the four planned missing-test subjects.
