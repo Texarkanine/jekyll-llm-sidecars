@@ -59,3 +59,13 @@ Write sidecars to decoded destination paths so escaped URLs resolve, keep public
     - Return to planning for one test recipe: the removed-source rebuild example needs `site.reset` and `site.read` before `generate`
 * Insights
     - `Jekyll::Site#generate` does not re-read source, so a deleted page stays in `site.pages` until reset and read
+
+## 2026-12-25 - PLAN - COMPLETE
+
+* Work completed
+    - Revised the removed-source rebuild recipe, red-test wording, and href escaping location
+* Decisions made
+    - Escape every public href path in `Generator#absolute`, including HTML and occupied-page fallbacks
+    - Removed-source rebuild runs `site.reset`, `site.read`, `site.generate`, and `site.cleanup`
+* Insights
+    - After write-path decode, generate-time occupation is still observable through the alternate tag and the source page's index link

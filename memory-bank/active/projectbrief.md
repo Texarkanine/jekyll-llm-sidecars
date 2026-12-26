@@ -29,7 +29,7 @@ A maintainer changing sidecar destination handling, occupation, or per-build sta
 ## Requirements
 
 1. Write each sidecar at the decoded destination path that matches Jekyll's `Page#destination` behavior (`URL.unescape_path`).
-2. Keep public links to that sidecar escaped (`llms.txt`, alternate tag), including when a permalink literal left spaces or non-ASCII characters unescaped in the page URL.
+2. Keep public links escaped (`llms.txt`, alternate tag), including sidecar links and fallback page URLs, when a permalink literal left spaces or non-ASCII characters unescaped.
 3. Detect occupation of the decoded sidecar path: do not write the sidecar, do not link to it, and log one warning.
 4. On rebuild, keep a current decoded sidecar through clean, and remove an obsolete one.
 5. Make the taken-path decision in one place, before links are built. The write step writes what that decision kept and does not compute a second occupation set.
@@ -48,7 +48,7 @@ A maintainer changing sidecar destination handling, occupation, or per-build sta
 ## Acceptance Criteria
 
 1. A Markdown page whose URL has escaped characters gets its sidecar at the decoded path, for example `_site/my page.md` and `_site/café.md`.
-2. Links to that sidecar (`llms.txt`, alternate tag) stay escaped, for example `/my%20page.md`, including permalink literals that Jekyll left unescaped.
+2. Links in `llms.txt` and alternate tags stay escaped, for example `/my%20page.md`, including permalink literals that Jekyll left unescaped.
 3. When a page occupies the decoded sidecar path, the occupation is detected: no sidecar is written, nothing links to it, and one warning is logged.
 4. A rebuild keeps such a sidecar through Jekyll's clean step, and still removes an obsolete one.
 5. The taken-path decision is made in one place, before links are built. The write step writes what that decision kept and does not check again.

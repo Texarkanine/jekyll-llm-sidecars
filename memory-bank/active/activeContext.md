@@ -1,11 +1,11 @@
 # Active Context
 
 ## Current Task: Sidecar paths for escaped URLs (issue #23)
-**Phase:** PREFLIGHT - COMPLETE (FAIL (fixable))
+**Phase:** PLAN - COMPLETE
 
 ## What Was Done
-- First preflight returned `FAIL (fixable)`
-- Replanned: TDD steps now match the code each test observes; occupied-path and keep examples can fail on current or partially fixed code; permalink hrefs are escaped; module state is cleared on `:site, :after_reset`; `BuildState` holds hrefs plus decoded destination files
+- Second preflight returned `FAIL (fixable)` because the removed-source rebuild example did not re-read the site
+- Revised the plan: removed-source uses `reset`, `read`, `generate`, `cleanup`; red-test wording matches what actually fails; href escaping lives in `Generator#absolute`
 
 ## Next Step
 - Re-run Level 2 preflight on the revised plan
