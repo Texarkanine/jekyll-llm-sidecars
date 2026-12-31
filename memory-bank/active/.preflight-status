@@ -1,0 +1,21 @@
+PASS WITH ADVISORY
+
+Preflight ran against the Level 3 plan in memory-bank/active/tasks.md for issue-26-standardize-names. Complexity in progress.md is Level 3, so the default L2/L3 checks applied. Planning status is complete, both creative documents exist, and the Director Q2 decision (include_pages + included_collections) is recorded in the brief, creative doc, and plan.
+
+TDD Plan Encoding: Units 1–7 change executable behavior and each numbered sequence writes tests and runs them red before production code. Unit 8 is prose/policy and correctly owes no tests. Unit 9 is verification. No change-detector steps were scheduled. No TDD step swap or strike was required.
+
+Convention Compliance: Proposed names follow the Q1 naming rule and the existing lib/ and spec/ layout. Keeping register_scope_builder positional args and Scope.new keywords is consistent with the current public surface, which already uses honest names. Hooks.rb does not read Configuration keys, so leaving that file untouched is accurate.
+
+Dependency Impact: The plan covers Configuration, Census, Entry, Summary, Preamble, Body, Scope, ScopeBuilder, Manifest, Generator, Hooks specs, README, CONTRIBUTING, systemPatterns, productContext, and the demo-site fixture. site_fixtures.rb has no config keys. version.rb and mutant.yml need no change. Downstream readers of the old Configuration methods (Census#include/#exclude, ScopeBuilder#categories/#collections/#include, Manifest#llms_txt/#llms_full/#markdown) are scheduled in later units.
+
+Conflict Detection: The change is an intentional hard break of the published config, front-matter, and Ruby surface. No existing helper already provides the new names. Old keys remaining in RENAMED_KEYS avoids duplicate unknown-key warnings.
+
+Completeness: Requirements 1–9 and the acceptance criteria map to concrete units, files, and tests, including value-kind warnings, hard-break warnings, the include_paths split, README custom-scopes execution, and the feat!: commit for release-please.
+
+Advisory: Existing specs that set include_paths to a list without pages and/or posts cannot be updated by key rename alone. census_spec.rb currently uses include_paths: [garden] and include_paths: [missing] and expects pages and posts to stay out. After the split, the equivalent is include_pages: false plus included_collections set to that list. generator_spec.rb include_paths: [garden] and [alpha, zeta] have the same shape, though those fixtures currently contain no standalone pages. Units 3, 4, and 6 should rewrite those fixtures to the split keys and keep the existing selection assertions.
+
+Advisory: The Test Plan says new warning examples must name the removed key, replacement, expected kind, and value class, while Challenges & Mitigations require exact warning strings. Pin the full Configuration and Census warning text in the Test Plan, matching the existing unknown-key assertions, so Mutant can kill interpolation mutants.
+
+Advisory: Unit 6 step 3 tells the implementer to update generator_spec.rb and hooks_spec.rb config keys, and does not mention entry.page. Those two files currently do not read entry.item, so the gap is small; still, any Entry.new or entry.item left in those files after the rename will fail.
+
+Advisory (radical innovation): Add one full-build upgrade example that writes the six removed config keys at their old “on” values, then asserts each hard-break warning and that the old values do not take effect (no llms-full.txt, no category scopes, sidecars still on). Unit tests already cover Configuration and Census in isolation; a process_site example would lock the user-visible upgrade path the issue requires. Cost is one generator_spec.rb example, not a redesign.

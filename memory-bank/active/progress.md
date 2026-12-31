@@ -49,3 +49,13 @@ Standardize configuration keys, front-matter opt-out key, public Ruby surface, o
     - Verified `README.md` custom-scopes snippet via a `<!-- readme-plugin: custom-scopes -->` marker executed in a child Ruby process in `spec/readme_spec.rb` so `parse_readme_blocks` stays strict and global `scope_builders` stay isolated.
 * Insights
     - Keeping `Configuration#flag` and `#list` on `@block[key]` avoids equivalent Mutant branches while `warn_invalid_values` uses `@block.key?(key)` so explicit `nil` values still warn.
+
+## 2026-12-31 - PREFLIGHT - COMPLETE (PASS WITH ADVISORY)
+
+* Work completed
+    - Validated the Level 3 plan against the current gem, specs, README, and creative decisions.
+    - Wrote `memory-bank/active/.preflight-status` with first line `PASS WITH ADVISORY`.
+* Decisions made
+    - The plan is acceptable to build as-is. Advisories cover `include_paths` fixture translation after the split, pinning exact warning strings, leftover `entry.item` reads, and an optional full-build upgrade example.
+* Insights
+    - Specs that currently set `include_paths` without `pages` or `posts` must set `include_pages: false` after the split; renaming the key alone changes selection.
