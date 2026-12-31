@@ -26,3 +26,15 @@ Standardize configuration keys, front-matter opt-out key, public Ruby surface, o
     - Standardized initialize-time value-kind validation in `Configuration` (warn once + fall back to default) and hard-break warnings for old config keys and old `llms:` front matter.
 * Insights
     - Separating verb-phrase booleans from past-participle plural-noun lists (`excluded_globs`, `included_collections` / `included_sources`) resolves the `include_collections` collision cleanly under either Q2 outcome.
+
+## 2026-12-31 - CREATIVE (Q2) - COMPLETE (Low Confidence)
+
+* Work completed
+    - Completed Architecture creative exploration for Q2 in `memory-bank/active/creative/creative-include-paths-split.md`.
+* Decisions made
+    - Rendered verdict recommending **Option A**: split `include_paths` into `include_pages` (boolean, default `true`, Ruby `#include_pages?`) and `included_collections` (list of collection labels, default `["posts"]`, Ruby `#included_collections`), noting `collection_labels` as a typo-proof variant against removed `include_collections`.
+    - Eliminated Option C (`collections`) because reusing Ruby `Configuration#collections` with an `Array` return value breaks hard-break safety (`[]` is truthy in Ruby).
+    - Parked at `CREATIVE - COMPLETE (Low Confidence)` per Director guidance blocking this leaf for the Director's final decision.
+* Insights
+    - Under a combined list (Option B), no concise noun accurately names `"pages" ∪ site.collections.keys`, leaving readers unable to guess valid values without reading `README.md`.
+    - Under Option A, adding a collection no longer risks accidentally dropping standalone pages, and `Census` and `ScopeBuilder` drop all `"pages"` sentinel checks.

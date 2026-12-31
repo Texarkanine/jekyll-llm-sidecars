@@ -53,10 +53,7 @@ Standardize configuration keys, front-matter opt-out key, public Ruby API surfac
 
 - [x] **Q1: Core Naming Rule, Output Vocabulary, Public Ruby Surface, Value Validation, and Mechanism Classes** → Resolved: Verb phrases (`create_*`/`include_*`) for booleans (Ruby `?`), plural noun phrases (`excluded_globs`, etc.) for lists, canonical output names `llms_txt` / `llms_full_txt` / `sidecars` (`:sidecar`), `Entry#page`, `Summary::Line#title`, initialize-time kind validation falling back to defaults, and all 13 mechanism class names kept (see `memory-bank/active/creative/creative-naming-rule-and-vocabulary.md`).
 
-- [ ] **Q2: Whether `include_paths` Splits into a Pages On/Off Setting Plus a Collection List**
-  - **Problem statement**: Decide whether `include_paths` should split into `include_pages` (boolean, default `true`) plus `included_collections` (list of collection labels, default `["posts"]`), or remain a single list (`included_sources`, default `["pages", "posts"]`).
-  - **Why it is ambiguous**: In Jekyll, `pages` is not a collection (`site.collections["pages"]` is `nil`, whereas `posts` is a collection), so mixing `"pages"` with collection labels conflates two Jekyll concepts — yet splitting adds a config key and changes how users turn off pages or replace the default set.
-  - **Constraints**: Must follow the Q1 naming rule, preserve hard-break migration warnings for both old `include_paths` and old `include_collections`, and **per Director guidance must render a verdict and then block this leaf as Low Confidence for the Director's final decision**.
+- [ ] **Q2: Whether `include_paths` Splits into a Pages On/Off Setting Plus a Collection List** → Unresolved (Low Confidence — Director gate): Verdict recommends **Option A (split into `include_pages` boolean + `included_collections` list, or `collection_labels` variant)** over **Option B (single list `included_sources`)**; awaiting Director's final decision (see `memory-bank/active/creative/creative-include-paths-split.md`).
 
 ## Status
 
