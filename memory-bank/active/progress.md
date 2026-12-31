@@ -14,3 +14,15 @@ Add a demo Jekyll site fixture, verify all marked README examples and sibling-pl
     - Classified as Level 2 rather than Level 3 because changes are self-contained (gemspec dev deps, fixture site, spec, `CONTRIBUTING.md`, `README.md`) with clear specifications and no architectural impact.
 * Insights
     - Issue #27 author comment explicitly forbids using the phrase "worked example".
+
+## 2026-12-31 - PLAN - COMPLETE
+
+* Work completed
+    - Surveyed existing specs, RuboCop config, Mutant config, and gemspec dependencies.
+    - Validated `jekyll-sitemap` (1.4.0), `jekyll-feed` (0.18.0), `jekyll-redirect-from` (0.17.0), `--disable-disk-cache`, and the manual CLI build command.
+    - Authored the Level 2 TDD test plan, linear implementation plan, and pre-mortem in `memory-bank/active/tasks.md`.
+* Decisions made
+    - Run the sibling-plugin build in a fresh child Ruby process inheriting the active bundle environment so `Jekyll::Generator` subclasses do not pollute the RSpec process and `JEKYLL_VERSION=4.4.0` in CI is respected.
+    - Copy `spec/fixtures/demo-site` to `@temp_dir` and pass `disable_disk_cache: true` so the fixture stays clean.
+* Insights
+    - `spec/fixtures/demo-site/_config.yml` omits `plugins:`, so manual CLI builds must load the gem via `bundle exec ruby -rjekyll-llm-sidecars -S jekyll build --source spec/fixtures/demo-site --destination /tmp/demo-site --disable-disk-cache`.
