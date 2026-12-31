@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current Task: issue-26-standardize-names
-**Phase:** BUILD - COMPLETE
+**Phase:** QA - COMPLETE (FAIL)
 
 ## What Was Done
 - Implemented all 9 planned units in bottom-up TDD order across `lib/` (`configuration.rb`, `entry.rb`, `summary.rb`, `preamble.rb`, `body.rb`, `census.rb`, `scope.rb`, `scope_builder.rb`, `manifest.rb`, `generator.rb`), `spec/` (`configuration_spec.rb`, `entry_spec.rb`, `summary_spec.rb`, `preamble_spec.rb`, `census_spec.rb`, `scope_spec.rb`, `manifest_spec.rb`, `generator_spec.rb`, `hooks_spec.rb`, `readme_spec.rb`, `spec/fixtures/demo-site/_config.yml`), and docs (`README.md`, `CONTRIBUTING.md`, `memory-bank/systemPatterns.md`, `memory-bank/productContext.md`).

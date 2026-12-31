@@ -1,0 +1,20 @@
+FAIL
+
+QA of issue-26-standardize-names against projectbrief.md, tasks.md, and both creative documents. Diff reviewed: origin/main...HEAD (local main is stale at e3d4015). Re-run by QA: ENFORCE_COVERAGE=1 rspec 281 examples, 0 failures, 462/462 lines; rubocop 0 offenses; mutant 3494/3494, 0 alive.
+
+Verdict: Build must rerun. Both blocking findings are renames; the plan does not need revision.
+
+Blocking:
+
+1. Specs still use the old output names "index" and "corpus". Acceptance criterion 4 requires one name per output across config, code, specs, and README.md, and the new systemPatterns.md naming rule says to avoid these two names.
+   - spec/generator_spec.rb: helpers root_index, category_index, garden_index, root_corpus (lines 103-160); example names at 212, 236, 279, 756; comments at 307 and 755; local `corpus` at 476-481.
+   - spec/readme_spec.rb: local `tag_index` at 194-195 (added by this change).
+   - spec/hooks_spec.rb: local `index` holding llms.txt at 215.
+
+2. jekyll-llm-sidecars.gemspec lines 11-13 still publish "llms.txt indexes" and "llms-full.txt ... corpora". This is the RubyGems listing text, so the old output names still reach users.
+
+Advisory:
+
+- CONTRIBUTING.md bans "index"/"corpus" only in "config keys, methods, or symbols"; systemPatterns.md also covers specs. Align the two while fixing finding 1.
+- The new .summem note (20261231T222812Z-795e1c8a0b0d8d85) says old keys "warn+fail hard". Old keys warn and are ignored; the build does not fail. A later agent could misread it.
+- The feat!: BREAKING CHANGE footer (14a282a) lists the new names but not the old-to-new mapping or the include_paths split. Put the mapping in the pull request's breaking-change text so CHANGELOG.md helps upgraders.

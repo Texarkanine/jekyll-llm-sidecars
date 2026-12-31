@@ -69,3 +69,13 @@ Standardize configuration keys, front-matter opt-out key, public Ruby surface, o
     - The plan is acceptable to build as-is. Advisories cover `include_paths` fixture translation after the split, pinning exact warning strings, leftover `entry.item` reads, and an optional full-build upgrade example.
 * Insights
     - Specs that currently set `include_paths` without `pages` or `posts` must set `include_pages: false` after the split; renaming the key alone changes selection.
+
+## 2026-12-31 - QA - COMPLETE (FAIL)
+
+* Work completed
+    - Reviewed `origin/main...HEAD` against the brief, plan, and creative decisions; re-ran RSpec with coverage, RuboCop, and Mutant, all clean.
+    - Wrote `memory-bank/active/.qa-validation-status` with first line `FAIL`.
+* Decisions made
+    - Build must rerun: specs and the gemspec text still use the old output names `index` / `corpus`, against acceptance criterion 4. The plan stands.
+* Insights
+    - The plan's straggler search looked for the `:index` / `:corpus` symbols and missed helper names, example names, and gem metadata.
