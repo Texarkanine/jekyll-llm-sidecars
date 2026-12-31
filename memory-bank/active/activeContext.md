@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current Task: issue-27-readme-demo-rework
-**Phase:** BUILD - COMPLETE
+**Phase:** QA - COMPLETE (PASS)
 
 ## What Was Done
 - Followed TDD in `spec/readme_spec.rb`: added failing regression test for truncated `demo-output-contains` `<link>` tag and replaced `Jekyll::Sitemap` assertion with `Jekyll::JekyllSitemap`, `JekyllFeed::Generator`, and `JekyllRedirectFrom::Generator`.

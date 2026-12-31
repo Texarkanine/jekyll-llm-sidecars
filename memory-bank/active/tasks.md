@@ -17,3 +17,9 @@
   - `ENFORCE_COVERAGE=1 bundle exec rspec`: 246 examples, 0 failures, 100.00% line coverage (437/437).
   - `bundle exec rubocop`: 30 files inspected, 0 offenses.
   - `bundle exec mutant run`: 3202/3202 kills, 0 alive, 100.00% coverage.
+
+## QA Result: PASS
+
+- The tag-boundary matching rejects the truncated `<link>` regression while the documented inline tag still passes.
+- The sibling-plugin example now checks all three actual plugin constants in the parent process.
+- Independent verification passed: RSpec (246 examples, 100.00% coverage), RuboCop (0 offenses), and Mutant (3202 kills, 0 alive).
