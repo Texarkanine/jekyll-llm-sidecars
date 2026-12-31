@@ -282,3 +282,15 @@ Plan and drive a Level 4 operator wave for issues #37, #21, #25, #27, #26, and #
     - No remaining milestone is unblocked until PR #46 merges
 * Insights
     - Config now uses `include_pages`, `included_collections`, `create_sidecars`, `create_llms_full_txt`, `create_category_scopes`, `create_collection_scopes`, and `excluded_globs`
+
+## 2026-12-31 - MILESTONE #29 - IN-PROGRESS
+
+* Work completed
+    - Director merged PR #46 into `main` (`764016b`)
+    - Provisioned #29 worktree `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/jekyll-llm-sidecars-chore/issue-29` on branch `chore/issue-29` from `origin/main`
+    - Ran `bundle install` in the #29 worktree
+    - Launched initial `/niko` worker for #29 (`430f43d5-7c7b-48e3-bfab-fd591cf343ab`)
+* Decisions made
+    - #29 worker model: Grok 4.7, high effort
+* Insights
+    - #29 is the last milestone in the wave
