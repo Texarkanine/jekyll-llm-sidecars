@@ -1,9 +1,0 @@
-PASS WITH ADVISORY
-
-The Level 2 plan is complete and matches the canonical issue specification. Its first executable unit follows the required test-first sequence: stubs, implemented red tests, then fixture and dependency changes. The README output assertions are published-contract tests, not document change-detectors, because they build the plugin and fail when generated output diverges from documented output.
-
-The proposed spec location, fixture layout, child-process isolation, and standard-library helpers align with existing RSpec, Jekyll, and `spec/version_spec.rb` patterns. The plan correctly avoids `Bundler.with_unbundled_env` for the sibling-plugin child process, preserving the active bundle and CI's `JEKYLL_VERSION` override. The three development dependencies, temporary fixture copy, disk-cache setting, and `Gemfile.lock` update cover downstream impacts. No overlapping demo fixture or README contract verifier exists.
-
-All stated requirements have concrete steps: the six source files, all marker classes and malformed-marker failures, isolated sibling-plugin build and static-file invariant, README rewrite constraints, and contributor instructions.
-
-Advisory: If this documentation contract grows beyond this one demo, shape `spec/readme_spec.rb` around immutable parsed block records and collect every mismatch before failing. That would make one run report all stale examples while retaining the current single-build model; it is a useful future direction, not a change required for this task.
