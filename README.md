@@ -3,7 +3,7 @@
 [![Gem Version](https://badge.fury.io/rb/jekyll-llm-sidecars.svg)](https://rubygems.org/gems/jekyll-llm-sidecars)
 [![code coverage](https://codecov.io/gh/Texarkanine/jekyll-llm-sidecars/graph/badge.svg)](https://codecov.io/gh/Texarkanine/jekyll-llm-sidecars)
 
-Publish an [`llms.txt`](https://llmstxt.org/) index and Markdown copies of your pages when Jekyll builds your site.
+Publish [`llms.txt`](https://llmstxt.org/) and Markdown sidecars of your pages when Jekyll builds your site.
 
 ## Why?
 
@@ -50,7 +50,7 @@ title: Example Blog
 description: Notes on things.
 url: https://example.com
 llm_sidecars:
-  create_llms_full: true
+  create_llms_full_txt: true
 ```
 
 It has this post:
@@ -156,32 +156,33 @@ Who writes here, and why.
 To leave a page out of all output, add this to its front matter:
 
 ```yaml
-llms: false
+create_llm_sidecars: false
 ```
 
 ## Configuration
 
-Put settings in an `llm_sidecars` block in `_config.yml`. You only need the keys you want to change. For example, to also write `llms-full.txt` and a file set for each category:
+Put settings in an `llm_sidecars` block in `_config.yml`. You only need the keys you want to change. For example, to also write `llms-full.txt` and a scope for each category:
 
 ```yaml
 llm_sidecars:
-  create_llms_full: true
-  include_categories: true
+  create_llms_full_txt: true
+  create_category_scopes: true
 ```
 
 | Key | Default | Effect |
 | --- | --- | --- |
-| `create_llms_txt` | `true` | Write `llms.txt`, an index of included pages, at the site root and for each category or collection that is on. |
-| `create_markdown` | `true` | Write a sidecar `.md` beside each Markdown page, link `llms.txt` entries to it, and add a `<link rel="alternate" type="text/markdown">` tag to the page's `<head>`. |
-| `create_llms_full` | `false` | Write `llms-full.txt`, the text of all included Markdown pages in one file, at the site root and for each category or collection that is on. |
-| `include_categories` | `false` | Make a file set for each category that has included pages. |
-| `include_collections` | `false` | Make a file set in `/<label>/` for each collection in `include_paths` that Jekyll writes out, except `posts`. |
-| `include_paths` | `[pages, posts]` | What to include: `pages`, `posts`, and labels of collections with `output: true`. |
-| `exclude_paths` | `/README.md`, `/CHANGELOG.md`, `/404.html`, `/assets/**/*` | Glob patterns for pages to leave out. See [Excluding Pages](#excluding-pages). |
+| `create_llms_txt` | `true` | Write `llms.txt`, listing included pages, at the site root and for each category or collection scope that is on. |
+| `create_sidecars` | `true` | Write a sidecar `.md` beside each Markdown page, link `llms.txt` entries to it, and add a `<link rel="alternate" type="text/markdown">` tag to the page's `<head>`. |
+| `create_llms_full_txt` | `false` | Write `llms-full.txt`, the text of all included Markdown pages in one file, at the site root and for each category or collection scope that is on. |
+| `create_category_scopes` | `false` | Create a scope (`llms.txt` and optionally `llms-full.txt`) for each category that has included pages. |
+| `create_collection_scopes` | `false` | Create a scope in `/<label>/` for each collection in `included_collections` that Jekyll writes out, except `posts`. |
+| `include_pages` | `true` | Include standalone Jekyll pages. |
+| `included_collections` | `[posts]` | Labels of Jekyll collections with `output: true` to include. |
+| `excluded_globs` | `[/README.md, /CHANGELOG.md, /404.html, /assets/**/*]` | Glob patterns for pages to leave out. See [Excluding Pages](#excluding-pages). |
 
 ### Excluding Pages
 
-The plugin compares each `exclude_paths` pattern with three paths of each page, and leaves the page out if any of them match:
+The plugin compares each `excluded_globs` pattern with three paths of each page, and leaves the page out if any of them match:
 
 - The page URL, for example `/notes/`.
 - The source path from the site root, with a leading `/`, for example `/_posts/2024-05-01-hello-world.md`.
@@ -189,15 +190,15 @@ The plugin compares each `exclude_paths` pattern with three paths of each page, 
 
 Patterns use Ruby's [`File.fnmatch`](https://docs.ruby-lang.org/en/master/File.html#method-c-fnmatch) with `File::FNM_PATHNAME`. To leave out a directory and everything in it, use `/dir/**/*`. This pattern also matches the directory index URL `/dir/`. The shorter `/dir/**` does not match pages in subdirectories.
 
-When you set `exclude_paths`, your list replaces the default list. Copy the default entries into your list if you still want them.
+When you set `excluded_globs`, your list replaces the default list. Copy the default entries into your list if you still want them.
 
-### Category and Collection Files
+### Category and Collection Scopes
 
-A category file set has the category name as its H1 and `Category: <name>` as its blockquote. A collection file set has the collection label as its H1 and `Collection: <label>` as its blockquote.
+A category scope has the category name as its H1 and `Category: <name>` as its blockquote. A collection scope has the collection label as its H1 and `Collection: <label>` as its blockquote.
 
-Category files go in the category archive directory. If jekyll-archives sets `permalinks.category`, the plugin uses that template. If not, it uses `/category/:name/`, which is the jekyll-archives default. If jekyll-archives sets `slug_mode`, the plugin uses that mode to make `:name`. The plugin does not need jekyll-archives.
+Category scope files go in the category archive directory. If jekyll-archives sets `permalinks.category`, the plugin uses that template. If not, it uses `/category/:name/`, which is the jekyll-archives default. If jekyll-archives sets `slug_mode`, the plugin uses that mode to make `:name`. The plugin does not need jekyll-archives.
 
-Collection files go in `/<label>/`.
+Collection scope files go in `/<label>/`.
 
 ### Custom Scopes
 
@@ -205,12 +206,13 @@ A scope is one group of pages with its own `llms.txt` and (optionally) `llms-ful
 
 This example makes a scope for each tag, in the directories that jekyll-archives uses for tag pages:
 
+<!-- readme-plugin: custom-scopes -->
 ```ruby
 # _plugins/llms_tag_scopes.rb
 JekyllLlmSidecars.register_scope_builder do |site, _config, entries|
   template = site.config.dig("jekyll-archives", "permalinks", "tag") || "/tags/:name/"
   site.tags.filter_map do |name, items|
-    scoped = entries.select { |entry| items.include?(entry.item) }
+    scoped = entries.select { |entry| items.include?(entry.page) }
     next if scoped.empty?
 
     JekyllLlmSidecars::Scope.new(
@@ -225,7 +227,7 @@ end
 
 With this plugin, `/tags/foo/llms.txt` lists all posts with the tag `foo`.
 
-The block gets the site, the configuration, and the list of included entries. `entry.item` is the Jekyll page or document. The block returns a list of `JekyllLlmSidecars::Scope` objects. The plugin ignores `nil` values and scopes with no entries. `title` and `description` become the H1 and blockquote of that scope's `llms.txt` and `llms-full.txt`.
+The block gets the site, the configuration, and the list of included entries. `entry.page` is the Jekyll page or document. The block returns a list of `JekyllLlmSidecars::Scope` objects. The plugin ignores `nil` values and scopes with no entries. `title` and `description` become the H1 and blockquote of that scope's `llms.txt` and `llms-full.txt`.
 
 ## Output Details
 
@@ -252,7 +254,7 @@ The sidecar URL is the page URL with its extension changed to `.md`:
 
 The sidecar file is written at the decoded destination path, matching Jekyll. `llms.txt` and the alternate tag use the escaped URL.
 
-If that destination file is already where Jekyll wrote a page, a post, or a static file, the plugin warns and leaves that file in place. The index lists that page at its own URL, and the page gets no alternate link. A sidecar from an earlier build is not one of those files, so the next build replaces it.
+If that destination file is already where Jekyll wrote a page, a post, or a static file, the plugin warns and leaves that file in place. `llms.txt` lists that page at its own URL, and the page gets no alternate link. A sidecar from an earlier build is not one of those files, so the next build replaces it.
 
 ### llms-full.txt
 
@@ -264,9 +266,10 @@ If that destination file is already where Jekyll wrote a page, a post, or a stat
 
 Check these causes:
 
-- The page has `llms: false` in its front matter.
-- The page matches a pattern in `exclude_paths`. Remember the default list if you did not set your own.
-- The page is in a collection that is not in `include_paths`.
+- The page has `create_llm_sidecars: false` in its front matter.
+- The page matches a pattern in `excluded_globs`. Remember the default list if you did not set your own.
+- The page is a standalone page and `include_pages` is `false`.
+- The page is in a collection that is not in `included_collections`.
 
 ### A Page Has No Alternate Link
 
@@ -274,7 +277,7 @@ The plugin adds the tag only to pages that have a sidecar, and only when the pag
 
 - The page is a Markdown source file, not an HTML source file.
 - The page uses a layout that has a `<head>` element.
-- `create_markdown` is not `false`.
+- `create_sidecars` is not `false`.
 
 ### Links Use the Wrong Host
 

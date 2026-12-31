@@ -90,6 +90,14 @@ Examples must be nested under `#method` or `.method` describes so Mutant can sel
 bundle exec rubocop
 ```
 
+### Naming Rule
+
+Every configuration key and Ruby reader states what kind of value it holds, and each output uses one name everywhere:
+
+- **Outputs:** `llms.txt` uses `llms_txt` (`:llms_txt`), `llms-full.txt` uses `llms_full_txt` (`:llms_full_txt`), and Markdown sidecars use `sidecars` (`:sidecar` for one manifest row). Do not introduce alternate names such as `index` or `corpus` in config keys, methods, or symbols.
+- **On/off settings:** Use a verb phrase in `_config.yml` and front matter (`create_*`, `include_*`), and the exact same name ending in `?` in Ruby (`#create_sidecars?`, `#include_pages?`).
+- **List settings:** Use a plural noun phrase naming what the list holds (`included_collections`, `excluded_globs`), with the exact same name in Ruby (`#included_collections`, `#excluded_globs`).
+
 ## License
 
 By opening a pull request, you license your contribution under this repository's license, and you grant Texarkanine a perpetual, worldwide, non-exclusive right to relicense that contribution as part of this project under any [OSI-approved](https://opensource.org/licenses) license. You keep your copyright.

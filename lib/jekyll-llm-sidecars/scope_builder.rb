@@ -41,10 +41,10 @@ module JekyllLlmSidecars
     end
 
     def category_scopes
-      return [] unless @configuration.categories
+      return [] unless @configuration.create_category_scopes?
 
       category_names_in_census.map do |name|
-        scoped = @entries.select { |entry| category_names(entry.item).include?(name) }
+        scoped = @entries.select { |entry| category_names(entry.page).include?(name) }
         Scope.new(
           path_prefix: category_prefix(name),
           title: name,
@@ -55,11 +55,11 @@ module JekyllLlmSidecars
     end
 
     def category_names_in_census
-      @entries.flat_map { |entry| category_names(entry.item) }.uniq.sort
+      @entries.flat_map { |entry| category_names(entry.page) }.uniq.sort
     end
 
-    def category_names(item)
-      Array(item.data["categories"])
+    def category_names(page)
+      Array(page.data["categories"])
     end
 
     def category_prefix(name)
@@ -70,16 +70,16 @@ module JekyllLlmSidecars
     end
 
     def collection_scopes
-      return [] unless @configuration.collections
+      return [] unless @configuration.create_collection_scopes?
 
-      @configuration.include.filter_map do |name|
+      @configuration.included_collections.filter_map do |name|
         next if name == "posts"
 
         collection = @site.collections[name]
         next unless collection&.write?
 
         scoped = @entries.select do |entry|
-          entry.item.respond_to?(:collection) && entry.item.collection == collection
+          entry.page.respond_to?(:collection) && entry.page.collection == collection
         end
         next if scoped.empty?
 

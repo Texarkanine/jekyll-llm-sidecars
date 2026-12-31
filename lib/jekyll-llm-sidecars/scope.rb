@@ -29,15 +29,15 @@ module JekyllLlmSidecars
     end
 
     def entry_time(entry)
-      item = entry.item
-      date = item.date if item.respond_to?(:date)
+      page = entry.page
+      date = page.date if page.respond_to?(:date)
       return date.to_time if date.respond_to?(:to_time)
 
       Time.at(0)
     end
 
     def relative_path(entry)
-      entry.item.relative_path
+      entry.page.relative_path
     end
   end
 end

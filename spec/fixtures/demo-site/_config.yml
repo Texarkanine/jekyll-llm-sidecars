@@ -2,4 +2,4 @@ title: Example Blog
 description: Notes on things.
 url: https://example.com
 llm_sidecars:
-  create_llms_full: true
+  create_llms_full_txt: true

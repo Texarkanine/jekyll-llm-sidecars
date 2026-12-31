@@ -3,7 +3,7 @@
 require "spec_helper"
 
 RSpec.describe JekyllLlmSidecars::Entry do
-  let(:item) { Object.new }
+  let(:page) { Object.new }
   let(:summary_calls) { [] }
   let(:body_calls) { [] }
   let(:preamble_calls) { [] }
@@ -30,16 +30,16 @@ RSpec.describe JekyllLlmSidecars::Entry do
   end
   let(:entry) do
     described_class.new(
-      item: item,
+      page: page,
       summary_computer: summary_computer,
       body_computer: body_computer,
       preamble_computer: preamble_computer
     )
   end
 
-  describe "#item" do
-    it "is the document the census selected" do
-      expect(entry.item).to equal(item)
+  describe "#page" do
+    it "is the page the census selected" do
+      expect(entry.page).to equal(page)
     end
   end
 
@@ -50,15 +50,15 @@ RSpec.describe JekyllLlmSidecars::Entry do
       expect(entry.summary).to equal(summary_text)
       expect(entry.summary).to equal(summary_text)
       expect(second_scope.summary).to equal(summary_text)
-      expect(summary_calls).to eq([item])
+      expect(summary_calls).to eq([page])
     end
   end
 
   describe "#body" do
-    it "runs the body computer once when the corpus and the sidecar both read it" do
+    it "runs the body computer once when llms-full.txt and the sidecar both read it" do
       expect(entry.body).to equal(body_text)
       expect(entry.body).to equal(body_text)
-      expect(body_calls).to eq([item])
+      expect(body_calls).to eq([page])
     end
 
     it "does not run the body computer when nothing reads the body" do
@@ -86,15 +86,15 @@ RSpec.describe JekyllLlmSidecars::Entry do
   end
 
   describe ".new" do
-    it "returns the entry already registered for that document" do
+    it "returns the entry already registered for that page" do
       first = described_class.new(
-        item: item,
+        page: page,
         summary_computer: summary_computer,
         body_computer: body_computer,
         preamble_computer: preamble_computer
       )
       second = described_class.new(
-        item: item,
+        page: page,
         summary_computer: ->(_) { "other" },
         body_computer: ->(_) { "other" },
         preamble_computer: ->(_) { "other" }
@@ -105,20 +105,20 @@ RSpec.describe JekyllLlmSidecars::Entry do
       expect(second.preamble).to eq(preamble_text)
     end
 
-    it "returns a new entry when the document is a different object" do
+    it "returns a new entry when the page is a different object" do
       described_class.reset!
       document = Class.new do
         def eql?(_other) = true
         def hash = 0
       end
       first = described_class.new(
-        item: document.new,
+        page: document.new,
         summary_computer: ->(_) {},
         body_computer: ->(_) {},
         preamble_computer: ->(_) {}
       )
       second = described_class.new(
-        item: document.new,
+        page: document.new,
         summary_computer: ->(_) {},
         body_computer: ->(_) {},
         preamble_computer: ->(_) {}
@@ -129,14 +129,14 @@ RSpec.describe JekyllLlmSidecars::Entry do
 
     it "drops registrations when the table is reset" do
       first = described_class.new(
-        item: item,
+        page: page,
         summary_computer: summary_computer,
         body_computer: body_computer,
         preamble_computer: preamble_computer
       )
       described_class.reset!
       second = described_class.new(
-        item: item,
+        page: page,
         summary_computer: summary_computer,
         body_computer: body_computer,
         preamble_computer: preamble_computer
