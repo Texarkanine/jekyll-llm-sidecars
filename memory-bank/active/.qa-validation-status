@@ -1,0 +1,21 @@
+PASS
+
+## Findings
+
+- **Completeness:** `CONTRIBUTING.md` now has the welcome line, `## Issues`, `## Pull requests` with the Conventional Commits PR title rule, and `## License`. This meets the issue's request and every acceptance criterion.
+- **Regression:** `## Development Setup` is unchanged; the diff touches only the text above and below it. The added sections are identical to those in `jekyll-mermaid-prebuild`, `jekyll-auto-thumbnails`, and `jekyll-highlight-cards`.
+- **Integrity:** The two departures from the org text are accurate. This repository runs release-please, so the specific release wording holds. Neither this repository nor the org `.github` repository has issue templates, so omitting that sentence is right. The pull request template that step 2 names comes from the org `.github` repository.
+- **KISS/DRY/YAGNI:** The org text is duplicated on purpose. GitHub does not merge a local `CONTRIBUTING.md` with the org default, and the sibling gems use the same approach.
+- **Documentation:** `README.md` already links to `CONTRIBUTING.md`. No other document needs an update.
+- **Tests:** Adding none is correct. This is policy prose, which `always-tdd.mdc` puts out of scope.
+- **Sibling audit:** Confirmed on GitHub. Three gems carry the rule locally, and `jekyll-llms` has no root `CONTRIBUTING.md`.
+
+## Independent Verification
+
+- `ENFORCE_COVERAGE=1 bundle exec rspec`: 213 examples, 0 failures, 430/430 lines (100.00%).
+- `bundle exec rubocop`: 29 files, no offenses.
+- `git diff --check e3d4015 HEAD`: clean.
+
+## Advisory
+
+- `tasks.md` and `progress.md` say this repository was created on 2026-09-24. Its first commit, which included `CONTRIBUTING.md`, is dated 2026-09-23 UTC. The conclusion that it postdates the 2026-08-26 sibling alignment still holds. Non-blocking.
