@@ -150,3 +150,12 @@ No new technology - validation not required.
 - [x] Advisory: added examples for bodies ending in multiple newlines (`"Body\n\n\n"`) and newline-only bodies (`"\n\n"`) in `spec/generator_spec.rb`.
 - [x] Advisory (evaluated, kept as-is): kept `sub(/\n+\z/, "")` in `corpus_block` rather than `rstrip` so Markdown trailing-space hard line breaks are preserved and behavior matches `README.md` ("trailing line breaks stripped") and `origin/main`.
 - Advisory, no action for this issue: a body that starts with a Liquid tag keeps its leading blank lines, as in the sidecar.
+
+### Second QA Run
+
+**FAIL** - Build must rerun. Full findings are in `memory-bank/active/.qa-validation-status`.
+
+- [ ] Blocking: a scope title that ends in a newline (YAML `title: >`) puts two blank lines after the H1, and ends an `llms.txt` or `llms-full.txt` that has no description and no entries with two newlines. The `llms.txt` case is a regression from `origin/main`. Fix with `title.to_s.strip` in `Scope#initialize`, failing examples first.
+- Advisory: a page `title` or post `author` that ends in a newline leaves two blank lines before `Source:`. Sidecars must stay unchanged, so this belongs in a separate issue.
+- Advisory: `corpus_block` does not strip trailing CRLF runs or whitespace-only lines. Same as `origin/main`.
+- Advisory: a description with an internal blank line leaves its second paragraph outside the blockquote. Same as `origin/main`.

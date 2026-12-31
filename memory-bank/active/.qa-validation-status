@@ -4,16 +4,17 @@ Build must rerun. The plan does not need revision.
 
 Blocking:
 
-1. A scope description that ends in a newline breaks the block spacing and the final newline. YAML `description: >` and `description: |` both produce such a string. `Generator#scope_header_blocks` puts the raw value into a block. Reproduced with title `T` and description `"D\n"`:
-   - Root `llms-full.txt` with a Markdown page: `"# T\n\n> D\n\n\n# A..."`. Two blank lines follow the header. Breaks acceptance criterion 5 (one blank line separates blocks).
-   - Root `llms-full.txt` with only HTML pages: `"# T\n\n> D\n\n"`. Breaks acceptance criterion 5 (exactly one final newline).
-   - Root `llms.txt` with no entries: `"# T\n\n> D\n\n"`. On origin/main this was `"# T\n\n> D\n"`. This is a regression, because the `index_text` refactor dropped the final `sub(/\n+\z/, "")`.
-   Fix: trim the description once in the shared helper (or in `Scope`), so both files keep the same header. A YAML description can be a non-String such as `123`, so use `scope.description.to_s.strip`, not a bare `.strip`. A scratch copy with the description stripped gave correct output in all three cases. It also removes the extra blank line that `llms.txt` already had on origin/main when entries exist. Write failing examples first, in `spec/generator_spec.rb` under `describe "#generate"`.
+1. A scope title that ends in a newline has the same defect the last QA found for descriptions. YAML `title: >` and `title: |` both produce such a string. `Scope#initialize` now strips `description` but still stores `title.to_s` raw. Reproduced by building sites with `origin/main` and with this branch:
+   - Title `"T\n"`, description `D`, one Markdown page: root `llms-full.txt` is `"# T\n\n\n> D\n\n# A..."`. Two blank lines follow the H1. Breaks acceptance criterion 5 (one blank line separates blocks). `llms.txt` has the same extra line, as it did on origin/main.
+   - Title `"T\n"`, no description, no entries: `llms.txt` and `llms-full.txt` are both `"# T\n\n"`. Breaks acceptance criterion 5 (exactly one final newline). For `llms.txt` this is a regression: origin/main wrote `"# T\n"`, because the old `index_text` trimmed the end of the file.
+   Fix: `@title = title.to_s.strip` in `lib/jekyll-llm-sidecars/scope.rb`. Tried in a scratch copy: all the cases above came out right and the existing 236 examples still passed. A whitespace-only title also becomes `#`, the missing-title form, instead of `"#  "`. Mutant was not run on the scratch copy. Write failing examples first, in `spec/scope_spec.rb` and in `spec/generator_spec.rb` under `describe "#generate"`.
 
 Advisory:
 
-2. Planned tests are missing. The Test Plan lists bodies that end in multiple newlines and newline-only bodies. The specs cover zero newlines, one newline, and an empty body. The code handles the missing cases (probed), but no example guards them.
-3. `corpus_block` strips only `\n`. By reading the regex, a body that ends in several CRLF line breaks, or in a whitespace-only line, would leave an extra blank-looking line between blocks. The same regex is on origin/main. `rstrip` would cover it.
-4. A body that starts with a Liquid tag such as `{% assign %}` leaves extra blank lines after `Source:`. The body text is unchanged from origin/main and the sidecar does the same, so this is outside the issue.
+2. A page `title` or post `author` that ends in a newline leaves two blank lines before `Source:`. The text comes from the preamble, which the sidecar shares. Criteria 1 and 6 require the exact sidecar header and unchanged sidecars, so fixing it here would conflict with them. Suitable for a separate issue.
+3. `corpus_block` strips only `\n`. A body that ends in several CRLF line breaks, or in a whitespace-only line, still leaves an extra blank-looking line between blocks (reproduced). Origin/main does the same. Build kept the regex to preserve two-space hard line breaks, but a hard break has no effect at the end of a paragraph, so `rstrip` would lose nothing. Not required.
+4. A description with a blank line inside it leaves its second paragraph outside the blockquote. `llms.txt` on origin/main does the same, and criterion 4 asks for the same header.
 
-Checks run in this QA: rspec 232 examples, 0 failures, 100% line coverage; RuboCop 0 offenses; Mutant 3195/3195 killed.
+The previous blocking finding (description ending in a newline) is fixed in all three reported cases. The previous missing-test advisory is also resolved.
+
+Checks run in this QA: rspec 236 examples, 0 failures, 100% line coverage; RuboCop 0 offenses; Mutant 3198/3198 killed.

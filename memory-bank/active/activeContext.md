@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current Task: issue-25-llms-full-format
-**Phase:** BUILD - COMPLETE (QA fix applied)
+**Phase:** QA - COMPLETE (FAIL)
 
 ## What Was Done
 - Resolved QA blocking finding: updated `Scope#initialize` in `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/jekyll-llm-sidecars-feat/issue-25/lib/jekyll-llm-sidecars/scope.rb` to coerce and strip `description` (`text = description.to_s.strip; @description = text unless text.empty?`), eliminating extra blank lines and double trailing newlines when a YAML description ends in `\n` (`description: >` or `description: |`) across `llms-full.txt`, HTML-only `llms-full.txt`, and empty `llms.txt`.

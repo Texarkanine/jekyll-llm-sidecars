@@ -73,3 +73,14 @@ Update `llms-full.txt` to open with the matching `llms.txt` scope header, format
     - Retained `sub(/\n+\z/, "")` in `corpus_block` rather than `rstrip` to avoid stripping Markdown two-space hard line breaks.
 * Insights
     - Stripping in `Scope#initialize` also fixes the pre-existing extra blank line after `description: >` in `llms.txt` when entries exist.
+
+## 2026-12-30 - QA - COMPLETE (FAIL, second run)
+
+* Work completed
+    - Reviewed the full branch diff against the plan and the issue's acceptance criteria.
+    - Ran `ENFORCE_COVERAGE=1 bundle exec rspec` (236 examples, 0 failures, 100% line coverage), `bundle exec rubocop` (0 offenses), and `bundle exec mutant run` (3198/3198 killed).
+    - Compared built output from `origin/main` and this branch on edge-case sites. Confirmed that the description fix works.
+* Decisions made
+    - FAIL: a scope title that ends in a newline breaks acceptance criterion 5 and regresses the final newline of an `llms.txt` with no description and no entries. Build must rerun; the plan stands.
+* Insights
+    - The first QA run reported this defect for the description only. The title goes through the same header helper and needs the same trim.
