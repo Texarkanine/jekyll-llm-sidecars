@@ -92,3 +92,15 @@ Plan and drive a Level 4 operator wave for issues #37, #21, #25, #27, #26, and #
 * Insights
     - PR #41 for #37 is already merged into `main`
     - No remaining milestone is unblocked until PR #42 merges
+
+## 2026-12-30 - MILESTONE #25 - IN-PROGRESS
+
+* Work completed
+    - Director merged PR #42 into `main` (`88d27de`)
+    - Provisioned #25 worktree `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/jekyll-llm-sidecars-feat/issue-25` on branch `feat/issue-25` from `origin/main`
+    - Ran `bundle install` in the #25 worktree
+    - Launched initial `/niko` worker for #25 (`05f023e9-5dd9-4b67-9f0f-7865d0569c66`)
+* Decisions made
+    - #25 worker model: Gemini 4 Neon, high effort
+* Insights
+    - #27 remains paused until #25 merges; #26 and #29 remain further downstream

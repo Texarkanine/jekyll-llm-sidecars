@@ -1,14 +1,13 @@
 # Active Context
 
 ## Current Task: vi-two
-**Phase:** WAVE 1 - COMPLETE, WAITING ON MERGE
+**Phase:** MILESTONE #25 - IN-PROGRESS
 
 ## What Was Done
-- Completed milestone #37; PR #41 merged into `main`
-- Completed milestone #21 through Playbill DoD
-- PR #42 is open, non-draft, CI green, and ready for Director review: https://github.com/Texarkanine/jekyll-llm-sidecars/pull/42
+- Director merged PR #42 into `main`
+- Provisioned #25 at `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/jekyll-llm-sidecars-feat/issue-25` on `feat/issue-25`
+- Launched `/niko` worker for #25 (`05f023e9-5dd9-4b67-9f0f-7865d0569c66`)
 
 ## Next Step
-- Wait for the Director to merge PR #42 into `main`
-- Then provision and drive #25
-- #27 still waits for #25; #26 still waits for #21, #27, and the already-merged #37
+- Drive the #25 worker through natural `/niko` breakpoints and Playbill DoD
+- Keep #27 paused until #25 merges; keep #26 and #29 further downstream
