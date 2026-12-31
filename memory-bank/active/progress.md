@@ -222,3 +222,16 @@ Plan and drive a Level 4 operator wave for issues #37, #21, #25, #27, #26, and #
 * Insights
     - Cursor Automation review did not re-register on the rework head; no pending or failing checks remained
     - The earlier LlamaPReview truncated-tag finding is addressed on the current head
+
+## 2026-12-31 - MILESTONE #26 - IN-PROGRESS
+
+* Work completed
+    - Director merged PR #45 into `main` (`a116f09`); `origin/main` is now `9a9b67f` after Dependabot #40
+    - Provisioned #26 worktree `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/jekyll-llm-sidecars-feat/issue-26` on branch `feat/issue-26` from `origin/main`
+    - Ran `bundle install` in the #26 worktree
+    - Launched initial `/niko` worker for #26 (`78dcaf1d-8ee2-4cc6-94f8-9103f4bd0005`)
+* Decisions made
+    - #26 worker model: Gemini 4 Neon, high effort
+    - Pass Director decisions that are not on the GitHub issue: keep `llm_sidecars:`; front matter `create_llm_sidecars: false`; hard-break old keys; `include_paths` split is creative then Director decides; rename Census/Manifest only if clearer
+* Insights
+    - #29 remains paused until #26 merges

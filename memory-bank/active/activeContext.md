@@ -1,14 +1,14 @@
 # Active Context
 
 ## Current Task: vi-two
-**Phase:** MILESTONE #27 - REWORK COMPLETE, WAITING ON MERGE
+**Phase:** MILESTONE #26 - IN-PROGRESS
 
 ## What Was Done
-- Judged PR #45 feedback and reworked both surviving findings
-- Updated PR #45; hosted checks passed on head `2275349`
-- PR #45 is ready for Director review: https://github.com/Texarkanine/jekyll-llm-sidecars/pull/45
+- Director merged PR #45 into `main`
+- Provisioned #26 at `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/jekyll-llm-sidecars-feat/issue-26` on `feat/issue-26`
+- Launched `/niko` worker for #26 (`78dcaf1d-8ee2-4cc6-94f8-9103f4bd0005`) with Gemini 4 Neon and the recorded Director decisions
 
 ## Next Step
-- Wait for the Director to merge PR #45 into `main`
-- Then provision and drive #26 with Gemini 4 Neon
-- #29 still waits for #26
+- Drive the #26 worker through natural `/niko` breakpoints
+- If the `include_paths` creative leaf blocks, escalate to the Director
+- Keep #29 paused until #26 merges
