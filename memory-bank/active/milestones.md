@@ -29,7 +29,7 @@ flowchart TD
 ```
 
 - [x] Operate worker on issue #37 through Playbill DoD
-- [ ] Operate worker on issue #21 through Playbill DoD
+- [x] Operate worker on issue #21 through Playbill DoD
 - [ ] Operate worker on issue #25 through Playbill DoD
 - [ ] Operate worker on issue #27 through Playbill DoD
 - [ ] Operate worker on issue #26 through Playbill DoD

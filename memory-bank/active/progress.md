@@ -65,3 +65,30 @@ Plan and drive a Level 4 operator wave for issues #37, #21, #25, #27, #26, and #
     - Downstream milestones that depend on #37 stay paused until PR #41 merges into `main`
 * Insights
     - #21 is still in flight, so Wave 1 is not finished
+
+## 2026-12-30 - MILESTONE #21 - DOD IN-PROGRESS
+
+* Work completed
+    - Worker `/niko` completed as Level 1 with QA `PASS`
+    - LocalReview skipped (`none`)
+    - Harvested `memory-bank/active/reflection/reflection-issue-21.md`
+    - Cleaned worker `memory-bank/active/` with `chore: clean up memory-bank/active after issue-21`
+* Decisions made
+    - Opened non-draft PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/42
+    - Waiting in the foreground for `ci-check` on PR #42
+* Insights
+    - No other milestone is in flight, so the CI wait is foreground
+
+## 2026-12-30 - MILESTONE #21 - COMPLETE
+
+* Work completed
+    - `ci-check` passed on PR #42: Test, Test Ruby 3.3, Test Jekyll 4.4.0, ruby-version, and Cursor Automation review all succeeded; CodeRabbit skipped
+    - Recorded landing status: PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/42 is ready for Director review and merge
+    - Confirmed harvested reflection `memory-bank/active/reflection/reflection-issue-21.md`
+    - Marked milestone #21 `- [x]`
+* Decisions made
+    - Leave PR #42 open and non-draft for the Director to merge
+    - #25 stays paused until PR #42 merges into `main`
+* Insights
+    - PR #41 for #37 is already merged into `main`
+    - No remaining milestone is unblocked until PR #42 merges
