@@ -169,3 +169,56 @@ Plan and drive a Level 4 operator wave for issues #37, #21, #25, #27, #26, and #
 * Insights
     - LlamaPReview left a P2 note that `demo-output-contains` uses substring inclusion, so a truncated `<link>` line could still pass. LocalReview is `none`, CI is green, and the current README block is the complete tag.
     - No remaining milestone is unblocked until PR #45 merges
+
+## 2026-12-31 - MILESTONE #27 - DIRECTOR REVIEW
+
+* Work completed
+    - Director asked for `/pr-feedback-judge` on PR #45, then `/niko` rework for findings the operator judges worth fixing
+* Decisions made
+    - Launched judge worker `fc489f3b-1b06-4bae-8c80-a901266c7476` for `/pr-feedback-judge` on PR #45
+* Insights
+    - Milestone #27 stays `- [x]` until rework, if any, finishes and DoD is re-run
+
+## 2026-12-31 - MILESTONE #27 - REWORK
+
+* Work completed
+    - Judge worker `fc489f3b-1b06-4bae-8c80-a901266c7476` evaluated PR #45: 2 items, both `fix in this PR`
+    - Operator verified both findings at PR head `65969b9`
+* Decisions made
+    - Keep both findings. LocalReview round 1/2 for this Director-guided pass
+    - Finding 1: `demo-output-contains` must match a complete line, not an arbitrary substring. Add a regression that a truncated `<link>` tag fails
+    - Finding 2: replace `defined?(Jekyll::Sitemap)` with parent-process checks that `Jekyll::JekyllSitemap`, `JekyllFeed::Generator`, and `JekyllRedirectFrom::Generator` stay undefined after the child build
+    - Launched rework worker `eb6f222a-57c6-476c-8966-059baa9a9907`
+    - Worker paused: complete-line matching is incompatible with the built HTML, where the `<link>` tag shares a line with `<head>`
+    - Operator resolution: keep README and `lib/` unchanged; match the contains needle as a complete tag, so a missing `>` fails
+    - Resumed the same rework worker with that resolution
+
+## 2026-12-31 - MILESTONE #27 - REWORK DOD IN-PROGRESS
+
+* Work completed
+    - Rework worker completed Level 1 with QA `PASS`
+    - Verified `demo-output-contains` now requires a complete tag and a truncated-tag regression exists
+    - Verified isolation asserts `Jekyll::JekyllSitemap`, `JekyllFeed::Generator`, and `JekyllRedirectFrom::Generator` stay undefined
+    - LocalReview skipped (`none`)
+    - Left existing harvested reflection `reflection-issue-27-readme-demo.md` as-is
+* Decisions made
+    - Cleaned worker `memory-bank/active/` with `chore: clean up memory-bank/active after issue-27-readme-demo-rework`
+    - Updated non-draft PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/45 at head `2275349`
+    - Waiting in the foreground for `ci-check` on the new head
+* Insights
+    - README and `lib/` stayed unchanged
+* Insights
+    - `require "jekyll-sitemap"` defines `Jekyll::JekyllSitemap`; `Jekyll::Sitemap` stays nil even after a leak
+
+## 2026-12-31 - MILESTONE #27 - REWORK COMPLETE
+
+* Work completed
+    - `ci-check` passed on PR #45 head `2275349`: Test, Test Ruby 3.3, Test Jekyll 4.4.0, and ruby-version succeeded; CodeRabbit skipped
+    - Recorded landing status: PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/45 is ready for Director review and merge
+    - Confirmed harvested reflection `memory-bank/active/reflection/reflection-issue-27-readme-demo.md`
+* Decisions made
+    - Leave PR #45 open and non-draft for the Director to merge
+    - #26 stays paused until PR #45 merges into `main`
+* Insights
+    - Cursor Automation review did not re-register on the rework head; no pending or failing checks remained
+    - The earlier LlamaPReview truncated-tag finding is addressed on the current head
