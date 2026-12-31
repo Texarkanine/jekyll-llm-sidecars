@@ -87,7 +87,7 @@ Verified in the workspace Ruby 3.4.7 / Jekyll 4.4.1 environment:
 - [x] Pre-Mortem complete
 - [x] Preflight
 - [x] Build
-- [ ] QA (FAIL — Build must rerun)
+- [ ] QA
 
 ## QA Results
 

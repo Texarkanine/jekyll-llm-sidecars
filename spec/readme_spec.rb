@@ -12,7 +12,7 @@ RSpec.describe JekyllLlmSidecars do
     let(:fixture_dir) { File.join(root_dir, "spec/fixtures/demo-site") }
     let(:readme_path) { File.join(root_dir, "README.md") }
 
-    # Parses `<!-- demo-*: <path> -->` markers and their adjacent fenced blocks from README.md.
+    # Parses `<!-- demo-*: <path> -->` markers and their immediately following fenced blocks.
     def parse_readme_blocks(readme)
       scanner = StringScanner.new(readme)
       blocks = []
@@ -20,14 +20,16 @@ RSpec.describe JekyllLlmSidecars do
         marker_body = scanner[1]
         match = marker_body.match(/\A(demo-(?:source|output-contains|output)):\s*(\S+)\z/)
         raise "Malformed README demo marker: <!-- #{marker_body} -->" unless match
-        raise "README block `<!-- #{marker_body} -->` has no fenced code block" unless scanner.scan(
-          /\r?\n+```[^\n]*\r?\n(.*?)^```/m
+        raise "README block `<!-- #{marker_body} -->` has no adjacent fenced code block" unless scanner.scan(
+          /\r?\n```[^\n]*\r?\n(.*?)^```/m
         )
 
         blocks << {
           marker: "<!-- #{marker_body} -->", kind: match[1], target: match[2], content: scanner[1]
         }.freeze
       end
+      raise "Expected README to contain marked demo blocks" if blocks.empty?
+
       blocks
     end
 
@@ -84,12 +86,46 @@ RSpec.describe JekyllLlmSidecars do
 
     it "matches every marked block in README.md against the demo site build" do
       blocks = parse_readme_blocks(File.read(readme_path))
-      expect(blocks).not_to be_empty, "Expected #{readme_path} to contain marked demo blocks"
-
       dest_dir = build_demo_site
       errors = blocks.filter_map { |block| verify_demo_block(block, dest_dir) }
       expect(errors).to be_empty, -> { errors.join("\n\n") }
       expect(Dir.glob("**/{.jekyll-cache,_site}", File::FNM_DOTMATCH, base: fixture_dir)).to be_empty
+    end
+
+    it "rejects README content with zero demo markers" do
+      expect { parse_readme_blocks("# Title\n\nNo markers here.\n") }
+        .to raise_error(RuntimeError, /Expected README to contain marked demo blocks/)
+    end
+
+    it "rejects unknown demo markers" do
+      markdown = "<!-- demo-unknown: llms.txt -->\n```markdown\nhi\n```\n"
+      expect { parse_readme_blocks(markdown) }
+        .to raise_error(RuntimeError, /Malformed README demo marker: <!-- demo-unknown: llms\.txt -->/)
+    end
+
+    it "rejects a demo marker with a blank line before its fence" do
+      markdown = "<!-- demo-output: llms.txt -->\n\n```markdown\nhi\n```\n"
+      expect { parse_readme_blocks(markdown) }
+        .to raise_error(RuntimeError, /<!-- demo-output: llms\.txt -->.*adjacent fenced code block/)
+    end
+
+    it "rejects a demo marker with no fenced code block" do
+      markdown = "<!-- demo-output: llms.txt -->\nPlain text instead of a fence.\n"
+      expect { parse_readme_blocks(markdown) }
+        .to raise_error(RuntimeError, /<!-- demo-output: llms\.txt -->.*adjacent fenced code block/)
+    end
+
+    it "names the block and file when a marked block differs from the built output" do
+      dest_dir = build_demo_site
+      block = {
+        marker: "<!-- demo-output: llms.txt -->",
+        kind: "demo-output",
+        target: "llms.txt",
+        content: "# Wrong Title\n"
+      }
+      error = verify_demo_block(block, dest_dir)
+      expect(error).to include("<!-- demo-output: llms.txt -->")
+      expect(error).to include(File.join(dest_dir, "llms.txt"))
     end
 
     it "builds alongside jekyll-sitemap, jekyll-feed, and jekyll-redirect-from in isolation" do

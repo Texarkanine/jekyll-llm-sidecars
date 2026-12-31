@@ -59,3 +59,10 @@ Add a demo Jekyll site fixture, verify all marked README examples and sibling-pl
     - The README marker parser accepts blank lines between a `demo-*` marker and its fence. This conflicts with the required directly-adjacent marker format, and the planned malformed-marker cases are not covered by focused examples.
 * Required next step
     - Rerun Build to require immediate fence adjacency and cover zero, unknown, and non-adjacent/missing-fence markers, then rerun QA.
+
+## 2026-12-31 - BUILD - COMPLETE (QA REWORK)
+
+* Work completed
+    - Added focused examples in `spec/readme_spec.rb` for zero markers, unknown markers, blank-line-separated fences, missing fences, and mismatch error naming.
+    - Verified blank-line adjacency failed RED first, then tightened `parse_readme_blocks` in `spec/readme_spec.rb` from `\r?\n+` to `\r?\n` so fences must follow immediately on the next line.
+    - Re-verified `bundle exec rubocop` (30 files, 0 offenses), `ENFORCE_COVERAGE=1 bundle exec rspec` (245 examples, 0 failures, 100.00% coverage), and `bundle exec mutant run`.
