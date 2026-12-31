@@ -61,3 +61,15 @@ Update `llms-full.txt` to open with the matching `llms.txt` scope header, format
     - FAIL: a scope description that ends in a newline breaks acceptance criterion 5 in `llms-full.txt` and regresses the final newline of an `llms.txt` with no entries. Build must rerun; the plan stands.
 * Insights
     - Full line and mutation coverage did not catch this, because no spec uses a description that ends in a newline.
+
+## 2026-12-30 - BUILD - COMPLETE (QA fix)
+
+* Work completed
+    - Wrote failing specs in `spec/scope_spec.rb` and `spec/generator_spec.rb` reproducing the trailing-newline description bug across `llms-full.txt`, HTML-only `llms-full.txt`, and empty `llms.txt`, plus non-string description coercion, newline-only bodies, and multi-trailing-newline bodies.
+    - Fixed `Scope#initialize` in `lib/jekyll-llm-sidecars/scope.rb` to strip `description.to_s` before storing `@description` when non-empty.
+    - Verified `ENFORCE_COVERAGE=1 bundle exec rspec` (236 examples, 0 failures, 100.00% line coverage), `bundle exec rubocop` (29 files, 0 offenses), and `bundle exec mutant run` (3198/3198 kills, 0 alive, 100.00% coverage).
+* Decisions made
+    - Stripped `description` centrally in `Scope#initialize` so every scope and both `llms.txt` and `llms-full.txt` share the same normalized description.
+    - Retained `sub(/\n+\z/, "")` in `corpus_block` rather than `rstrip` to avoid stripping Markdown two-space hard line breaks.
+* Insights
+    - Stripping in `Scope#initialize` also fixes the pre-existing extra blank line after `description: >` in `llms.txt` when entries exist.

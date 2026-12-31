@@ -140,13 +140,13 @@ No new technology - validation not required.
 - [x] Pre-Mortem complete
 - [x] Preflight
 - [x] Build
-- [ ] QA - FAIL, Build must rerun (see QA Results)
+- [ ] QA
 
 ## QA Results
 
-**FAIL** - Build must rerun. Full findings are in `memory-bank/active/.qa-validation-status`.
+**FAIL** (resolved in Build rerun) - Full findings were in `memory-bank/active/.qa-validation-status`.
 
-- [ ] Blocking: a scope description that ends in a newline (YAML `description: >`) puts two blank lines after the `llms-full.txt` header, ends an HTML-only corpus with two newlines, and regresses the final newline of an `llms.txt` with no entries. Trim it in `scope_header_blocks` or `Scope` with `to_s.strip`, after writing failing examples in `spec/generator_spec.rb`.
-- [ ] Advisory: add the planned examples for bodies that end in multiple newlines and for newline-only bodies.
-- [ ] Advisory: `corpus_block` strips only `\n`, so trailing CRLF runs or whitespace-only lines survive. Consider `rstrip`.
+- [x] Blocking: a scope description that ends in a newline (YAML `description: >`) puts two blank lines after the `llms-full.txt` header, ends an HTML-only corpus with two newlines, and regresses the final newline of an `llms.txt` with no entries. Fixed in `Scope#initialize` using `description.to_s.strip` with failing examples added first in `spec/scope_spec.rb` and `spec/generator_spec.rb`.
+- [x] Advisory: added examples for bodies ending in multiple newlines (`"Body\n\n\n"`) and newline-only bodies (`"\n\n"`) in `spec/generator_spec.rb`.
+- [x] Advisory (evaluated, kept as-is): kept `sub(/\n+\z/, "")` in `corpus_block` rather than `rstrip` so Markdown trailing-space hard line breaks are preserved and behavior matches `README.md` ("trailing line breaks stripped") and `origin/main`.
 - Advisory, no action for this issue: a body that starts with a Liquid tag keeps its leading blank lines, as in the sidecar.

@@ -408,22 +408,49 @@ RSpec.describe JekyllLlmSidecars::Generator do
 
     it "omits the body paragraph for an empty-body page in llms-full.txt" do
       site = process_site(
-        { "a.md" => "---\ntitle: Empty\n---\n", "b.md" => "---\ntitle: Next\n---\nBody\n" },
+        {
+          "a.md" => "---\ntitle: Empty\n---\n",
+          "b.md" => "---\ntitle: Blank\n---\n\n\n",
+          "c.md" => "---\ntitle: Multi\n---\nBody\n\n\n"
+        },
         "title" => "T", "url" => "https://example.com", "llm_sidecars" => { "create_llms_full" => true }
       )
 
       expect(read_dest(site, "/llms-full.txt")).to eq(
-        "# T\n\n# Empty\n\nSource: https://example.com/a.html\n\n# Next\n\nSource: https://example.com/b.html\n\nBody\n"
+        "# T\n\n# Empty\n\nSource: https://example.com/a.html\n\n" \
+        "# Blank\n\nSource: https://example.com/b.html\n\n" \
+        "# Multi\n\nSource: https://example.com/c.html\n\nBody\n"
       )
     end
 
     it "writes only the scope header in llms-full.txt when a site has only HTML pages" do
       site = process_site(
         { "page.html" => "---\ntitle: Hi\n---\n<p>Hi</p>\n" },
-        "title" => "T", "description" => "Desc", "llm_sidecars" => { "create_llms_full" => true }
+        "title" => "T", "description" => "Desc\n", "llm_sidecars" => { "create_llms_full" => true }
       )
 
       expect(read_dest(site, "/llms-full.txt")).to eq("# T\n\n> Desc\n")
+    end
+
+    it "trims a trailing newline from the site description in llms-full.txt and empty llms.txt" do
+      site = process_site(
+        { "a.md" => "---\ntitle: A\n---\nA\n" },
+        "title" => "T", "description" => "D\n", "url" => "https://example.com",
+        "llm_sidecars" => { "create_llms_full" => true }
+      )
+
+      expect(read_dest(site, "/llms-full.txt")).to eq(
+        "# T\n\n> D\n\n# A\n\nSource: https://example.com/a.html\n\nA\n"
+      )
+      expect(read_dest(site, "/llms.txt")).to eq(
+        "# T\n\n> D\n\n## Pages\n\n- [A](https://example.com/a.md)\n"
+      )
+    end
+
+    it "ends an empty llms.txt with one newline when the site description ends in a newline" do
+      site = process_site({}, "title" => "T", "description" => "D\n")
+
+      expect(read_dest(site, "/llms.txt")).to eq("# T\n\n> D\n")
     end
 
     # Formats Source URLs using the HTML page URL with the same baseurl and escaping rules as llms.txt.

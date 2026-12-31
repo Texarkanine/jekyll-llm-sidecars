@@ -43,6 +43,26 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       expect(scope_at(scopes_for(site), "/").description).to be_nil
     end
 
+    it "strips surrounding whitespace and trailing newlines from a description" do
+      site = build_site(
+        { "about.md" => page_body(title: "About") },
+        "title" => "The Blog",
+        "description" => " Notes\n"
+      )
+
+      expect(scope_at(scopes_for(site), "/").description).to eq("Notes")
+    end
+
+    it "coerces a non-string description to a string" do
+      site = build_site(
+        { "about.md" => page_body(title: "About") },
+        "title" => "The Blog",
+        "description" => 42
+      )
+
+      expect(scope_at(scopes_for(site), "/").description).to eq("42")
+    end
+
     it "leaves the root title empty and omits the description when they are missing" do
       site = build_site("about.md" => page_body(title: "About"))
       root = scope_at(scopes_for(site), "/")
