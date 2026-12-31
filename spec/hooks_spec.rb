@@ -212,13 +212,13 @@ RSpec.describe JekyllLlmSidecars::Hooks do
       )
       occupant = read_dest(site, "/café.md")
       cafe_head = read_dest(site, "/café.html")[%r{<head>.*?</head>}m]
-      index = read_dest(site, "/llms.txt")
+      llms_txt = read_dest(site, "/llms.txt")
 
       expect(occupant).to include("<p>Occupant</p>")
       expect(occupant).not_to include("Café body.")
       expect(File.exist?(File.join(site.dest, "caf%C3%A9.md"))).to be false
       expect(cafe_head).not_to include("text/markdown")
-      expect(index).to include("[café.md](https://example.com/caf%C3%A9.html)")
+      expect(llms_txt).to include("[café.md](https://example.com/caf%C3%A9.html)")
     end
 
     it "warns and leaves a page that already occupies the sidecar path" do

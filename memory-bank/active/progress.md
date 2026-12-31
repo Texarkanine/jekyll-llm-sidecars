@@ -79,3 +79,14 @@ Standardize configuration keys, front-matter opt-out key, public Ruby surface, o
     - Build must rerun: specs and the gemspec text still use the old output names `index` / `corpus`, against acceptance criterion 4. The plan stands.
 * Insights
     - The plan's straggler search looked for the `:index` / `:corpus` symbols and missed helper names, example names, and gem metadata.
+
+## 2026-12-31 - BUILD (QA REWORK) - COMPLETE
+
+* Work completed
+    - Renamed remaining `index` / `corpus` / `corpora` references in `spec/generator_spec.rb`, `spec/readme_spec.rb`, `spec/hooks_spec.rb`, and `jekyll-llm-sidecars.gemspec`.
+    - Aligned `CONTRIBUTING.md` naming rule to include specs alongside config keys, methods, and symbols.
+    - Re-verified `ENFORCE_COVERAGE=1 bundle exec rspec` (281 examples, 0 failures, 100% line coverage) and `bundle exec rubocop` (0 offenses); `lib/` untouched since 100% Mutant run.
+* Decisions made
+    - Kept `String#index` and Jekyll directory index filenames (`index.md` / `index.html`) untouched since they are Ruby/Jekyll names rather than alternate names for `llms.txt`.
+* Insights
+    - Checking gemspec metadata and spec helper/example names (not just `:symbol` patterns) is essential when enforcing a single-name-everywhere rule.

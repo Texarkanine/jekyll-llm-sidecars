@@ -94,7 +94,7 @@ bundle exec rubocop
 
 Every configuration key and Ruby reader states what kind of value it holds, and each output uses one name everywhere:
 
-- **Outputs:** `llms.txt` uses `llms_txt` (`:llms_txt`), `llms-full.txt` uses `llms_full_txt` (`:llms_full_txt`), and Markdown sidecars use `sidecars` (`:sidecar` for one manifest row). Do not introduce alternate names such as `index` or `corpus` in config keys, methods, or symbols.
+- **Outputs:** `llms.txt` uses `llms_txt` (`:llms_txt`), `llms-full.txt` uses `llms_full_txt` (`:llms_full_txt`), and Markdown sidecars use `sidecars` (`:sidecar` for one manifest row). Do not introduce alternate names such as `index` or `corpus` in config keys, methods, symbols, or specs.
 - **On/off settings:** Use a verb phrase in `_config.yml` and front matter (`create_*`, `include_*`), and the exact same name ending in `?` in Ruby (`#create_sidecars?`, `#include_pages?`).
 - **List settings:** Use a plural noun phrase naming what the list holds (`included_collections`, `excluded_globs`), with the exact same name in Ruby (`#included_collections`, `#excluded_globs`).
 

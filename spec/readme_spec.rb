@@ -191,8 +191,10 @@ RSpec.describe JekyllLlmSidecars do
       _stdout, stderr, status = build_with_readme_plugin(snippet, dest)
 
       expect(status).to be_success, stderr
-      tag_index = File.read(File.join(dest, "tags/foo/llms.txt"))
-      expect(tag_index).to include("# foo", "> Tag: foo", "[Hello, World](https://example.com/meta/2024/05/01/hello-world.md)")
+      tag_llms_txt = File.read(File.join(dest, "tags/foo/llms.txt"))
+      expect(tag_llms_txt).to include(
+        "# foo", "> Tag: foo", "[Hello, World](https://example.com/meta/2024/05/01/hello-world.md)"
+      )
     end
   end
 end

@@ -1,13 +1,14 @@
 # Active Context
 
 ## Current Task: issue-26-standardize-names
-**Phase:** QA - COMPLETE (FAIL)
+**Phase:** BUILD - COMPLETE (QA rework addressed)
 
 ## What Was Done
-- Implemented all 9 planned units in bottom-up TDD order across `lib/` (`configuration.rb`, `entry.rb`, `summary.rb`, `preamble.rb`, `body.rb`, `census.rb`, `scope.rb`, `scope_builder.rb`, `manifest.rb`, `generator.rb`), `spec/` (`configuration_spec.rb`, `entry_spec.rb`, `summary_spec.rb`, `preamble_spec.rb`, `census_spec.rb`, `scope_spec.rb`, `manifest_spec.rb`, `generator_spec.rb`, `hooks_spec.rb`, `readme_spec.rb`, `spec/fixtures/demo-site/_config.yml`), and docs (`README.md`, `CONTRIBUTING.md`, `memory-bank/systemPatterns.md`, `memory-bank/productContext.md`).
-- Incorporated all Preflight advisories: split `include_paths` fixtures into `include_pages: false` + `included_collections` where standalone pages were omitted, pinned exact warning strings for Mutant, and added a full `process_site` hard-break upgrade example in `spec/generator_spec.rb`.
-- Refactored `Configuration#warn_invalid_values` to iterate `@block.each` with `#warn_invalid_value`, used `instance_of?(TrueClass) || instance_of?(FalseClass)` in `Configuration#boolean?` and `Census#opted_out?`, and added `next`-vs-`break` coverage in `spec/census_spec.rb` to reach 100% Mutant coverage.
-- Verification results: `ENFORCE_COVERAGE=1 bundle exec rspec` passed (281 examples, 0 failures, 462/462 lines = 100.00%); `bundle exec rubocop` passed (30 files, 0 offenses); `bundle exec mutant run` passed (96 subjects, 3494/3494 kills = 100.00%, 0 alive, 0 timeouts).
+- Resolved both QA blocking findings and advisory:
+  - Renamed remaining `index` / `corpus` / `corpora` references across `spec/generator_spec.rb`, `spec/readme_spec.rb`, and `spec/hooks_spec.rb` to `llms_txt` / `llms-full.txt`.
+  - Updated `jekyll-llm-sidecars.gemspec` `summary` and `description` to use `llms.txt`, `llms-full.txt`, and Markdown source sidecars.
+  - Aligned `CONTRIBUTING.md` naming rule to explicitly cover specs alongside config keys, methods, and symbols.
+- Re-verified `ENFORCE_COVERAGE=1 bundle exec rspec` (281 examples, 0 failures, 100.00% line coverage) and `bundle exec rubocop` (30 files, 0 offenses); `lib/` is unchanged since the 100.00% Mutant run (3494/3494 kills).
 
 ## Next Step
-- Commit breaking implementation (`feat!:`) and phase checkpoint, then roll a fresh verification model and spawn QA subagent to run `/niko-qa`.
+- Commit QA fixes (`chore: saving work before qa phase`), delete stale `.qa-validation-status`, and re-run `/niko-qa`.
