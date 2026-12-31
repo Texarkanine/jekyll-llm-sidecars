@@ -140,7 +140,7 @@ No new technology - validation not required.
 - [x] Pre-Mortem complete
 - [x] Preflight
 - [x] Build
-- [ ] QA
+- [x] QA
 
 ## QA Results
 
@@ -159,3 +159,11 @@ No new technology - validation not required.
 - Advisory: a page `title` or post `author` that ends in a newline leaves two blank lines before `Source:`. Sidecars must stay unchanged, so this belongs in a separate issue.
 - Advisory: `corpus_block` does not strip trailing CRLF runs or whitespace-only lines. Same as `origin/main`.
 - Advisory: a description with an internal blank line leaves its second paragraph outside the blockquote. Same as `origin/main`.
+
+### Third QA Run
+
+**PASS** - Full findings are in `memory-bank/active/.qa-validation-status`.
+
+- Resolved: the title fix (`@title = title.to_s.strip`) gives one blank line after the H1 and exactly one final newline in every case the second QA run reported. A whitespace-only title becomes `#`.
+- Advisory: the existing example "trims a trailing newline from the site description in llms-full.txt and empty llms.txt" now also covers a title that ends in a newline, so its name is out of date. This is a naming issue only.
+- Advisory: the three out-of-scope items from the second QA run still apply (page title or author ending in a newline, trailing CRLF in bodies, multi-paragraph descriptions).

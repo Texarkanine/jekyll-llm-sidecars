@@ -95,3 +95,14 @@ Update `llms-full.txt` to open with the matching `llms.txt` scope header, format
     - Stripped `title` alongside `description` in `Scope#initialize` so both header fields share identical normalization.
 * Insights
     - Both `Scope#title` and `Scope#description` now strip leading and trailing whitespace/newlines symmetrically.
+
+## 2026-12-30 - QA - COMPLETE (PASS, third run)
+
+* Work completed
+    - Reviewed the full branch diff, and the change since the second QA run, against the plan and the acceptance criteria.
+    - Ran `ENFORCE_COVERAGE=1 bundle exec rspec` (238 examples, 0 failures, 100% line coverage), `bundle exec rubocop` (0 offenses), and a full `bundle exec mutant run` (3202/3202 killed).
+    - Built sites with a title that ends in a newline and with a whitespace-only title. The headers and final newlines are now correct.
+* Decisions made
+    - PASS: no remaining findings block acceptance. The advisories are a stale example name and three known out-of-scope edge cases.
+* Insights
+    - Trimming both scope header fields in `Scope#initialize` fixes `llms.txt` and `llms-full.txt` together, because both files use `scope_header_blocks`.

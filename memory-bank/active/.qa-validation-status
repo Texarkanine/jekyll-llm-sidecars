@@ -1,20 +1,18 @@
-FAIL
+PASS
 
-Build must rerun. The plan does not need revision.
+Third QA run. The implementation is acceptable as-is. No build or plan rerun is needed.
 
-Blocking:
-
-1. A scope title that ends in a newline has the same defect the last QA found for descriptions. YAML `title: >` and `title: |` both produce such a string. `Scope#initialize` now strips `description` but still stores `title.to_s` raw. Reproduced by building sites with `origin/main` and with this branch:
-   - Title `"T\n"`, description `D`, one Markdown page: root `llms-full.txt` is `"# T\n\n\n> D\n\n# A..."`. Two blank lines follow the H1. Breaks acceptance criterion 5 (one blank line separates blocks). `llms.txt` has the same extra line, as it did on origin/main.
-   - Title `"T\n"`, no description, no entries: `llms.txt` and `llms-full.txt` are both `"# T\n\n"`. Breaks acceptance criterion 5 (exactly one final newline). For `llms.txt` this is a regression: origin/main wrote `"# T\n"`, because the old `index_text` trimmed the end of the file.
-   Fix: `@title = title.to_s.strip` in `lib/jekyll-llm-sidecars/scope.rb`. Tried in a scratch copy: all the cases above came out right and the existing 236 examples still passed. A whitespace-only title also becomes `#`, the missing-title form, instead of `"#  "`. Mutant was not run on the scratch copy. Write failing examples first, in `spec/scope_spec.rb` and in `spec/generator_spec.rb` under `describe "#generate"`.
+The previous blocking finding is fixed. `Scope#initialize` now stores `title.to_s.strip`. Built sites with this branch give:
+- Title `"T\n"`, description `D`, one Markdown page: `llms-full.txt` is `"# T\n\n> D\n\n# A\n\nSource: /a.html\n\nA\n"` and `llms.txt` is `"# T\n\n> D\n\n## Pages\n\n- [A](/a.md)\n"`. One blank line follows the H1.
+- Title `"T\n"`, no description, no entries: `llms.txt` and `llms-full.txt` are both `"# T\n"`. This matches origin/main for `llms.txt`.
+- Whitespace-only title: both files are `"#\n"`, the missing-title form.
+The failing examples the last QA asked for are in `spec/scope_spec.rb` and in `spec/generator_spec.rb` under `describe "#generate"`.
 
 Advisory:
 
-2. A page `title` or post `author` that ends in a newline leaves two blank lines before `Source:`. The text comes from the preamble, which the sidecar shares. Criteria 1 and 6 require the exact sidecar header and unchanged sidecars, so fixing it here would conflict with them. Suitable for a separate issue.
-3. `corpus_block` strips only `\n`. A body that ends in several CRLF line breaks, or in a whitespace-only line, still leaves an extra blank-looking line between blocks (reproduced). Origin/main does the same. Build kept the regex to preserve two-space hard line breaks, but a hard break has no effect at the end of a paragraph, so `rstrip` would lose nothing. Not required.
-4. A description with a blank line inside it leaves its second paragraph outside the blockquote. `llms.txt` on origin/main does the same, and criterion 4 asks for the same header.
+1. The existing example "trims a trailing newline from the site description in llms-full.txt and empty llms.txt" now also sets the title to `"T\n"`. Its name no longer says everything it checks, and the name was already inaccurate before this change: it asserts a non-empty `llms.txt`. The behavior is covered, so this is only a naming issue.
+2. Carried forward from the second QA run, and out of scope for issue #25: a page `title` or post `author` that ends in a newline leaves two blank lines before `Source:`; `corpus_block` does not strip trailing CRLF runs or whitespace-only lines; a description with a blank line inside it leaves its second paragraph outside the blockquote. Each one either matches origin/main or conflicts with the "sidecars unchanged" criterion.
 
-The previous blocking finding (description ending in a newline) is fixed in all three reported cases. The previous missing-test advisory is also resolved.
+No KISS, DRY, YAGNI, completeness, regression, integrity, or documentation issues were found in the full branch diff. `README.md`, `productContext.md`, `systemPatterns.md`, and the SumMem note describe the new format.
 
-Checks run in this QA: rspec 236 examples, 0 failures, 100% line coverage; RuboCop 0 offenses; Mutant 3198/3198 killed.
+Checks run in this QA: `ENFORCE_COVERAGE=1 bundle exec rspec` 238 examples, 0 failures, 437/437 lines (100%); `bundle exec rubocop` 29 files, 0 offenses; full `bundle exec mutant run` 3202/3202 killed, 0 alive, 0 timeouts.
