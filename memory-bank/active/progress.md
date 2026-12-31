@@ -75,3 +75,11 @@ Add a demo Jekyll site fixture, verify all marked README examples and sibling-pl
     - Ran `bundle exec rubocop` (30 files, 0 offenses), `ENFORCE_COVERAGE=1 bundle exec rspec` (245 examples, 0 failures, 100.00% line coverage), and `bundle exec mutant run` (3202/3202 kills, 100.00% coverage).
 * Result
     - PASS. The prior marker-adjacency finding is resolved, and no blocking semantic issues remain.
+
+## 2026-12-31 - REFLECT - COMPLETE
+
+* Work completed
+    - Wrote reflection in `memory-bank/active/reflection/reflection-issue-27-readme-demo.md`.
+    - Reconciled persistent memory bank (`techContext.md` updated; `productContext.md` and `systemPatterns.md` skipped).
+* Insights
+    - Include negative edge-case specs for custom test helpers/parsers up front during initial Build.
