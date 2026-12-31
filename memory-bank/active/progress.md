@@ -39,3 +39,29 @@ Plan and drive a Level 4 operator wave for issues #37, #21, #25, #27, #26, and #
     - #21 worker model: Grok 4.7, high effort
 * Insights
     - Worktrees were created from `origin/main` so workers do not inherit the coordinator L4 `memory-bank/active/` files
+
+## 2026-12-30 - MILESTONE #37 - DOD IN-PROGRESS
+
+* Work completed
+    - Worker `/niko` completed as Level 1 with QA `PASS`
+    - LocalReview skipped (`none`)
+    - Harvested `memory-bank/active/reflection/reflection-issue-37.md`
+    - Cleaned worker `memory-bank/active/` with `chore: clean up memory-bank/active after issue-37`
+* Decisions made
+    - Opened non-draft PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/41
+    - Started background `ci-check` wait on PR #41; milestone stays `- [ ]` until checks finish
+* Insights
+    - #21 worker is still in flight, so the CI wait runs in the background
+
+## 2026-12-30 - MILESTONE #37 - COMPLETE
+
+* Work completed
+    - `ci-check` passed on PR #41: Test, Test Ruby 3.3, Test Jekyll 4.4.0, ruby-version, and Cursor Automation review all succeeded; CodeRabbit skipped
+    - Recorded landing status: PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/41 is ready for Director review and merge
+    - Confirmed harvested reflection `memory-bank/active/reflection/reflection-issue-37.md`
+    - Marked milestone #37 `- [x]`
+* Decisions made
+    - Leave PR #41 open and non-draft for the Director to merge
+    - Downstream milestones that depend on #37 stay paused until PR #41 merges into `main`
+* Insights
+    - #21 is still in flight, so Wave 1 is not finished

@@ -4,11 +4,11 @@
 **Phase:** WAVE 1 - IN-PROGRESS
 
 ## What Was Done
-- Planned the six-issue wave and committed coordinator memory-bank files
-- Provisioned #37 at `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/jekyll-llm-sidecars-docs/issue-37` on `docs/issue-37`
-- Provisioned #21 at `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/jekyll-llm-sidecars-fix/issue-21` on `fix/issue-21`
-- Launched `/niko` workers for #37 and #21
+- Completed milestone #37 through Playbill DoD
+- PR #41 is open, non-draft, CI green, and ready for Director review: https://github.com/Texarkanine/jekyll-llm-sidecars/pull/41
+- #21 worker is still in `/niko` on `fix/issue-21`
 
 ## Next Step
-- Drive the #37 and #21 workers through natural `/niko` breakpoints
-- Keep #25, #27, #26, and #29 paused until their DAG predecessors merge into `main`
+- Drive the #21 worker through remaining `/niko` breakpoints and DoD
+- After PR #41 merges, #27 and #26 still wait on their other predecessors
+- Keep #25 paused until #21 merges into `main`
