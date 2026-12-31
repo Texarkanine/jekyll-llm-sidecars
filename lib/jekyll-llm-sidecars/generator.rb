@@ -145,8 +145,10 @@ module JekyllLlmSidecars
       Jekyll.sanitized_path(site.dest, Jekyll::URL.unescape_path(path))
     end
 
+    # Returns the same public URL Jekyll's absolute_url filter emits for the
+    # escaped path. href_path runs first so '?' and '#' stay path characters.
     def absolute(site, path)
-      "#{site.config["url"]}#{site.config["baseurl"]}#{href_path(path)}"
+      UrlFilterHost.new(site).absolute_url(href_path(path))
     end
 
     # Percent-encodes a public href path without decoding reserved sequences
@@ -161,6 +163,16 @@ module JekyllLlmSidecars
           token.bytes.map { |byte| format("%%%02X", byte) }.join
         end
       end
+    end
+  end
+
+  # Hosts Jekyll's URL filters so plugin links follow the same baseurl rules.
+  class UrlFilterHost
+    include Jekyll::Filters
+
+    def initialize(site)
+      @context = Liquid::Context.new
+      @context.registers[:site] = site
     end
   end
 end

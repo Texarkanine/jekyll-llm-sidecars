@@ -1,11 +1,12 @@
 # Active Context
 
 ## Current Task: issue-21
-**Phase:** COMPLEXITY-ANALYSIS - COMPLETE
+**Phase:** BUILD - COMPLETE
 
 ## What Was Done
-- Confirmed issue #21 is open and still present on `origin/main`: `Generator#absolute` concatenates `url`, `baseurl`, and the path as plain strings.
-- Classified the work as Level 1: a bug fix isolated to URL joining in `Generator#absolute`, which already feeds both `llms.txt` links and alternate-link `href`s.
+- Reproduced the irregular `baseurl` bug with failing specs, including `baseurl: blog`.
+- Routed public URLs through Jekyll's `absolute_url` filter after `href_path`.
+- Full suite, RuboCop, and Mutant are green: 221 examples, 435/435 lines, 3186/3186 mutations.
 
 ## Next Step
-- Load the Level 1 workflow and execute the Build phase.
+- Run Level 1 QA in a subagent.
