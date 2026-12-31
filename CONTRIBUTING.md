@@ -36,6 +36,12 @@ bundle install
 bundle exec rspec
 ```
 
+The test suite checks every marked example in `README.md` against a build of `spec/fixtures/demo-site/`. To build the demo site by hand without leaving cache or output files in the fixture directory:
+
+```bash
+bundle exec ruby -rjekyll-llm-sidecars -S jekyll build --source spec/fixtures/demo-site --destination /tmp/demo-site --disable-disk-cache
+```
+
 ### Mutation Testing
 
 This project uses [Mutant](https://github.com/mbj/mutant) with the RSpec integration (`mutant-rspec`). Configuration lives in `config/mutant.yml` (`usage: opensource`). Goal: **100% mutation coverage**.

@@ -85,6 +85,6 @@ Verified in the workspace Ruby 3.4.7 / Jekyll 4.4.1 environment:
 - [x] Implementation plan complete
 - [x] Technology validation complete
 - [x] Pre-Mortem complete
-- [ ] Preflight
-- [ ] Build
+- [x] Preflight
+- [x] Build
 - [ ] QA

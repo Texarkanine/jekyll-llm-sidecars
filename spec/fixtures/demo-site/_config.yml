@@ -1,0 +1,5 @@
+title: Example Blog
+description: Notes on things.
+url: https://example.com
+llm_sidecars:
+  create_llms_full: true

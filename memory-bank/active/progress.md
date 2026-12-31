@@ -35,3 +35,15 @@ Add a demo Jekyll site fixture, verify all marked README examples and sibling-pl
     - Validated the Level 2 plan's prerequisites, test-first ordering, repository conventions, dependency impacts, conflict surface, and requirement coverage against the implementation and issue specification.
 * Advisory
     - If the documentation contract expands, parse markers into immutable block records and collect all mismatches before failing so one run reports every stale example without adding another demo build.
+
+## 2026-12-31 - BUILD - COMPLETE
+
+* Work completed
+    - Followed TDD: stubbed `spec/readme_spec.rb`, implemented RED specs, added dev dependencies (`jekyll-feed`, `jekyll-redirect-from`, `jekyll-sitemap`) to `jekyll-llm-sidecars.gemspec` and `Gemfile.lock`, created the 6-file demo site in `spec/fixtures/demo-site/`, rewrote `README.md` from actual demo build outputs, and updated `CONTRIBUTING.md`.
+    - Incorporated Preflight advisory by collecting all marked-block mismatches before failing.
+    - Verified temporarily that a 1-character edit to a marked README block fails with a message naming the block marker and file path, then restored it.
+    - Passed `bundle exec rubocop` (0 offenses), `ENFORCE_COVERAGE=1 bundle exec rspec` (240 examples, 0 failures, 100.00% coverage), and `bundle exec mutant run` (3202/3202 kills, 100.00% coverage).
+* Decisions made
+    - Used frozen hashes in `spec/readme_spec.rb` instead of a test-scope constant to satisfy RuboCop `RSpec/LeakyConstantDeclaration`.
+* Insights
+    - `expect(errors).to be_empty, -> { errors.join("\n\n") }` avoids RSpec's noisy empty-array diff on failure while printing all block mismatch details cleanly.

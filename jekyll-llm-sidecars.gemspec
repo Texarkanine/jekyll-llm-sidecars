@@ -31,6 +31,9 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "jekyll", ">= 4.4.0", "< 5.0"
 
+  spec.add_development_dependency "jekyll-feed", "~> 0.18"
+  spec.add_development_dependency "jekyll-redirect-from", "~> 0.17"
+  spec.add_development_dependency "jekyll-sitemap", "~> 1.4"
   spec.add_development_dependency "mutant", "~> 0.16"
   spec.add_development_dependency "mutant-rspec", "~> 0.16"
   spec.add_development_dependency "rake", "~> 13.3"
