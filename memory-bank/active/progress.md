@@ -14,3 +14,16 @@ Update `llms-full.txt` to open with the matching `llms.txt` scope header, format
     - Treat issue #25 description as approved intent per operator instructions.
 * Insights
     - `Entry` already uses lazy computer-injected slots (`summary`, `body`); adding a `preamble` slot fits the established pattern cleanly and avoids recomputing `Summary.line` or re-running `Preamble.call` across sidecar and corpus renders.
+
+## 2026-12-30 - PLAN - COMPLETE
+
+* Work completed
+    - Completed Level 2 Test Plan (13 behaviors + edge cases) and 3-unit TDD Implementation Plan in `memory-bank/active/tasks.md`.
+    - Completed Challenges & Mitigations, Pre-Mortem, and Technology Validation.
+    - Updated `memory-bank/active/activeContext.md` to `PLAN - COMPLETE`.
+* Decisions made
+    - Add required `preamble_computer:` to `Entry.new` and lazy `Entry#preamble` slot; update `Preamble.call(entry)` to read `entry.summary.name` and `entry.item`.
+    - Extract `Generator#scope_header_blocks(scope)` shared between `index_text` and `corpus_text`.
+    - Return `header` without `\n\n` when a corpus page body is empty after stripping trailing newlines.
+* Insights
+    - Grouping `Entry#preamble`, `Preamble.call(entry)`, `Census` wiring, and `Generator#render_row` `:sidecar` into Unit 1 avoids backtracking and keeps the entire suite green between units.
