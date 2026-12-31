@@ -26,3 +26,16 @@ Plan and drive a Level 4 operator wave for issues #37, #21, #25, #27, #26, and #
 * Insights
     - #27 and #29 originally depended on #25 and #26, so those prerequisites joined the wave
     - Front matter does not mirror the config block, so the opt-out uses `create_llm_sidecars: false` rather than the `llm_sidecars:` name
+
+## 2026-12-30 - WAVE 1 - IN-PROGRESS
+
+* Work completed
+    - Provisioned #37 worktree `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/jekyll-llm-sidecars-docs/issue-37` on branch `docs/issue-37` from `origin/main`
+    - Provisioned #21 worktree `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/jekyll-llm-sidecars-fix/issue-21` on branch `fix/issue-21` from `origin/main`
+    - Ran `bundle install` in both worktrees
+    - Launched initial `/niko` workers for #37 (`2716698f-3c10-4f7f-bdc5-1f1b594520bb`) and #21 (`bdd82cb7-6e9e-496b-a0cd-c926ffacc1cf`)
+* Decisions made
+    - #37 worker model: Gemini 4 Neon, high effort
+    - #21 worker model: Grok 4.7, high effort
+* Insights
+    - Worktrees were created from `origin/main` so workers do not inherit the coordinator L4 `memory-bank/active/` files
