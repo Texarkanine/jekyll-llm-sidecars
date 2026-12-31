@@ -106,3 +106,14 @@ Update `llms-full.txt` to open with the matching `llms.txt` scope header, format
     - PASS: no remaining findings block acceptance. The advisories are a stale example name and three known out-of-scope edge cases.
 * Insights
     - Trimming both scope header fields in `Scope#initialize` fixes `llms.txt` and `llms-full.txt` together, because both files use `scope_header_blocks`.
+
+## 2026-12-30 - REFLECT - COMPLETE
+
+* Work completed
+    - Wrote reflection document `memory-bank/active/reflection/reflection-issue-25-llms-full-format.md`.
+    - Reconciled persistent memory bank files (`productContext.md`, `systemPatterns.md`, `techContext.md`); all three skipped with receipts.
+    - Updated `memory-bank/active/activeContext.md` to `REFLECT COMPLETE`.
+* Decisions made
+    - Stop at terminal Reflect node; await operator input for `/niko-archive` (no PR opened per operator instructions).
+* Insights
+    - Applying symmetric normalization across sibling fields (`Scope#title` and `Scope#description`) together avoids redundant QA cycles.
