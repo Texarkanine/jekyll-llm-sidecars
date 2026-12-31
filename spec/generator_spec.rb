@@ -290,6 +290,84 @@ RSpec.describe JekyllLlmSidecars::Generator do
       expect(read_dest(site, "/llms.txt")).to include("](https://example.com/a.md)")
     end
 
+    # Plugin links must match Jekyll's absolute_url filter, including a
+    # baseurl written without a leading slash or with a trailing one.
+    it "matches absolute_url when baseurl has no leading slash" do
+      site = process_site(
+        {
+          "_layouts/default.html" => layout,
+          "a.md" => "---\nlayout: default\ntitle: A\n---\nA\n"
+        },
+        "url" => "https://example.com",
+        "baseurl" => "blog"
+      )
+      href = "https://example.com/blog/a.md"
+      head = read_dest(site, "/a.html")[%r{<head>.*?</head>}m]
+
+      expect(read_dest(site, "/llms.txt")).to include("](#{href})")
+      expect(head).to include(%(<link rel="alternate" type="text/markdown" href="#{href}">))
+    end
+
+    it "matches absolute_url when baseurl has a trailing slash" do
+      site = process_site(
+        { "a.md" => "---\ntitle: A\n---\nA\n" },
+        "url" => "https://example.com",
+        "baseurl" => "/blog/"
+      )
+
+      expect(read_dest(site, "/llms.txt")).to include("](https://example.com/blog/a.md)")
+      expect(read_dest(site, "/llms.txt")).not_to include("](https://example.com/blog//a.md)")
+    end
+
+    it "matches absolute_url when baseurl is a regular subdirectory" do
+      site = process_site(
+        { "a.md" => "---\ntitle: A\n---\nA\n" },
+        "url" => "https://example.com",
+        "baseurl" => "/blog"
+      )
+
+      expect(read_dest(site, "/llms.txt")).to include("](https://example.com/blog/a.md)")
+    end
+
+    it "matches absolute_url when baseurl is an empty string" do
+      site = process_site(
+        { "a.md" => "---\ntitle: A\n---\nA\n" },
+        "url" => "https://example.com",
+        "baseurl" => ""
+      )
+
+      expect(read_dest(site, "/llms.txt")).to include("](https://example.com/a.md)")
+    end
+
+    it "keeps links root-relative when url is unset and baseurl has no leading slash" do
+      site = process_site(
+        { "a.md" => "---\ntitle: A\n---\nA\n" },
+        "baseurl" => "blog"
+      )
+
+      expect(read_dest(site, "/llms.txt")).to include("](/blog/a.md)")
+    end
+
+    it "keeps escaped characters when baseurl has no leading slash" do
+      site = process_site(
+        { "my page.md" => "---\ntitle: Spaced\n---\nPage body.\n" },
+        "url" => "https://example.com",
+        "baseurl" => "blog"
+      )
+
+      expect(read_dest(site, "/llms.txt")).to include("](https://example.com/blog/my%20page.md)")
+    end
+
+    it "keeps Jekyll's double slash when url ends in a slash" do
+      site = process_site(
+        { "a.md" => "---\ntitle: A\n---\nA\n" },
+        "url" => "https://example.com/",
+        "baseurl" => "/blog"
+      )
+
+      expect(read_dest(site, "/llms.txt")).to include("](https://example.com//blog/a.md)")
+    end
+
     it "renders include_relative from the page directory" do
       site = process_site(
         {
@@ -604,6 +682,18 @@ RSpec.describe JekyllLlmSidecars::Generator do
       )
 
       expect(read_dest(site, "/llms.txt")).to include("](https://example.com/a%20b.html)")
+    end
+
+    # Addressable leaves a raw '?' as a query. href_path must encode it so the
+    # public link stays a path, matching the existing %3F contract.
+    it "escapes a fallback HTML page URL that a permalink left with a raw question mark" do
+      site = process_site(
+        { "two.html" => "---\ntitle: Two\npermalink: /a?b.html\n---\n<p>Two</p>\n" },
+        "url" => "https://example.com"
+      )
+
+      expect(read_dest(site, "/llms.txt")).to include("](https://example.com/a%3Fb.html)")
+      expect(read_dest(site, "/llms.txt")).not_to include("](https://example.com/a?b.html)")
     end
 
     it "warns and leaves a page that already occupies the sidecar path" do
