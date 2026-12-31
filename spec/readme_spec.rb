@@ -54,9 +54,10 @@ RSpec.describe JekyllLlmSidecars do
       actual = File.read(file_path)
       if block[:kind] == "demo-output-contains"
         needle = block[:content].chomp
-        return if actual.include?(needle)
+        tag_complete = !needle.start_with?("<") || needle.end_with?(">")
+        return if !needle.empty? && tag_complete && actual.match?(/(?:\A|[\s>])#{Regexp.escape(needle)}(?=\s|<|\z)/)
 
-        return "README block `#{block[:marker]}` line not found in #{file_path}:\nexpected line:\n#{needle}"
+        return "README block `#{block[:marker]}` snippet not found in #{file_path}:\nexpected:\n#{needle}"
       end
       return if actual == block[:content]
 
@@ -128,6 +129,19 @@ RSpec.describe JekyllLlmSidecars do
       expect(error).to include(File.join(dest_dir, "llms.txt"))
     end
 
+    it "rejects a truncated demo-output-contains tag and names the block and file" do
+      dest_dir = build_demo_site
+      block = {
+        marker: "<!-- demo-output-contains: meta/2024/05/01/hello-world.html -->",
+        kind: "demo-output-contains",
+        target: "meta/2024/05/01/hello-world.html",
+        content: '<link rel="alternate" type="text/markdown" href="https://example.com/meta/2024/05/01/hello-world.md"'
+      }
+      error = verify_demo_block(block, dest_dir)
+      expect(error).to include("<!-- demo-output-contains: meta/2024/05/01/hello-world.html -->")
+      expect(error).to include(File.join(dest_dir, "meta/2024/05/01/hello-world.html"))
+    end
+
     it "builds alongside jekyll-sitemap, jekyll-feed, and jekyll-redirect-from in isolation" do
       dest = File.join(@temp_dir, "plugin-dest")
       stdout, stderr, status = build_with_sibling_plugins(dest)
@@ -139,7 +153,9 @@ RSpec.describe JekyllLlmSidecars do
         meta/2024/05/01/hello-world.md meta/2024/06/01/second.md about.md
       ]
       expect(expected_files.select { |file| File.exist?(File.join(dest, file)) }).to eq(expected_files)
-      expect(defined?(Jekyll::Sitemap)).to be_nil
+      expect(defined?(Jekyll::JekyllSitemap)).to be_nil
+      expect(defined?(JekyllFeed::Generator)).to be_nil
+      expect(defined?(JekyllRedirectFrom::Generator)).to be_nil
     end
   end
 end
