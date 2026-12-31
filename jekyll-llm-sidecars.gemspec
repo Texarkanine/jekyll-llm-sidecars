@@ -8,9 +8,9 @@ Gem::Specification.new do |spec|
   spec.authors = ["Texarkanine"]
   spec.email = ["texarkanine@protonmail.com"]
 
-  spec.summary = "Jekyll plugin that publishes llms.txt indexes and Markdown sidecars"
-  spec.description = "Jekyll plugin that produces llms.txt indexes, optional llms-full.txt " \
-                     "corpora, and Markdown source sidecars for included pages."
+  spec.summary = "Jekyll plugin that publishes llms.txt and Markdown sidecars"
+  spec.description = "Jekyll plugin that publishes llms.txt, optional llms-full.txt, " \
+                     "and Markdown source sidecars for included pages."
   spec.homepage = "https://github.com/Texarkanine/jekyll-llm-sidecars"
   spec.license = "AGPL-3.0-or-later"
   spec.required_ruby_version = ">= 3.3.0"

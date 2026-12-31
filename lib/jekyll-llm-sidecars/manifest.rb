@@ -13,8 +13,8 @@ module JekyllLlmSidecars
     # @return [Array<Row>]
     def self.build(configuration, scopes, entries)
       manifest = new
-      manifest.add_indexes(configuration, scopes)
-      manifest.add_corpora(configuration, scopes)
+      manifest.add_llms_txt(configuration, scopes)
+      manifest.add_llms_full_txt(configuration, scopes)
       manifest.add_sidecars(configuration, entries)
       manifest.rows
     end
@@ -39,30 +39,39 @@ module JekyllLlmSidecars
       @rows.values
     end
 
-    def add_indexes(configuration, scopes)
-      return unless configuration.llms_txt
+    # @param configuration [Configuration]
+    # @param scopes [Array<Scope>]
+    # @return [void]
+    def add_llms_txt(configuration, scopes)
+      return unless configuration.create_llms_txt?
 
       scopes.each do |scope|
-        add(output_path(scope.path_prefix, "llms.txt"), :index, scope.entries, scope)
+        add(output_path(scope.path_prefix, "llms.txt"), :llms_txt, scope.entries, scope)
       end
     end
 
-    def add_corpora(configuration, scopes)
-      return unless configuration.llms_full
+    # @param configuration [Configuration]
+    # @param scopes [Array<Scope>]
+    # @return [void]
+    def add_llms_full_txt(configuration, scopes)
+      return unless configuration.create_llms_full_txt?
 
       scopes.each do |scope|
-        markdown_entries = scope.entries.select { |entry| markdown?(entry.item) }
-        add(output_path(scope.path_prefix, "llms-full.txt"), :corpus, markdown_entries, scope)
+        markdown_entries = scope.entries.select { |entry| markdown?(entry.page) }
+        add(output_path(scope.path_prefix, "llms-full.txt"), :llms_full_txt, markdown_entries, scope)
       end
     end
 
+    # @param configuration [Configuration]
+    # @param entries [Array<Entry>]
+    # @return [void]
     def add_sidecars(configuration, entries)
-      return unless configuration.markdown
+      return unless configuration.create_sidecars?
 
       entries.each do |entry|
-        next unless markdown?(entry.item)
+        next unless markdown?(entry.page)
 
-        add(sidecar_path(entry.item.url), :sidecar, [entry])
+        add(sidecar_path(entry.page.url), :sidecar, [entry])
       end
     end
 
@@ -83,13 +92,13 @@ module JekyllLlmSidecars
       url.sub(/\.[^.]+\z/, ".md")
     end
 
-    def markdown?(item)
-      extension = item.extname.delete_prefix(".")
-      markdown_extensions(item).include?(extension)
+    def markdown?(page)
+      extension = page.extname.delete_prefix(".")
+      markdown_extensions(page).include?(extension)
     end
 
-    def markdown_extensions(item)
-      item.site.config.fetch("markdown_ext").split(",").map(&:strip)
+    def markdown_extensions(page)
+      page.site.config.fetch("markdown_ext").split(",").map(&:strip)
     end
   end
 end

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module JekyllLlmSidecars
-  # Selects documents and registers one Entry for each of them.
+  # Selects pages and collection documents and registers one Entry for each of them.
   class Census
     # @param site [Jekyll::Site]
     # @param configuration [Configuration]
@@ -19,13 +19,15 @@ module JekyllLlmSidecars
     def entries
       warn_unknown_labels
       warn_unwritable_collections
-      documents.filter_map do |item|
-        next unless item.write?
-        next if opted_out?(item)
-        next if excluded?(item)
+      documents.filter_map do |page|
+        next unless page.write?
+
+        warn_removed_front_matter(page)
+        next if opted_out?(page)
+        next if excluded?(page)
 
         Entry.new(
-          item: item,
+          page: page,
           summary_computer: ->(document) { Summary.line(document) },
           body_computer: ->(document) { Body.call(document) },
           preamble_computer: ->(entry) { Preamble.call(entry) }
@@ -36,28 +38,23 @@ module JekyllLlmSidecars
     private
 
     def documents
-      @configuration.include.flat_map { |name| documents_named(name) }
-    end
-
-    def documents_named(name)
-      return @site.pages if name == "pages"
-
-      @site.collections[name]&.docs || []
+      pages = @configuration.include_pages? ? @site.pages : []
+      pages + @configuration.included_collections.flat_map { |name| @site.collections[name]&.docs || [] }
     end
 
     def warn_unknown_labels
-      @configuration.include.each do |name|
-        next if name == "pages" || @site.collections.key?(name)
+      @configuration.included_collections.each do |name|
+        next if @site.collections.key?(name)
 
         Jekyll.logger.warn(
           "Jekyll LLM Sidecars:",
-          "Unknown include_paths label #{name.inspect}; no such collection, it will be ignored"
+          "Unknown included_collections label #{name.inspect}; no such collection, it will be ignored"
         )
       end
     end
 
     def warn_unwritable_collections
-      @configuration.include.each do |name|
+      @configuration.included_collections.each do |name|
         collection = @site.collections[name]
         next unless collection
         next if collection.write?
@@ -69,20 +66,38 @@ module JekyllLlmSidecars
       end
     end
 
-    def opted_out?(item)
-      item.data["llms"] == false
+    def warn_removed_front_matter(page)
+      return unless page.data.key?("llms") || !page.data["llms"].nil?
+
+      Jekyll.logger.warn(
+        "Jekyll LLM Sidecars:",
+        "Front matter \"llms\" in #{page.relative_path} was removed; use create_llm_sidecars instead"
+      )
     end
 
-    def excluded?(item)
-      @configuration.exclude.any? do |glob|
-        candidate_paths(item).any? do |path|
+    def opted_out?(page)
+      value = page.data["create_llm_sidecars"]
+      return false unless page.data.key?("create_llm_sidecars") || !value.nil?
+      return !value if value.instance_of?(TrueClass) || value.instance_of?(FalseClass)
+
+      Jekyll.logger.warn(
+        "Jekyll LLM Sidecars:",
+        "Front matter \"create_llm_sidecars\" in #{page.relative_path} should be a boolean, " \
+        "got #{value.class}; ignoring it"
+      )
+      false
+    end
+
+    def excluded?(page)
+      @configuration.excluded_globs.any? do |glob|
+        candidate_paths(page).any? do |path|
           File.fnmatch?(glob, path, File::FNM_PATHNAME)
         end
       end
     end
 
-    def candidate_paths(item)
-      [item.url, "/#{item.relative_path}", item.path]
+    def candidate_paths(page)
+      [page.url, "/#{page.relative_path}", page.path]
     end
   end
 end

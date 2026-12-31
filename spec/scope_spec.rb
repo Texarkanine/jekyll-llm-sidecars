@@ -83,14 +83,14 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
     def scoped_paths(items)
       entries = items.map do |item|
         JekyllLlmSidecars::Entry.new(
-          item: item,
+          page: item,
           summary_computer: ->(_) {},
           body_computer: ->(_) {},
           preamble_computer: ->(_) {}
         )
       end
       scope = JekyllLlmSidecars::Scope.new(path_prefix: "/", title: "", description: nil, entries: entries)
-      scope.entries.map { |entry| entry.item.relative_path }
+      scope.entries.map { |entry| entry.page.relative_path }
     end
 
     it "sorts an undated page with an epoch-dated document by path" do
@@ -139,7 +139,7 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       )
       root = scope_at(scopes_for(site), "/")
 
-      expect(root.entries.map { |entry| entry.item.relative_path }).to eq(
+      expect(root.entries.map { |entry| entry.page.relative_path }).to eq(
         [
           "_posts/2020-01-04-later.md",
           "_posts/2020-01-03-alpha.md",
@@ -162,19 +162,19 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
           "about.md" => page_body(title: "About", extra: "categories:"),
           "_posts/2020-01-02-hello.md" => page_body(title: "Hello", extra: "categories: [record]")
         },
-        "llm_sidecars" => { "include_categories" => true }
+        "llm_sidecars" => { "create_category_scopes" => true }
       )
       scopes = scopes_for(site)
       record = scope_at(scopes, "/category/record/")
 
-      expect(record.entries.map { |entry| entry.item.data["title"] }).to eq(["Hello"])
+      expect(record.entries.map { |entry| entry.page.data["title"] }).to eq(["Hello"])
       expect(scopes.map(&:path_prefix)).to eq(["/", "/category/record/"])
     end
 
     it "adds no category scope when the only categories value is nil" do
       site = build_site(
         { "about.md" => page_body(title: "About", extra: "categories:") },
-        "llm_sidecars" => { "include_categories" => true }
+        "llm_sidecars" => { "create_category_scopes" => true }
       )
 
       expect(scopes_for(site).map(&:path_prefix)).to eq(["/"])
@@ -187,22 +187,22 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
           "_posts/2020-01-02-hello.md" => page_body(title: "Hello", extra: "categories: [record]"),
           "_posts/2020-01-03-other.md" => page_body(title: "Other", extra: "categories: [record, news]")
         },
-        "llm_sidecars" => { "include_categories" => true }
+        "llm_sidecars" => { "create_category_scopes" => true }
       )
       scopes = scopes_for(site)
       record = scope_at(scopes, "/category/record/")
 
       expect(record.title).to eq("record")
       expect(record.description).to eq("Category: record")
-      expect(record.entries.map { |entry| entry.item.data["title"] }.sort).to eq(%w[Hello Other])
-      expect(scope_at(scopes, "/category/news/").entries.map { |entry| entry.item.data["title"] }).to eq(["Other"])
+      expect(record.entries.map { |entry| entry.page.data["title"] }.sort).to eq(%w[Hello Other])
+      expect(scope_at(scopes, "/category/news/").entries.map { |entry| entry.page.data["title"] }).to eq(["Other"])
       expect(scopes.map(&:path_prefix)).to eq(["/", "/category/news/", "/category/record/"])
     end
 
     it "uses the jekyll-archives category permalink and slug mode" do
       site = build_site(
         { "_posts/2020-01-02-hello.md" => page_body(title: "Hello", extra: 'categories: ["Hello World_X"]') },
-        "llm_sidecars" => { "include_categories" => true },
+        "llm_sidecars" => { "create_category_scopes" => true },
         "jekyll-archives" => {
           "permalinks" => { "category" => "/archive/:name/" },
           "slug_mode" => "raw"
@@ -215,16 +215,17 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
     it "uses /category/:name/ when archives does not set a permalink" do
       site = build_site(
         { "_posts/2020-01-02-hello.md" => page_body(title: "Hello", extra: 'categories: ["Hello World"]') },
-        "llm_sidecars" => { "include_categories" => true }
+        "llm_sidecars" => { "create_category_scopes" => true }
       )
 
       expect(scope_at(scopes_for(site), "/category/hello-world/").title).to eq("Hello World")
     end
 
     it "skips a category whose documents were all filtered out" do
+      hidden = page_body(title: "Hidden", extra: "create_llm_sidecars: false\ncategories: [secret]")
       site = build_site(
-        { "_posts/2020-01-02-hidden.md" => page_body(title: "Hidden", extra: "llms: false\ncategories: [secret]") },
-        "llm_sidecars" => { "include_categories" => true }
+        { "_posts/2020-01-02-hidden.md" => hidden },
+        "llm_sidecars" => { "create_category_scopes" => true }
       )
 
       expect(scopes_for(site).map(&:path_prefix)).to eq(["/"])
@@ -232,7 +233,7 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
 
     # Builds category scopes from stored item.data["categories"] rather than subclass Liquid attributes.
     it "reads categories from stored data rather than Liquid attributes" do
-      site = build_site({}, "llm_sidecars" => { "include_categories" => true })
+      site = build_site({}, "llm_sidecars" => { "create_category_scopes" => true })
       page = generated_page(
         site,
         data: { "title" => "Generated", "categories" => ["stored-category"] },
@@ -247,7 +248,7 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       site = build_site(
         { "_garden/note.md" => page_body(title: "Note") },
         "collections" => { "garden" => { "output" => true } },
-        "llm_sidecars" => { "include_paths" => %w[pages posts garden] }
+        "llm_sidecars" => { "included_collections" => %w[posts garden] }
       )
 
       expect(scopes_for(site).map(&:path_prefix)).to eq(["/"])
@@ -261,13 +262,13 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
           "_posts/2020-01-02-hello.md" => page_body(title: "Hello")
         },
         "collections" => { "garden" => { "output" => true } },
-        "llm_sidecars" => { "include_collections" => true, "include_paths" => %w[pages posts garden] }
+        "llm_sidecars" => { "create_collection_scopes" => true, "included_collections" => %w[posts garden] }
       )
       garden = scope_at(scopes_for(site), "/garden/")
 
       expect(garden.title).to eq("garden")
       expect(garden.description).to eq("Collection: garden")
-      expect(garden.entries.map { |entry| entry.item.relative_path }).to eq(["_garden/note.md"])
+      expect(garden.entries.map { |entry| entry.page.relative_path }).to eq(["_garden/note.md"])
       expect(scopes_for(site).map(&:path_prefix)).to eq(["/", "/garden/"])
     end
 
@@ -275,7 +276,7 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       site = build_site(
         { "_garden/note.md" => page_body(title: "Note") },
         "collections" => { "garden" => { "output" => false } },
-        "llm_sidecars" => { "include_collections" => true, "include_paths" => %w[pages posts garden] }
+        "llm_sidecars" => { "create_collection_scopes" => true, "included_collections" => %w[posts garden] }
       )
 
       expect(scopes_for(site).map(&:path_prefix)).not_to include("/garden/")
@@ -285,11 +286,11 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       site = build_site(
         { "_garden/note.md" => page_body(title: "Note") },
         "collections" => { "garden" => { "output" => false } },
-        "llm_sidecars" => { "include_collections" => true, "include_paths" => %w[pages posts garden] }
+        "llm_sidecars" => { "create_collection_scopes" => true, "included_collections" => %w[posts garden] }
       )
       document = site.collections["garden"].docs.first
       entry = JekyllLlmSidecars::Entry.new(
-        item: document,
+        page: document,
         summary_computer: ->(item) { JekyllLlmSidecars::Summary.line(item) },
         body_computer: ->(item) { JekyllLlmSidecars::Body.call(item) },
         preamble_computer: ->(entry) { JekyllLlmSidecars::Preamble.call(entry) }
@@ -306,7 +307,10 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
           "drafts" => { "output" => false },
           "garden" => { "output" => true }
         },
-        "llm_sidecars" => { "include_collections" => true, "include_paths" => %w[pages posts missing drafts garden] }
+        "llm_sidecars" => {
+          "create_collection_scopes" => true,
+          "included_collections" => %w[posts missing drafts garden]
+        }
       )
 
       expect(scopes_for(site).map(&:path_prefix)).to eq(["/", "/garden/"])
@@ -316,7 +320,7 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       site = build_site(
         { "about.md" => page_body(title: "About") },
         "collections" => { "garden" => { "output" => true } },
-        "llm_sidecars" => { "include_collections" => true, "include_paths" => %w[pages posts garden] }
+        "llm_sidecars" => { "create_collection_scopes" => true, "included_collections" => %w[posts garden] }
       )
 
       expect(scopes_for(site).map(&:path_prefix)).to eq(["/"])
@@ -326,7 +330,7 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       site = build_site(
         { "_posts/2020-01-02-hello.md" => page_body(title: "Hello", extra: "categories: [record]") },
         "collections" => { "posts" => { "output" => true } },
-        "llm_sidecars" => { "include_categories" => true, "include_collections" => true }
+        "llm_sidecars" => { "create_category_scopes" => true, "create_collection_scopes" => true }
       )
       census = entries_for(site)
       JekyllLlmSidecars.register_scope_builder do |_site, _configuration, entries|
@@ -335,12 +339,12 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
             path_prefix: "/tags/record/",
             title: "record",
             description: "Tag: record",
-            entries: entries.select { |entry| entry.item.data["title"] == "Hello" }
+            entries: entries.select { |entry| entry.page.data["title"] == "Hello" }
           )
         ]
       end
       scopes = described_class.call(site, JekyllLlmSidecars::Configuration.new(site), census)
-      hello = census.find { |entry| entry.item.data["title"] == "Hello" }
+      hello = census.find { |entry| entry.page.data["title"] == "Hello" }
 
       expect(scope_at(scopes, "/category/record/").entries).to include(hello)
       expect(scope_at(scopes, "/tags/record/").entries).to include(hello)
@@ -369,7 +373,7 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       constructed = nil
       JekyllLlmSidecars.register_scope_builder do |_site, _configuration, entries|
         constructed = JekyllLlmSidecars::Entry.new(
-          item: entries.first.item,
+          page: entries.first.page,
           summary_computer: ->(_) { "other" },
           body_computer: ->(_) { "other" },
           preamble_computer: ->(_) { "other" }

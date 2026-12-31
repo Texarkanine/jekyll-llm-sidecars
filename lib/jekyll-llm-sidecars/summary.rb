@@ -1,44 +1,44 @@
 # frozen_string_literal: true
 
 module JekyllLlmSidecars
-  # Builds the index name and notes from fields Jekyll already stored.
+  # Builds the llms.txt title and notes from fields Jekyll already stored.
   class Summary
-    Line = Data.define(:name, :notes)
+    Line = Data.define(:title, :notes)
 
-    # @param item [Jekyll::Page, Jekyll::Document]
-    # @return [Line] link text and optional notes; notes are one line
-    def self.line(item)
-      Line.new(link_text(item), notes(item))
+    # @param page [Jekyll::Page, Jekyll::Document]
+    # @return [Line] link title and optional notes; notes are one line
+    def self.line(page)
+      Line.new(title(page), notes(page))
     end
 
-    def self.link_text(item)
-      title = present_string(item.data["title"])
-      return title if title
+    def self.title(page)
+      stored = present_string(page.data["title"])
+      return stored if stored
 
-      filename(item)
+      filename(page)
     end
-    private_class_method :link_text
+    private_class_method :title
 
-    def self.filename(item)
-      if item.respond_to?(:name)
-        named = present_string(item.name)
+    def self.filename(page)
+      if page.respond_to?(:name)
+        named = present_string(page.name)
         return named if named
       end
 
-      item.basename
+      page.basename
     end
     private_class_method :filename
 
-    def self.notes(item)
-      text = present_string(item.data["description"]) || excerpt_text(item)
+    def self.notes(page)
+      text = present_string(page.data["description"]) || excerpt_text(page)
       return if text.nil?
 
       present_string(text.gsub(/\r\n|\n|\r/, " ").strip)
     end
     private_class_method :notes
 
-    def self.excerpt_text(item)
-      excerpt = item.data["excerpt"]
+    def self.excerpt_text(page)
+      excerpt = page.data["excerpt"]
       raw = if excerpt.is_a?(String)
               excerpt
             elsif excerpt.respond_to?(:content)
@@ -47,7 +47,7 @@ module JekyllLlmSidecars
       source = present_string(raw)
       return if source.nil?
 
-      Body.render(item, source)
+      Body.render(page, source)
     end
     private_class_method :excerpt_text
 

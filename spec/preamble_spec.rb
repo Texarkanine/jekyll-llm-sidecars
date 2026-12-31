@@ -7,7 +7,7 @@ RSpec.describe JekyllLlmSidecars::Preamble do
     def entry_for(item, summary_computer: ->(doc) { JekyllLlmSidecars::Summary.line(doc) })
       JekyllLlmSidecars::Entry.reset!
       JekyllLlmSidecars::Entry.new(
-        item: item,
+        page: item,
         summary_computer: summary_computer,
         body_computer: ->(_) {},
         preamble_computer: ->(_) {}

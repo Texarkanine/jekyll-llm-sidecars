@@ -14,8 +14,8 @@ module JekyllLlmSidecars
 
     attr_reader :files
 
-    def href_for(item)
-      @hrefs[item]
+    def href_for(page)
+      @hrefs[page]
     end
   end
 
@@ -42,7 +42,7 @@ module JekyllLlmSidecars
       end
       published = sidecar_rows - occupied_sidecars
       sidecar_paths = published.to_h { |row| [row.entries.first, row.path] }
-      hrefs = published.to_h { |row| [row.entries.first.item, absolute(site, row.path)] }
+      hrefs = published.to_h { |row| [row.entries.first.page, absolute(site, row.path)] }
 
       kept_rows = rows - occupied_sidecars
       files = kept_rows.to_h do |row|
@@ -55,10 +55,10 @@ module JekyllLlmSidecars
 
     def render_row(row, site, sidecar_paths)
       case row.kind
-      when :index
-        index_text(row.scope, site, sidecar_paths)
-      when :corpus
-        corpus_text(row, site)
+      when :llms_txt
+        llms_txt_text(row.scope, site, sidecar_paths)
+      when :llms_full_txt
+        llms_full_txt_text(row, site)
       when :sidecar
         entry = row.entries.first
         "#{entry.preamble}#{entry.body}"
@@ -71,39 +71,39 @@ module JekyllLlmSidecars
       blocks
     end
 
-    def corpus_text(row, site)
+    def llms_full_txt_text(row, site)
       blocks = scope_header_blocks(row.scope) +
-               ordered_entries(row.entries).map { |entry| corpus_block(entry, site) }
+               ordered_entries(row.entries).map { |entry| llms_full_txt_block(entry, site) }
       "#{blocks.join("\n\n")}\n"
     end
 
-    def corpus_block(entry, site)
-      header = "#{entry.preamble}Source: #{absolute(site, entry.item.url)}"
+    def llms_full_txt_block(entry, site)
+      header = "#{entry.preamble}Source: #{absolute(site, entry.page.url)}"
       body = entry.body.sub(/\n+\z/, "")
       return header if body.empty?
 
       "#{header}\n\n#{body}"
     end
 
-    def index_text(scope, site, sidecar_paths)
+    def llms_txt_text(scope, site, sidecar_paths)
       blocks = scope_header_blocks(scope)
-      index_sections(scope).each do |heading, section_entries|
+      llms_txt_sections(scope).each do |heading, section_entries|
         items = section_entries.map do |entry|
-          path = sidecar_paths.fetch(entry, entry.item.url)
-          index_item(entry, path, site)
+          path = sidecar_paths.fetch(entry, entry.page.url)
+          llms_txt_item(entry, path, site)
         end
         blocks << "## #{heading}\n\n#{items.join("\n")}"
       end
       "#{blocks.join("\n\n")}\n"
     end
 
-    def index_item(entry, path, site)
+    def llms_txt_item(entry, path, site)
       line = entry.summary
-      text = "- [#{line.name}](#{absolute(site, path)})"
+      text = "- [#{line.title}](#{absolute(site, path)})"
       line.notes.nil? ? text : "#{text}: #{line.notes}"
     end
 
-    def index_sections(scope)
+    def llms_txt_sections(scope)
       ordered_groups(scope.entries).map { |label, grouped| [heading_for(label), grouped] }
     end
 
@@ -112,7 +112,7 @@ module JekyllLlmSidecars
     end
 
     def ordered_groups(entries)
-      groups = entries.group_by { |entry| section_label(entry.item) }
+      groups = entries.group_by { |entry| section_label(entry.page) }
       head = %w[posts pages].filter_map do |label|
         grouped = groups.delete(label)
         [label, grouped] if grouped
@@ -120,10 +120,10 @@ module JekyllLlmSidecars
       head + groups.sort
     end
 
-    def section_label(item)
-      return "pages" if item.is_a?(Jekyll::Page)
+    def section_label(page)
+      return "pages" if page.is_a?(Jekyll::Page)
 
-      item.collection.label
+      page.collection.label
     end
 
     def heading_for(label)
@@ -133,7 +133,7 @@ module JekyllLlmSidecars
     def site_destinations(site)
       destinations = Set.new
       # Jekyll 4 Site#in_dest_dir ignores destination's dest argument and always prefixes Site#dest.
-      site.each_site_file { |item| destinations << item.destination(site.dest) }
+      site.each_site_file { |page| destinations << page.destination(site.dest) }
       destinations
     end
 

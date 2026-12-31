@@ -1,0 +1,1 @@
+Exclude globs /dir/** match only /dir/ and one level; /dir/**/* matches index+all nested (FNM_PATHNAME). Release needs var HELPER_APP_ID, secrets HELPER_APP_PRIVATE_KEY & CODECOV_TOKEN, env rubygems.org, trusted publisher; Codecov uploads only in release job.

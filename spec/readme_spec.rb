@@ -85,6 +85,33 @@ RSpec.describe JekyllLlmSidecars do
       Open3.capture3(Gem.ruby, "-e", script, src, dest)
     end
 
+    # Extracts the fenced Ruby block immediately after `<!-- readme-plugin: <name> -->`.
+    def parse_readme_plugin(readme, name)
+      pattern = /<!--\s*readme-plugin:\s*#{Regexp.escape(name)}\s*-->\r?\n```ruby\r?\n(.*?)^```/m
+      match = readme.match(pattern)
+      raise "README plugin marker `<!-- readme-plugin: #{name} -->` with adjacent Ruby block not found" unless match
+
+      match[1]
+    end
+
+    # Runs a README plugin snippet in a child Ruby process against a tagged demo site copy.
+    def build_with_readme_plugin(snippet, dest)
+      src = File.join(@temp_dir, "custom-scope-src")
+      FileUtils.cp_r(fixture_dir, src)
+      tagged_post = File.join(src, "_posts/2024-05-01-hello-world.md")
+      File.write(tagged_post, File.read(tagged_post).sub("categories: [meta]\n", "categories: [meta]\ntags: [foo]\n"))
+      script = <<~RUBY
+        require "jekyll"
+        require "jekyll-llm-sidecars"
+        #{snippet}
+        config = Jekyll.configuration(
+          "source" => ARGV[0], "destination" => ARGV[1], "quiet" => true, "disable_disk_cache" => true
+        )
+        Jekyll::Site.new(config).process
+      RUBY
+      Open3.capture3(Gem.ruby, "-e", script, src, dest)
+    end
+
     it "matches every marked block in README.md against the demo site build" do
       blocks = parse_readme_blocks(File.read(readme_path))
       dest_dir = build_demo_site
@@ -156,6 +183,18 @@ RSpec.describe JekyllLlmSidecars do
       expect(defined?(Jekyll::JekyllSitemap)).to be_nil
       expect(defined?(JekyllFeed::Generator)).to be_nil
       expect(defined?(JekyllRedirectFrom::Generator)).to be_nil
+    end
+
+    it "runs the README custom-scopes example against the current API" do
+      snippet = parse_readme_plugin(File.read(readme_path), "custom-scopes")
+      dest = File.join(@temp_dir, "custom-scope-dest")
+      _stdout, stderr, status = build_with_readme_plugin(snippet, dest)
+
+      expect(status).to be_success, stderr
+      tag_llms_txt = File.read(File.join(dest, "tags/foo/llms.txt"))
+      expect(tag_llms_txt).to include(
+        "# foo", "> Tag: foo", "[Hello, World](https://example.com/meta/2024/05/01/hello-world.md)"
+      )
     end
   end
 end

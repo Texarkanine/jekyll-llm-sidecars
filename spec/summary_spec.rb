@@ -24,31 +24,31 @@ RSpec.describe JekyllLlmSidecars::Summary do
     it "uses a non-blank stored title as the link text" do
       item = page_double(data: { "title" => "Stored" })
 
-      expect(line_for(item).name).to eq("Stored")
+      expect(line_for(item).title).to eq("Stored")
     end
 
     it "keeps a ] in the title" do
       item = page_double(data: { "title" => "see ] this" })
 
-      expect(line_for(item).name).to eq("see ] this")
+      expect(line_for(item).title).to eq("see ] this")
     end
 
     it "uses the page filename, extension included, when the title is missing" do
       item = page_double(data: {})
 
-      expect(line_for(item).name).to eq("my-page.md")
+      expect(line_for(item).title).to eq("my-page.md")
     end
 
     it "uses the page filename when the title is not a string" do
       item = page_double(data: { "title" => 1 })
 
-      expect(line_for(item).name).to eq("my-page.md")
+      expect(line_for(item).title).to eq("my-page.md")
     end
 
     it "uses the basename when the page name is blank" do
       item = instance_double(Jekyll::Page, data: {}, name: "   ", basename: "file.md")
 
-      expect(line_for(item).name).to eq("file.md")
+      expect(line_for(item).title).to eq("file.md")
     end
 
     it "uses a string-subclass excerpt as notes" do
@@ -61,13 +61,13 @@ RSpec.describe JekyllLlmSidecars::Summary do
     it "uses the page filename when the title is blank" do
       item = page_double(data: { "title" => "  " })
 
-      expect(line_for(item).name).to eq("my-page.md")
+      expect(line_for(item).title).to eq("my-page.md")
     end
 
     it "uses the document basename when a document title is blank" do
       item = document_double(data: { "title" => "" }, basename: "hello-world.md")
 
-      expect(line_for(item).name).to eq("hello-world.md")
+      expect(line_for(item).title).to eq("hello-world.md")
     end
 
     it "uses a non-blank description as the notes" do

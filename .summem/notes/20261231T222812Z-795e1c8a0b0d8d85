@@ -1,0 +1,1 @@
+Naming rule (#26): outputs llms_txt, llms_full_txt, sidecars (:sidecar); booleans verb phrases (Ruby ?); lists plural nouns (included_collections, excluded_globs); include_pages split; front matter create_llm_sidecars; Entry#page, Summary::Line#title; old keys warn+fail hard.

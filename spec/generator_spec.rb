@@ -30,10 +30,10 @@ RSpec.describe JekyllLlmSidecars::Generator do
       "permalink" => "/:year/:month/:day/:title:output_ext",
       "collections" => { "garden" => { "output" => true } },
       "llm_sidecars" => {
-        "create_llms_full" => true,
-        "include_categories" => true,
-        "include_collections" => true,
-        "include_paths" => %w[pages posts garden]
+        "create_llms_full_txt" => true,
+        "create_category_scopes" => true,
+        "create_collection_scopes" => true,
+        "included_collections" => %w[posts garden]
       }
     }
   end
@@ -100,7 +100,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
     }
   end
 
-  def root_index
+  def root_llms_txt
     alpha = "- [Alpha](https://example.com/blog/2020/01/03/alpha.md): Alpha excerpt."
     <<~TEXT
       # The Blog
@@ -126,7 +126,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
     TEXT
   end
 
-  def category_index
+  def category_llms_txt
     <<~TEXT
       # record
 
@@ -138,7 +138,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
     TEXT
   end
 
-  def garden_index
+  def garden_llms_txt
     <<~TEXT
       # garden
 
@@ -150,7 +150,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
     TEXT
   end
 
-  def root_corpus
+  def root_llms_full_txt
     <<~TEXT
       # The Blog
 
@@ -209,12 +209,12 @@ RSpec.describe JekyllLlmSidecars::Generator do
   end
 
   describe "#generate" do
-    it "writes the root, category, and collection indexes" do
+    it "writes the root, category, and collection llms.txt files" do
       site = process_site(files, config)
 
-      expect(read_dest(site, "/llms.txt")).to eq(root_index)
-      expect(read_dest(site, "/category/record/llms.txt")).to eq(category_index)
-      expect(read_dest(site, "/garden/llms.txt")).to eq(garden_index)
+      expect(read_dest(site, "/llms.txt")).to eq(root_llms_txt)
+      expect(read_dest(site, "/category/record/llms.txt")).to eq(category_llms_txt)
+      expect(read_dest(site, "/garden/llms.txt")).to eq(garden_llms_txt)
     end
 
     it "writes a post sidecar with the title and the filename date" do
@@ -233,10 +233,10 @@ RSpec.describe JekyllLlmSidecars::Generator do
       expect(read_dest(site, "/2020/01/04/echo.md")).to eq("# Echo\n\n2020-01-04\n\n# Echo\n\nAfter.\n")
     end
 
-    it "writes sidecars and joins corpus bodies with two newlines" do
+    it "writes sidecars and joins llms-full.txt bodies with two newlines" do
       site = process_site(files, config)
 
-      expect(read_dest(site, "/llms-full.txt")).to eq(root_corpus)
+      expect(read_dest(site, "/llms-full.txt")).to eq(root_llms_full_txt)
       expect(read_dest(site, "/liquid.md")).to eq("# Liquid\n\nHello Liquid\n")
       expect(read_dest(site, "/frozen.md")).to eq("# Frozen\n\nHello {{ page.title }}\n")
       expect(read_dest(site, "/my-page.md")).to eq("# my-page.md\n\nPage body.\n")
@@ -253,7 +253,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
           "b.md" => "---\ntitle: B\n---\nB\n"
         },
         "url" => "https://example.com",
-        "llm_sidecars" => { "create_llms_full" => true }
+        "llm_sidecars" => { "create_llms_full_txt" => true }
       )
 
       expect(read_dest(site, "/llms-full.txt")).to eq(
@@ -268,7 +268,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
           "b.md" => "---\ntitle: B\n---\nB"
         },
         "url" => "https://example.com",
-        "llm_sidecars" => { "create_llms_full" => true }
+        "llm_sidecars" => { "create_llms_full_txt" => true }
       )
 
       expect(read_dest(site, "/llms-full.txt")).to eq(
@@ -276,14 +276,14 @@ RSpec.describe JekyllLlmSidecars::Generator do
       )
     end
 
-    it "starts each document in a category corpus with that document's title" do
+    it "starts each document in a category llms-full.txt with that document's title" do
       site = process_site(
         {
           "_posts/2020-01-03-alpha.md" => "---\ntitle: Alpha\ncategories: [essay]\n---\nA\n",
           "_posts/2020-01-04-beta.md" => "---\ntitle: Beta\ncategories: [essay]\n---\nB\n\n"
         },
         "url" => "https://example.com",
-        "llm_sidecars" => { "create_llms_full" => true, "include_categories" => true }
+        "llm_sidecars" => { "create_llms_full_txt" => true, "create_category_scopes" => true }
       )
       beta = "# Beta\n\n2020-01-04\n\nSource: https://example.com/essay/2020/01/04/beta.html\n\nB"
       alpha = "# Alpha\n\n2020-01-03\n\nSource: https://example.com/essay/2020/01/03/alpha.html\n\nA"
@@ -304,7 +304,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
       expect(JekyllLlmSidecars::Body).to have_received(:call).exactly(markdown_docs).times
     end
 
-    # Computes each page's preamble once and Summary.line once across sidecars and multiple corpora.
+    # Computes each page's preamble once and Summary.line once across sidecars and multiple llms-full.txt files.
     it "runs Preamble.call once per Markdown document and Summary.line once per document" do
       allow(JekyllLlmSidecars::Preamble).to receive(:call).and_call_original
       allow(JekyllLlmSidecars::Summary).to receive(:line).and_call_original
@@ -324,7 +324,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
       site = process_site(
         { "_posts/2024-05-01-hello-world.md" => post, "about.md" => "---\ntitle: About\n---\n## Who\n\nMe.\n" },
         "title" => "Example Blog", "description" => "Notes on things.",
-        "url" => "https://example.com", "llm_sidecars" => { "create_llms_full" => true }
+        "url" => "https://example.com", "llm_sidecars" => { "create_llms_full_txt" => true }
       )
       expected = <<~TEXT
         # Example Blog
@@ -360,19 +360,20 @@ RSpec.describe JekyllLlmSidecars::Generator do
     end
 
     # Applies the matching llms.txt scope header to collection and custom-scope llms-full.txt files.
-    it "writes scope headers and page blocks for collection and custom-scope corpora" do
+    it "writes scope headers and page blocks for collection and custom-scope llms-full.txt files" do
       saved = JekyllLlmSidecars.scope_builders.dup
       JekyllLlmSidecars.scope_builders.clear
       JekyllLlmSidecars.register_scope_builder do |_site, _cfg, entries|
-        scope = JekyllLlmSidecars::Scope.new(
-          path_prefix: "/custom/", title: "custom", description: "Custom: all", entries: entries
-        )
-        [scope]
+        [JekyllLlmSidecars::Scope.new(path_prefix: "/custom/", title: "custom", description: "Custom: all",
+                                      entries: entries)]
       end
+      opts = {
+        "create_llms_full_txt" => true, "create_collection_scopes" => true,
+        "include_pages" => false, "included_collections" => %w[garden]
+      }
       site = process_site(
         { "_garden/note.md" => "---\ntitle: Note\n---\nGarden body.\n" },
-        "url" => "https://example.com", "collections" => { "garden" => { "output" => true } },
-        "llm_sidecars" => { "create_llms_full" => true, "include_collections" => true, "include_paths" => %w[garden] }
+        "url" => "https://example.com", "collections" => { "garden" => { "output" => true } }, "llm_sidecars" => opts
       )
       block = "# Note\n\nSource: https://example.com/garden/note.html\n\nGarden body.\n"
 
@@ -386,7 +387,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
       site = process_site(
         { "a.md" => "---\ntitle: A\n---\nA\n" },
         "description" => "Only description", "url" => "https://example.com",
-        "llm_sidecars" => { "create_llms_full" => true }
+        "llm_sidecars" => { "create_llms_full_txt" => true }
       )
 
       expect(read_dest(site, "/llms-full.txt")).to eq(
@@ -398,7 +399,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
       site = process_site(
         { "a.md" => "---\ntitle: A\n---\nA\n" },
         "title" => "Only Title", "url" => "https://example.com",
-        "llm_sidecars" => { "create_llms_full" => true }
+        "llm_sidecars" => { "create_llms_full_txt" => true }
       )
 
       expect(read_dest(site, "/llms-full.txt")).to eq(
@@ -413,7 +414,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
           "b.md" => "---\ntitle: Blank\n---\n\n\n",
           "c.md" => "---\ntitle: Multi\n---\nBody\n\n\n"
         },
-        "title" => "T", "url" => "https://example.com", "llm_sidecars" => { "create_llms_full" => true }
+        "title" => "T", "url" => "https://example.com", "llm_sidecars" => { "create_llms_full_txt" => true }
       )
 
       expect(read_dest(site, "/llms-full.txt")).to eq(
@@ -426,7 +427,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
     it "writes only the scope header in llms-full.txt when a site has only HTML pages" do
       site = process_site(
         { "page.html" => "---\ntitle: Hi\n---\n<p>Hi</p>\n" },
-        "title" => "T", "description" => "Desc\n", "llm_sidecars" => { "create_llms_full" => true }
+        "title" => "T", "description" => "Desc\n", "llm_sidecars" => { "create_llms_full_txt" => true }
       )
 
       expect(read_dest(site, "/llms-full.txt")).to eq("# T\n\n> Desc\n")
@@ -436,7 +437,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
       site = process_site(
         { "a.md" => "---\ntitle: A\n---\nA\n" },
         "title" => "T\n", "description" => "D\n", "url" => "https://example.com",
-        "llm_sidecars" => { "create_llms_full" => true }
+        "llm_sidecars" => { "create_llms_full_txt" => true }
       )
 
       expect(read_dest(site, "/llms-full.txt")).to eq(
@@ -454,7 +455,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
     end
 
     it "ends empty llms.txt and llms-full.txt with one newline when title ends in a newline" do
-      site = process_site({}, "title" => "T\n", "llm_sidecars" => { "create_llms_full" => true })
+      site = process_site({}, "title" => "T\n", "llm_sidecars" => { "create_llms_full_txt" => true })
 
       expect(read_dest(site, "/llms.txt")).to eq("# T\n")
       expect(read_dest(site, "/llms-full.txt")).to eq("# T\n")
@@ -470,14 +471,14 @@ RSpec.describe JekyllLlmSidecars::Generator do
           "r.md" => "---\ntitle: Raw\npermalink: /c?d.html\n---\nR\n"
         },
         "url" => "https://example.com", "baseurl" => "blog",
-        "llm_sidecars" => { "create_markdown" => false, "create_llms_full" => true }
+        "llm_sidecars" => { "create_sidecars" => false, "create_llms_full_txt" => true }
       )
-      corpus = read_dest(site, "/llms-full.txt")
+      llms_full_txt = read_dest(site, "/llms-full.txt")
 
-      expect(corpus).to include("Source: https://example.com/blog/my%20page.html")
-      expect(corpus).to include("Source: https://example.com/blog/caf%C3%A9.html")
-      expect(corpus).to include("Source: https://example.com/blog/a%3Fb/")
-      expect(corpus).to include("Source: https://example.com/blog/c%3Fd.html")
+      expect(llms_full_txt).to include("Source: https://example.com/blog/my%20page.html")
+      expect(llms_full_txt).to include("Source: https://example.com/blog/caf%C3%A9.html")
+      expect(llms_full_txt).to include("Source: https://example.com/blog/a%3Fb/")
+      expect(llms_full_txt).to include("Source: https://example.com/blog/c%3Fd.html")
     end
 
     it "keeps an HTML page on its own URL when that page sorts first" do
@@ -649,7 +650,11 @@ RSpec.describe JekyllLlmSidecars::Generator do
           "zeta" => { "output" => true },
           "alpha" => { "output" => true }
         },
-        "llm_sidecars" => { "include_collections" => true, "include_paths" => %w[alpha zeta] },
+        "llm_sidecars" => {
+          "create_collection_scopes" => true,
+          "include_pages" => false,
+          "included_collections" => %w[alpha zeta]
+        },
         "title" => "T"
       )
       text = read_dest(site, "/llms.txt")
@@ -747,8 +752,8 @@ RSpec.describe JekyllLlmSidecars::Generator do
     end
 
     # A post with no description and {{ site.title }} in the first paragraph
-    # writes the rendered site title in the index note, not the Liquid source.
-    it "renders excerpt Liquid in the index note" do
+    # writes the rendered site title in the llms.txt note, not the Liquid source.
+    it "renders excerpt Liquid in the llms.txt note" do
       site = process_site(
         { "_posts/2024-06-01-second.md" => "---\n---\nSecond post on {{ site.title }}, with *emphasis*.\n" },
         "title" => "The Blog",
@@ -772,7 +777,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
       expect(text).to include("](https://example.com/my-page.md)")
     end
 
-    context "when include_paths names an output false collection" do
+    context "when included_collections names an output false collection" do
       def unpublished_notes_site
         saved = JekyllLlmSidecars.scope_builders.dup
         JekyllLlmSidecars.scope_builders.clear
@@ -796,10 +801,10 @@ RSpec.describe JekyllLlmSidecars::Generator do
           "url" => "https://example.com",
           "collections" => { "notes" => { "output" => false } },
           "llm_sidecars" => {
-            "create_llms_full" => true,
-            "include_categories" => true,
-            "include_collections" => true,
-            "include_paths" => %w[pages posts notes]
+            "create_llms_full_txt" => true,
+            "create_category_scopes" => true,
+            "create_collection_scopes" => true,
+            "included_collections" => %w[posts notes]
           }
         )
       ensure
@@ -967,14 +972,40 @@ RSpec.describe JekyllLlmSidecars::Generator do
     it "still writes llms.txt when a source file already occupies that destination" do
       site = process_site(
         {
-          "llms.txt" => "source index\n",
+          "llms.txt" => "source llms.txt\n",
           "about.md" => "---\ntitle: About\n---\nAbout body.\n"
         },
         "url" => "https://example.com"
       )
 
       expect(read_dest(site, "/llms.txt")).to include("[About](https://example.com/about.md)")
-      expect(read_dest(site, "/llms.txt")).not_to include("source index")
+      expect(read_dest(site, "/llms.txt")).not_to include("source llms.txt")
+    end
+
+    # Hard-break upgrade path: removed config keys and removed llms front matter
+    # warn and do not take effect during a full Jekyll build.
+    it "warns and ignores removed config keys and removed llms front matter during a build" do
+      warnings = []
+      allow(Jekyll.logger).to receive(:warn) { |*args| warnings << args }
+      legacy = {
+        "create_markdown" => false, "create_llms_full" => true, "include_categories" => true,
+        "include_collections" => true, "include_paths" => %w[garden], "exclude_paths" => ["/about.md"]
+      }
+      site = process_site(
+        {
+          "about.md" => "---\ntitle: About\nllms: false\n---\nAbout body.\n",
+          "_posts/2020-01-02-hello.md" => "---\ntitle: Hello\ncategories: [news]\n---\nPost.\n",
+          "_garden/note.md" => "---\ntitle: Note\n---\nGarden.\n"
+        },
+        "url" => "https://example.com", "collections" => { "garden" => { "output" => true } }, "llm_sidecars" => legacy
+      )
+      absent = %w[llms-full.txt category/news/llms.txt garden/llms.txt].map { |p| File.exist?(File.join(site.dest, p)) }
+
+      expect(warnings.size).to eq(7)
+      expect(File.exist?(File.join(site.dest, "about.md"))).to be true
+      expect(absent).to eq([false, false, false])
+      expect(read_dest(site, "/llms.txt")).to include("About", "Hello")
+      expect(read_dest(site, "/llms.txt")).not_to include("Note")
     end
   end
 end

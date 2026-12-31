@@ -53,7 +53,7 @@ RSpec.describe JekyllLlmSidecars::Hooks do
           "_posts/2020-01-02-hello.md" => "---\ntitle: Hello\ncategories: [record]\n---\nHi\n"
         },
         "url" => "https://example.com",
-        "llm_sidecars" => { "include_categories" => true }
+        "llm_sidecars" => { "create_category_scopes" => true }
       )
       leftover = File.join(site.dest, "old.txt")
       File.write(leftover, "old")
@@ -189,7 +189,7 @@ RSpec.describe JekyllLlmSidecars::Hooks do
         "baseurl" => "/blog",
         "permalink" => "/:year/:month/:day/:title:output_ext",
         "collections" => { "garden" => { "output" => true } },
-        "llm_sidecars" => { "include_paths" => %w[pages posts garden] }
+        "llm_sidecars" => { "included_collections" => %w[posts garden] }
       )
 
       expect(head(read_dest(site, "/2020/01/04/later.html")).scan("text/markdown").size).to eq(1)
@@ -212,13 +212,13 @@ RSpec.describe JekyllLlmSidecars::Hooks do
       )
       occupant = read_dest(site, "/café.md")
       cafe_head = read_dest(site, "/café.html")[%r{<head>.*?</head>}m]
-      index = read_dest(site, "/llms.txt")
+      llms_txt = read_dest(site, "/llms.txt")
 
       expect(occupant).to include("<p>Occupant</p>")
       expect(occupant).not_to include("Café body.")
       expect(File.exist?(File.join(site.dest, "caf%C3%A9.md"))).to be false
       expect(cafe_head).not_to include("text/markdown")
-      expect(index).to include("[café.md](https://example.com/caf%C3%A9.html)")
+      expect(llms_txt).to include("[café.md](https://example.com/caf%C3%A9.html)")
     end
 
     it "warns and leaves a page that already occupies the sidecar path" do
