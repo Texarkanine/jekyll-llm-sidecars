@@ -87,4 +87,10 @@ Verified in the workspace Ruby 3.4.7 / Jekyll 4.4.1 environment:
 - [x] Pre-Mortem complete
 - [x] Preflight
 - [x] Build
-- [ ] QA
+- [ ] QA (FAIL — Build must rerun)
+
+## QA Results
+
+- **Result:** FAIL
+- **Finding:** `spec/readme_spec.rb` permits blank lines between a `demo-*` marker and its fence, although marked blocks must be directly adjacent. The suite also lacks focused examples for zero, unknown, and non-adjacent/missing-fence markers.
+- **Required action:** Build must require an immediately following fence and add the missing malformed-marker examples, then rerun QA.

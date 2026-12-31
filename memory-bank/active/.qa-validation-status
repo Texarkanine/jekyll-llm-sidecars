@@ -1,0 +1,10 @@
+FAIL
+
+## QA Findings
+
+- `spec/readme_spec.rb` permits one or more blank lines between a `demo-*` marker and its fence (`\r?\n+`). The issue and plan require the marker directly above its checked block, so a separated marker would be silently accepted rather than reported as malformed.
+- The README spec does not exercise the planned malformed-marker cases (zero markers, an unknown marker, and a marker without an adjacent fence). The parser has handling for some of them, but the contract is untested and the adjacency case is currently incorrect.
+
+## Required Next Step
+
+Rerun Build: require the fence on the immediately following line and add focused examples for all malformed-marker cases before rerunning QA.

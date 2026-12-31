@@ -47,3 +47,15 @@ Add a demo Jekyll site fixture, verify all marked README examples and sibling-pl
     - Used frozen hashes in `spec/readme_spec.rb` instead of a test-scope constant to satisfy RuboCop `RSpec/LeakyConstantDeclaration`.
 * Insights
     - `expect(errors).to be_empty, -> { errors.join("\n\n") }` avoids RSpec's noisy empty-array diff on failure while printing all block mismatch details cleanly.
+
+## 2026-12-31 - QA - COMPLETE (FAIL)
+
+* Verification completed
+    - `bundle exec rspec spec/readme_spec.rb`: 2 examples, 0 failures.
+    - `ENFORCE_COVERAGE=1 bundle exec rspec`: 240 examples, 0 failures, 100.00% line coverage.
+    - `bundle exec rubocop`: 30 files inspected, 0 offenses.
+    - `bundle exec mutant run`: 3202/3202 kills, 100.00% coverage.
+* Finding
+    - The README marker parser accepts blank lines between a `demo-*` marker and its fence. This conflicts with the required directly-adjacent marker format, and the planned malformed-marker cases are not covered by focused examples.
+* Required next step
+    - Rerun Build to require immediate fence adjacency and cover zero, unknown, and non-adjacent/missing-fence markers, then rerun QA.
