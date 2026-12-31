@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current Task: issue-25-llms-full-format
-**Phase:** PLAN - COMPLETE
+**Phase:** PREFLIGHT - COMPLETE (PASS WITH ADVISORY)
 
 ## What Was Done
 - Completed Level 2 Test Plan (TDD) covering 13 observable behaviors and edge cases across `Entry`, `Preamble`, `Census`, and `Generator`.

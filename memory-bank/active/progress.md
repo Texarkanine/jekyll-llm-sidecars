@@ -27,3 +27,13 @@ Update `llms-full.txt` to open with the matching `llms.txt` scope header, format
     - Return `header` without `\n\n` when a corpus page body is empty after stripping trailing newlines.
 * Insights
     - Grouping `Entry#preamble`, `Preamble.call(entry)`, `Census` wiring, and `Generator#render_row` `:sidecar` into Unit 1 avoids backtracking and keeps the entire suite green between units.
+
+## 2026-12-30 - PREFLIGHT - COMPLETE
+
+* Work completed
+    - Ran Level 2 preflight checks (TDD encoding, conventions, dependency impact, conflicts, completeness). `.preflight-status` first line: `PASS WITH ADVISORY`.
+* Decisions made
+    - No plan edits; no TDD step swaps or strikes were needed.
+* Insights
+    - Jekyll's front-matter regex consumes blank lines after the closing `---`, so `item.content` has no leading newlines and stripping only trailing newlines in `corpus_block` is sufficient.
+    - Advisories: record superseding SumMem notes for the old H2-per-page corpus format, refresh the `Entry`/`Preamble` class comments, keep the `index_text` refactor minimal, and optionally derive `Entry#preamble` without an injected computer.
