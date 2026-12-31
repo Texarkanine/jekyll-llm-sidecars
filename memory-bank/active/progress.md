@@ -99,3 +99,13 @@ Standardize configuration keys, front-matter opt-out key, public Ruby surface, o
     - Wrote `memory-bank/active/.qa-validation-status` with first line `PASS`.
 * Decisions made
     - Acceptable as-is. Remaining items are advisories: one inaccurate private block parameter name, two inaccurate SumMem memories, and pull request breaking-change wording.
+
+## 2026-12-31 - REFLECT - COMPLETE
+
+* Work completed
+    - Wrote full lifecycle reflection in `memory-bank/active/reflection/reflection-issue-26-standardize-names.md`.
+    - Reconciled persistent memory-bank files (`productContext.md` skip, `systemPatterns.md` skip, surgical `techContext.md` update for `<!-- readme-plugin: ... -->` spec oracle).
+* Decisions made
+    - Recorded PR-description note to include the explicit old-to-new config key mapping and keep `feat!:` in the PR title for release-please.
+* Insights
+    - Whole-word straggler greps across `spec/` and `*.gemspec` (not just `:symbol` checks) prevent single-vocabulary QA regressions.
