@@ -26,3 +26,12 @@ Add a demo Jekyll site fixture, verify all marked README examples and sibling-pl
     - Copy `spec/fixtures/demo-site` to `@temp_dir` and pass `disable_disk_cache: true` so the fixture stays clean.
 * Insights
     - `spec/fixtures/demo-site/_config.yml` omits `plugins:`, so manual CLI builds must load the gem via `bundle exec ruby -rjekyll-llm-sidecars -S jekyll build --source spec/fixtures/demo-site --destination /tmp/demo-site --disable-disk-cache`.
+
+## 2026-12-31 - PREFLIGHT - COMPLETE
+
+* Result
+    - PASS WITH ADVISORY
+* Work completed
+    - Validated the Level 2 plan's prerequisites, test-first ordering, repository conventions, dependency impacts, conflict surface, and requirement coverage against the implementation and issue specification.
+* Advisory
+    - If the documentation contract expands, parse markers into immutable block records and collect all mismatches before failing so one run reports every stale example without adding another demo build.
