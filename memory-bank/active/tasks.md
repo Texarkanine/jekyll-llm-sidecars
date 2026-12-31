@@ -91,6 +91,7 @@ Verified in the workspace Ruby 3.4.7 / Jekyll 4.4.1 environment:
 
 ## QA Results
 
-- **Result:** FAIL
-- **Finding:** `spec/readme_spec.rb` permits blank lines between a `demo-*` marker and its fence, although marked blocks must be directly adjacent. The suite also lacks focused examples for zero, unknown, and non-adjacent/missing-fence markers.
-- **Required action:** Build must require an immediately following fence and add the missing malformed-marker examples, then rerun QA.
+- **Result:** PASS
+- **Finding:** The QA rework requires an immediately adjacent fence after each recognized `demo-*` marker and adds focused coverage for zero markers, unknown markers, blank-line-separated fences, missing fences, and mismatch error naming. No blocking semantic findings remain.
+- **Verification:** `bundle exec rubocop` (30 files, 0 offenses), `ENFORCE_COVERAGE=1 bundle exec rspec` (245 examples, 0 failures, 100.00% line coverage), and `bundle exec mutant run` (3202/3202 kills, 100.00% coverage) pass.
+- **Required action:** None. Proceed to reflection.
