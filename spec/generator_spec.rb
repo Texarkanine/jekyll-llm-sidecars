@@ -150,6 +150,64 @@ RSpec.describe JekyllLlmSidecars::Generator do
     TEXT
   end
 
+  def root_corpus
+    <<~TEXT
+      # The Blog
+
+      > A description
+
+      # Later
+
+      2020-01-04
+
+      Source: https://example.com/blog/2020/01/04/later.html
+
+      Later body.
+
+      # Alpha
+
+      2020-01-03
+
+      Source: https://example.com/blog/2020/01/03/alpha.html
+
+      Alpha excerpt.
+
+      # Beta
+
+      2020-01-03
+
+      Source: https://example.com/blog/2020/01/03/beta.html
+
+      Beta excerpt.
+
+      More.
+
+      # Frozen
+
+      Source: https://example.com/blog/frozen.html
+
+      Hello {{ page.title }}
+
+      # Liquid
+
+      Source: https://example.com/blog/liquid.html
+
+      Hello Liquid
+
+      # my-page.md
+
+      Source: https://example.com/blog/my-page.html
+
+      Page body.
+
+      # Note
+
+      Source: https://example.com/blog/garden/note.html
+
+      Garden body.
+    TEXT
+  end
+
   describe "#generate" do
     it "writes the root, category, and collection indexes" do
       site = process_site(files, config)
@@ -178,18 +236,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
     it "writes sidecars and joins corpus bodies with two newlines" do
       site = process_site(files, config)
 
-      expect(read_dest(site, "/llms-full.txt")).to eq(
-        [
-          "# The Blog",
-          "## Later\n\nLater body.\n",
-          "## Alpha\n\nAlpha excerpt.\n",
-          "## Beta\n\nBeta excerpt.\n\nMore.\n",
-          "## Frozen\n\nHello {{ page.title }}\n",
-          "## Liquid\n\nHello Liquid\n",
-          "## my-page.md\n\nPage body.\n",
-          "## Note\n\nGarden body.\n"
-        ].map { |body| body.sub(/\n+\z/, "") }.join("\n\n")
-      )
+      expect(read_dest(site, "/llms-full.txt")).to eq(root_corpus)
       expect(read_dest(site, "/liquid.md")).to eq("# Liquid\n\nHello Liquid\n")
       expect(read_dest(site, "/frozen.md")).to eq("# Frozen\n\nHello {{ page.title }}\n")
       expect(read_dest(site, "/my-page.md")).to eq("# my-page.md\n\nPage body.\n")
@@ -209,7 +256,9 @@ RSpec.describe JekyllLlmSidecars::Generator do
         "llm_sidecars" => { "create_llms_full" => true }
       )
 
-      expect(read_dest(site, "/llms-full.txt")).to eq("## A\n\nA\n\n## B\n\nB")
+      expect(read_dest(site, "/llms-full.txt")).to eq(
+        "#\n\n# A\n\nSource: https://example.com/a.html\n\nA\n\n# B\n\nSource: https://example.com/b.html\n\nB\n"
+      )
     end
 
     it "joins sidecar bodies that do not end in a newline with two newlines" do
@@ -222,7 +271,9 @@ RSpec.describe JekyllLlmSidecars::Generator do
         "llm_sidecars" => { "create_llms_full" => true }
       )
 
-      expect(read_dest(site, "/llms-full.txt")).to eq("## A\n\nA\n\n## B\n\nB")
+      expect(read_dest(site, "/llms-full.txt")).to eq(
+        "#\n\n# A\n\nSource: https://example.com/a.html\n\nA\n\n# B\n\nSource: https://example.com/b.html\n\nB\n"
+      )
     end
 
     it "starts each document in a category corpus with that document's title" do
@@ -234,9 +285,13 @@ RSpec.describe JekyllLlmSidecars::Generator do
         "url" => "https://example.com",
         "llm_sidecars" => { "create_llms_full" => true, "include_categories" => true }
       )
+      beta = "# Beta\n\n2020-01-04\n\nSource: https://example.com/essay/2020/01/04/beta.html\n\nB"
+      alpha = "# Alpha\n\n2020-01-03\n\nSource: https://example.com/essay/2020/01/03/alpha.html\n\nA"
 
-      expect(read_dest(site, "/category/essay/llms-full.txt")).to eq("# essay\n\n## Beta\n\nB\n\n## Alpha\n\nA")
-      expect(read_dest(site, "/llms-full.txt")).to eq("## Beta\n\nB\n\n## Alpha\n\nA")
+      expect(read_dest(site, "/category/essay/llms-full.txt")).to eq(
+        "# essay\n\n> Category: essay\n\n#{beta}\n\n#{alpha}\n"
+      )
+      expect(read_dest(site, "/llms-full.txt")).to eq("#\n\n#{beta}\n\n#{alpha}\n")
     end
 
     it "runs the body computer once per Markdown document" do
@@ -247,6 +302,182 @@ RSpec.describe JekyllLlmSidecars::Generator do
       markdown_docs = files.keys.count { |path| path.end_with?(".md") && !path.start_with?("_layouts") }
 
       expect(JekyllLlmSidecars::Body).to have_received(:call).exactly(markdown_docs).times
+    end
+
+    # Computes each page's preamble once and Summary.line once across sidecars and multiple corpora.
+    it "runs Preamble.call once per Markdown document and Summary.line once per document" do
+      allow(JekyllLlmSidecars::Preamble).to receive(:call).and_call_original
+      allow(JekyllLlmSidecars::Summary).to receive(:line).and_call_original
+
+      process_site(files, config)
+
+      markdown_docs = files.keys.count { |path| path.end_with?(".md") && !path.start_with?("_layouts") }
+      all_docs = files.keys.count { |path| !path.start_with?("_layouts") }
+
+      expect(JekyllLlmSidecars::Preamble).to have_received(:call).exactly(markdown_docs).times
+      expect(JekyllLlmSidecars::Summary).to have_received(:line).exactly(all_docs).times
+    end
+
+    # Formats posts with author, H2 sections, and Source URLs in llms-full.txt while keeping sidecars unchanged.
+    it "writes post author, H2 body sections, and Source URLs in llms-full.txt without changing sidecars" do
+      post = "---\ntitle: Hello, World\nauthor: Ada\ncategories: [meta]\n---\nFirst.\n\n## Why a blog\n\nBecause.\n"
+      site = process_site(
+        { "_posts/2024-05-01-hello-world.md" => post, "about.md" => "---\ntitle: About\n---\n## Who\n\nMe.\n" },
+        "title" => "Example Blog", "description" => "Notes on things.",
+        "url" => "https://example.com", "llm_sidecars" => { "create_llms_full" => true }
+      )
+      expected = <<~TEXT
+        # Example Blog
+
+        > Notes on things.
+
+        # Hello, World
+
+        2024-05-01 - Ada
+
+        Source: https://example.com/meta/2024/05/01/hello-world.html
+
+        First.
+
+        ## Why a blog
+
+        Because.
+
+        # About
+
+        Source: https://example.com/about.html
+
+        ## Who
+
+        Me.
+      TEXT
+
+      expect(read_dest(site, "/llms-full.txt")).to eq(expected)
+      expect(read_dest(site, "/meta/2024/05/01/hello-world.md")).to eq(
+        "# Hello, World\n\n2024-05-01 - Ada\n\nFirst.\n\n## Why a blog\n\nBecause.\n"
+      )
+      expect(read_dest(site, "/about.md")).to eq("# About\n\n## Who\n\nMe.\n")
+    end
+
+    # Applies the matching llms.txt scope header to collection and custom-scope llms-full.txt files.
+    it "writes scope headers and page blocks for collection and custom-scope corpora" do
+      saved = JekyllLlmSidecars.scope_builders.dup
+      JekyllLlmSidecars.scope_builders.clear
+      JekyllLlmSidecars.register_scope_builder do |_site, _cfg, entries|
+        scope = JekyllLlmSidecars::Scope.new(
+          path_prefix: "/custom/", title: "custom", description: "Custom: all", entries: entries
+        )
+        [scope]
+      end
+      site = process_site(
+        { "_garden/note.md" => "---\ntitle: Note\n---\nGarden body.\n" },
+        "url" => "https://example.com", "collections" => { "garden" => { "output" => true } },
+        "llm_sidecars" => { "create_llms_full" => true, "include_collections" => true, "include_paths" => %w[garden] }
+      )
+      block = "# Note\n\nSource: https://example.com/garden/note.html\n\nGarden body.\n"
+
+      expect(read_dest(site, "/garden/llms-full.txt")).to eq("# garden\n\n> Collection: garden\n\n#{block}")
+      expect(read_dest(site, "/custom/llms-full.txt")).to eq("# custom\n\n> Custom: all\n\n#{block}")
+    ensure
+      JekyllLlmSidecars.scope_builders.replace(saved)
+    end
+
+    it "writes an empty H1 and blockquote in llms-full.txt when title is missing" do
+      site = process_site(
+        { "a.md" => "---\ntitle: A\n---\nA\n" },
+        "description" => "Only description", "url" => "https://example.com",
+        "llm_sidecars" => { "create_llms_full" => true }
+      )
+
+      expect(read_dest(site, "/llms-full.txt")).to eq(
+        "#\n\n> Only description\n\n# A\n\nSource: https://example.com/a.html\n\nA\n"
+      )
+    end
+
+    it "omits the blockquote in llms-full.txt when description is missing" do
+      site = process_site(
+        { "a.md" => "---\ntitle: A\n---\nA\n" },
+        "title" => "Only Title", "url" => "https://example.com",
+        "llm_sidecars" => { "create_llms_full" => true }
+      )
+
+      expect(read_dest(site, "/llms-full.txt")).to eq(
+        "# Only Title\n\n# A\n\nSource: https://example.com/a.html\n\nA\n"
+      )
+    end
+
+    it "omits the body paragraph for an empty-body page in llms-full.txt" do
+      site = process_site(
+        {
+          "a.md" => "---\ntitle: Empty\n---\n",
+          "b.md" => "---\ntitle: Blank\n---\n\n\n",
+          "c.md" => "---\ntitle: Multi\n---\nBody\n\n\n"
+        },
+        "title" => "T", "url" => "https://example.com", "llm_sidecars" => { "create_llms_full" => true }
+      )
+
+      expect(read_dest(site, "/llms-full.txt")).to eq(
+        "# T\n\n# Empty\n\nSource: https://example.com/a.html\n\n" \
+        "# Blank\n\nSource: https://example.com/b.html\n\n" \
+        "# Multi\n\nSource: https://example.com/c.html\n\nBody\n"
+      )
+    end
+
+    it "writes only the scope header in llms-full.txt when a site has only HTML pages" do
+      site = process_site(
+        { "page.html" => "---\ntitle: Hi\n---\n<p>Hi</p>\n" },
+        "title" => "T", "description" => "Desc\n", "llm_sidecars" => { "create_llms_full" => true }
+      )
+
+      expect(read_dest(site, "/llms-full.txt")).to eq("# T\n\n> Desc\n")
+    end
+
+    it "trims a trailing newline from the site description in llms-full.txt and empty llms.txt" do
+      site = process_site(
+        { "a.md" => "---\ntitle: A\n---\nA\n" },
+        "title" => "T\n", "description" => "D\n", "url" => "https://example.com",
+        "llm_sidecars" => { "create_llms_full" => true }
+      )
+
+      expect(read_dest(site, "/llms-full.txt")).to eq(
+        "# T\n\n> D\n\n# A\n\nSource: https://example.com/a.html\n\nA\n"
+      )
+      expect(read_dest(site, "/llms.txt")).to eq(
+        "# T\n\n> D\n\n## Pages\n\n- [A](https://example.com/a.md)\n"
+      )
+    end
+
+    it "ends an empty llms.txt with one newline when the site description ends in a newline" do
+      site = process_site({}, "title" => "T", "description" => "D\n")
+
+      expect(read_dest(site, "/llms.txt")).to eq("# T\n\n> D\n")
+    end
+
+    it "ends empty llms.txt and llms-full.txt with one newline when title ends in a newline" do
+      site = process_site({}, "title" => "T\n", "llm_sidecars" => { "create_llms_full" => true })
+
+      expect(read_dest(site, "/llms.txt")).to eq("# T\n")
+      expect(read_dest(site, "/llms-full.txt")).to eq("# T\n")
+    end
+
+    # Formats Source URLs using the HTML page URL with the same baseurl and escaping rules as llms.txt.
+    it "formats Source URLs in llms-full.txt like llms.txt links even when sidecars are disabled" do
+      site = process_site(
+        {
+          "my page.md" => "---\ntitle: Spaced\n---\nS\n",
+          "café.md" => "---\ntitle: Cafe\n---\nC\n",
+          "q.md" => "---\ntitle: Query\npermalink: /a%3Fb/\n---\nQ\n",
+          "r.md" => "---\ntitle: Raw\npermalink: /c?d.html\n---\nR\n"
+        },
+        "url" => "https://example.com", "baseurl" => "blog",
+        "llm_sidecars" => { "create_markdown" => false, "create_llms_full" => true }
+      )
+      corpus = read_dest(site, "/llms-full.txt")
+
+      expect(corpus).to include("Source: https://example.com/blog/my%20page.html")
+      expect(corpus).to include("Source: https://example.com/blog/caf%C3%A9.html")
+      expect(corpus).to include("Source: https://example.com/blog/a%3Fb/")
+      expect(corpus).to include("Source: https://example.com/blog/c%3Fd.html")
     end
 
     it "keeps an HTML page on its own URL when that page sorts first" do

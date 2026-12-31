@@ -1,0 +1,1 @@
+llms.txt: stored title/filename, desc/excerpt notes, H2s Posts/Pages/collections, date+path; FNM_PATHNAME exclude. Entry.new reuses; Census clears, uses collection.docs. Dest: post_write+clean. Clear scope_builders in specs. Mutant 30s timeout, kills only ran-subject examples.

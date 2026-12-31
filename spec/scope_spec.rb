@@ -43,6 +43,35 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       expect(scope_at(scopes_for(site), "/").description).to be_nil
     end
 
+    it "strips surrounding whitespace and trailing newlines from a description" do
+      site = build_site(
+        { "about.md" => page_body(title: "About") },
+        "title" => "The Blog",
+        "description" => " Notes\n"
+      )
+
+      expect(scope_at(scopes_for(site), "/").description).to eq("Notes")
+    end
+
+    it "strips surrounding whitespace and trailing newlines from a title" do
+      site = build_site(
+        { "about.md" => page_body(title: "About") },
+        "title" => " The Blog\n"
+      )
+
+      expect(scope_at(scopes_for(site), "/").title).to eq("The Blog")
+    end
+
+    it "coerces a non-string description to a string" do
+      site = build_site(
+        { "about.md" => page_body(title: "About") },
+        "title" => "The Blog",
+        "description" => 42
+      )
+
+      expect(scope_at(scopes_for(site), "/").description).to eq("42")
+    end
+
     it "leaves the root title empty and omits the description when they are missing" do
       site = build_site("about.md" => page_body(title: "About"))
       root = scope_at(scopes_for(site), "/")
@@ -53,7 +82,12 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
 
     def scoped_paths(items)
       entries = items.map do |item|
-        JekyllLlmSidecars::Entry.new(item: item, summary_computer: ->(_) {}, body_computer: ->(_) {})
+        JekyllLlmSidecars::Entry.new(
+          item: item,
+          summary_computer: ->(_) {},
+          body_computer: ->(_) {},
+          preamble_computer: ->(_) {}
+        )
       end
       scope = JekyllLlmSidecars::Scope.new(path_prefix: "/", title: "", description: nil, entries: entries)
       scope.entries.map { |entry| entry.item.relative_path }
@@ -257,7 +291,8 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       entry = JekyllLlmSidecars::Entry.new(
         item: document,
         summary_computer: ->(item) { JekyllLlmSidecars::Summary.line(item) },
-        body_computer: ->(item) { JekyllLlmSidecars::Body.call(item) }
+        body_computer: ->(item) { JekyllLlmSidecars::Body.call(item) },
+        preamble_computer: ->(entry) { JekyllLlmSidecars::Preamble.call(entry) }
       )
       scopes = described_class.call(site, JekyllLlmSidecars::Configuration.new(site), [entry])
 
@@ -336,7 +371,8 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
         constructed = JekyllLlmSidecars::Entry.new(
           item: entries.first.item,
           summary_computer: ->(_) { "other" },
-          body_computer: ->(_) { "other" }
+          body_computer: ->(_) { "other" },
+          preamble_computer: ->(_) { "other" }
         )
         []
       end

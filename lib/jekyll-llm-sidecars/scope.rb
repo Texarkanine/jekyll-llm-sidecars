@@ -9,8 +9,9 @@ module JekyllLlmSidecars
     # @param entries [Array<Entry>]
     def initialize(path_prefix:, title:, description:, entries:)
       @path_prefix = path_prefix
-      @title = title.to_s
-      @description = description if description.to_s.match?(/\S/)
+      @title = title.to_s.strip
+      text = description.to_s.strip
+      @description = text unless text.empty?
       @entries = sort_entries(entries)
     end
 

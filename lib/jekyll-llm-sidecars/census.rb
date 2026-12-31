@@ -27,7 +27,8 @@ module JekyllLlmSidecars
         Entry.new(
           item: item,
           summary_computer: ->(document) { Summary.line(document) },
-          body_computer: ->(document) { Body.call(document) }
+          body_computer: ->(document) { Body.call(document) },
+          preamble_computer: ->(entry) { Preamble.call(entry) }
         )
       end
     end

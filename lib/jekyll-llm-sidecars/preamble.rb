@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
 module JekyllLlmSidecars
-  # Heading block for a Markdown sidecar. The H1 is the index title.
-  # A post also gets a date line, and the author when that value is a
-  # non-blank string. The string ends with a blank line so it can be
-  # concatenated with the rendered source body.
+  # Heading block shared by a Markdown sidecar and its corpus block. The H1 is
+  # the index title from entry.summary. A post also gets a date line, and the
+  # author when that value is a non-blank string. The string ends with a blank
+  # line so it can be concatenated directly.
   class Preamble
-    # @param item [Jekyll::Page, Jekyll::Document]
+    # @param entry [Entry]
     # @return [String]
-    def self.call(item)
-      heading = "# #{Summary.line(item).name}\n\n"
-      meta = meta_line(item)
+    def self.call(entry)
+      heading = "# #{entry.summary.name}\n\n"
+      meta = meta_line(entry.item)
       meta ? "#{heading}#{meta}\n\n" : heading
     end
 

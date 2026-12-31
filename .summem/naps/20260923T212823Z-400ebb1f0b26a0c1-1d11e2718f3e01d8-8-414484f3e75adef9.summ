@@ -1,1 +1,0 @@
-Dest writes: post_write+clean hook. Census: collection.docs. Page#dir is URL dest dir. Jekyll 4.4 skips Liquid without tags; nil Page path crashes normalize_path. Clear scope_builders in specs. Mutant kills only examples that ran the subject. Exclude FNM_PATHNAME.
