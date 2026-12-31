@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current Task: issue-25-llms-full-format
-**Phase:** BUILD - COMPLETE
+**Phase:** QA - COMPLETE (FAIL)
 
 ## What Was Done
 - Implemented Unit 1: added `Entry#preamble` lazy slot with required `preamble_computer:` on `Entry.new`/`Entry#initialize`, changed `Preamble.call(entry)` to read `entry.summary.name` and `entry.item` without recomputing `Summary.line`, wired `Census` to pass `preamble_computer: ->(entry) { Preamble.call(entry) }`, and updated `Generator#render_row` `:sidecar` branch to use `entry.preamble`.

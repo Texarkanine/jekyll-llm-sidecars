@@ -1,0 +1,19 @@
+FAIL
+
+Build must rerun. The plan does not need revision.
+
+Blocking:
+
+1. A scope description that ends in a newline breaks the block spacing and the final newline. YAML `description: >` and `description: |` both produce such a string. `Generator#scope_header_blocks` puts the raw value into a block. Reproduced with title `T` and description `"D\n"`:
+   - Root `llms-full.txt` with a Markdown page: `"# T\n\n> D\n\n\n# A..."`. Two blank lines follow the header. Breaks acceptance criterion 5 (one blank line separates blocks).
+   - Root `llms-full.txt` with only HTML pages: `"# T\n\n> D\n\n"`. Breaks acceptance criterion 5 (exactly one final newline).
+   - Root `llms.txt` with no entries: `"# T\n\n> D\n\n"`. On origin/main this was `"# T\n\n> D\n"`. This is a regression, because the `index_text` refactor dropped the final `sub(/\n+\z/, "")`.
+   Fix: trim the description once in the shared helper (or in `Scope`), so both files keep the same header. A YAML description can be a non-String such as `123`, so use `scope.description.to_s.strip`, not a bare `.strip`. A scratch copy with the description stripped gave correct output in all three cases. It also removes the extra blank line that `llms.txt` already had on origin/main when entries exist. Write failing examples first, in `spec/generator_spec.rb` under `describe "#generate"`.
+
+Advisory:
+
+2. Planned tests are missing. The Test Plan lists bodies that end in multiple newlines and newline-only bodies. The specs cover zero newlines, one newline, and an empty body. The code handles the missing cases (probed), but no example guards them.
+3. `corpus_block` strips only `\n`. By reading the regex, a body that ends in several CRLF line breaks, or in a whitespace-only line, would leave an extra blank-looking line between blocks. The same regex is on origin/main. `rstrip` would cover it.
+4. A body that starts with a Liquid tag such as `{% assign %}` leaves extra blank lines after `Source:`. The body text is unchanged from origin/main and the sidecar does the same, so this is outside the issue.
+
+Checks run in this QA: rspec 232 examples, 0 failures, 100% line coverage; RuboCop 0 offenses; Mutant 3195/3195 killed.

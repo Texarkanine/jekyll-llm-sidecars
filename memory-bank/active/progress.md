@@ -50,3 +50,14 @@ Update `llms-full.txt` to open with the matching `llms.txt` scope header, format
     - Split two dual-site examples into four single-site examples in `spec/generator_spec.rb` because `SiteFixtures#process_site` reuses `@temp_dir`.
 * Insights
     - Sharing `scope_header_blocks` and expressing `index_text` sections as blocks simplified `Generator` while achieving 100% mutation coverage on the first Mutant run.
+
+## 2026-12-30 - QA - COMPLETE (FAIL)
+
+* Work completed
+    - Reviewed the implementation against the plan, the project brief, and issue #25.
+    - Reran rspec (232 examples, 0 failures, 100% line coverage), RuboCop (0 offenses), and Mutant (3195/3195 killed).
+    - Compared built output from `origin/main` and this branch on edge-case sites.
+* Decisions made
+    - FAIL: a scope description that ends in a newline breaks acceptance criterion 5 in `llms-full.txt` and regresses the final newline of an `llms.txt` with no entries. Build must rerun; the plan stands.
+* Insights
+    - Full line and mutation coverage did not catch this, because no spec uses a description that ends in a newline.
