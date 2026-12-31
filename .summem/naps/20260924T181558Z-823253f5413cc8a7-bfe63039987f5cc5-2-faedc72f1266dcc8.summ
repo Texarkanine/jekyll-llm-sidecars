@@ -1,0 +1,1 @@
+version_spec child uses with_unbundled_env, parent LOAD_PATH, and empty GEM_HOME (partial env inherits BUNDLER_SETUP). Top module was JekyllLlmsTxt under lib/jekyll-llms-txt/ with no nested lib/jekyll/ tree or require path.

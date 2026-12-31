@@ -1,0 +1,1 @@
+spec/readme_spec.rb checks adjacent README demo markers against spec/fixtures/demo-site and isolates sibling plugins in a child process; manual demo builds pass -rjekyll-llm-sidecars and --disable-disk-cache.
