@@ -235,3 +235,50 @@ Plan and drive a Level 4 operator wave for issues #37, #21, #25, #27, #26, and #
     - Pass Director decisions that are not on the GitHub issue: keep `llm_sidecars:`; front matter `create_llm_sidecars: false`; hard-break old keys; `include_paths` split is creative then Director decides; rename Census/Manifest only if clearer
 * Insights
     - #29 remains paused until #26 merges
+
+## 2026-12-31 - MILESTONE #26 - BLOCKED (mid-niko)
+
+* Work completed
+    - Worker `78dcaf1d-8ee2-4cc6-94f8-9103f4bd0005` classified #26 as Level 3 and completed creative exploration
+    - Q1 naming rule resolved at high confidence
+    - Q2 `include_paths` split rendered a verdict and stopped at `CREATIVE - COMPLETE (Low Confidence)`
+* Decisions made
+    - Log `BLOCKED (mid-niko)` and escalate Q2 to the Director, as previously gated
+* Insights
+    - Worker recommends splitting into `include_pages` plus `included_collections`, with `collection_labels` as a typo-proof list-key variant
+    - Operator recommendation: split, and name the list `collection_labels`
+
+## 2026-12-31 - MILESTONE #26 - RESUMED
+
+* Work completed
+    - Director resolved Q2: split `include_paths` into `include_pages` (boolean) and `included_collections` (list of collection-label strings)
+* Decisions made
+    - Resumed `/niko` worker `78dcaf1d-8ee2-4cc6-94f8-9103f4bd0005` with that Q2 decision
+    - `included_collections` holds collection labels such as `posts` and `garden`, which are strings
+
+## 2026-12-31 - MILESTONE #26 - DOD IN-PROGRESS
+
+* Work completed
+    - Worker `/niko` completed as Level 3, including Reflect and a worker-run archive
+    - Harvested `memory-bank/active/reflection/reflection-issue-26-standardize-names.md` from commit `b020bcb`
+    - Confirmed archive `memory-bank/archive/enhancements/20261231-issue-26-standardize-names.md` and a clean worktree
+    - LocalReview skipped (`none`)
+* Decisions made
+    - Skip a second `/niko-archive` because the worker already archived
+    - Opened non-draft PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/46 with title `feat!: standardize config keys, front matter, and Ruby API names`
+    - Waiting in the foreground for `ci-check` on PR #46
+
+## 2026-12-31 - MILESTONE #26 - COMPLETE
+
+* Work completed
+    - `ci-check` passed on PR #46: Test, Test Ruby 3.3, Test Jekyll 4.4.0, ruby-version, and Cursor Automation review all succeeded; CodeRabbit skipped
+    - Recorded landing status: PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/46 is ready for Director review and merge
+    - Confirmed harvested reflection `memory-bank/active/reflection/reflection-issue-26-standardize-names.md`
+    - Marked milestone #26 `- [x]`
+* Decisions made
+    - Leave PR #46 open and non-draft for the Director to merge
+    - #29 stays paused until PR #46 merges into `main`
+* Insights
+    - No remaining milestone is unblocked until PR #46 merges
+* Insights
+    - Config now uses `include_pages`, `included_collections`, `create_sidecars`, `create_llms_full_txt`, `create_category_scopes`, `create_collection_scopes`, and `excluded_globs`
