@@ -127,9 +127,11 @@ If that destination file is already where Jekyll wrote a page, a post, or a stat
 
 ### llms-full.txt
 
-`llms-full.txt` is a common extension, not part of the llms.txt proposal. This plugin writes the rendered source body of each included Markdown page, in the same order as `llms.txt`. It does not repeat the sidecar's title or post date. HTML source files are not included. The plugin removes line breaks at the end of each page and puts one blank line between pages.
+`llms-full.txt` is a common extension, not part of the llms.txt proposal. This plugin writes each included Markdown page in the same order as `llms.txt`. HTML source files are not included.
 
-The file starts with an H1 of the site, category, or collection title. Each page starts with an H2 of its title.
+The file starts with the same header as the matching `llms.txt`: an H1 of the scope title (or `#` when missing) and a blockquote of the scope description (omitted when missing). This applies to root, category, collection, and custom-scope files.
+
+Each page block starts with the same header as its sidecar: an H1 of its title, and for a post a line with its date as `YYYY-MM-DD` (plus ` - author` when `author` is a non-blank string). Next, as its own paragraph, is `Source: <url>`, using the page's HTML URL built with the same `url`, `baseurl`, and escaping rules as `llms.txt`. The rendered source body follows, with front matter removed, Liquid rendered, and trailing line breaks stripped. One blank line separates blocks, and the file ends with one newline.
 
 ### Category and Collection Files
 
@@ -210,7 +212,7 @@ end
 
 With this plugin, `/tags/foo/llms.txt` lists all posts with the tag `foo`.
 
-The block gets the site, the configuration, and the list of included entries. `entry.item` is the Jekyll page or document. The block returns a list of `JekyllLlmSidecars::Scope` objects. The plugin ignores `nil` values and scopes with no entries. `title` and `description` become the H1 and blockquote of that scope's `llms.txt`.
+The block gets the site, the configuration, and the list of included entries. `entry.item` is the Jekyll page or document. The block returns a list of `JekyllLlmSidecars::Scope` objects. The plugin ignores `nil` values and scopes with no entries. `title` and `description` become the H1 and blockquote of that scope's `llms.txt` and `llms-full.txt`.
 
 ## Troubleshooting
 

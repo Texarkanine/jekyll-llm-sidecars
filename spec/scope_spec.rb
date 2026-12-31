@@ -53,7 +53,12 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
 
     def scoped_paths(items)
       entries = items.map do |item|
-        JekyllLlmSidecars::Entry.new(item: item, summary_computer: ->(_) {}, body_computer: ->(_) {})
+        JekyllLlmSidecars::Entry.new(
+          item: item,
+          summary_computer: ->(_) {},
+          body_computer: ->(_) {},
+          preamble_computer: ->(_) {}
+        )
       end
       scope = JekyllLlmSidecars::Scope.new(path_prefix: "/", title: "", description: nil, entries: entries)
       scope.entries.map { |entry| entry.item.relative_path }
@@ -257,7 +262,8 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       entry = JekyllLlmSidecars::Entry.new(
         item: document,
         summary_computer: ->(item) { JekyllLlmSidecars::Summary.line(item) },
-        body_computer: ->(item) { JekyllLlmSidecars::Body.call(item) }
+        body_computer: ->(item) { JekyllLlmSidecars::Body.call(item) },
+        preamble_computer: ->(entry) { JekyllLlmSidecars::Preamble.call(entry) }
       )
       scopes = described_class.call(site, JekyllLlmSidecars::Configuration.new(site), [entry])
 
@@ -336,7 +342,8 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
         constructed = JekyllLlmSidecars::Entry.new(
           item: entries.first.item,
           summary_computer: ->(_) { "other" },
-          body_computer: ->(_) { "other" }
+          body_computer: ->(_) { "other" },
+          preamble_computer: ->(_) { "other" }
         )
         []
       end

@@ -4,13 +4,23 @@ require "spec_helper"
 
 RSpec.describe JekyllLlmSidecars::Preamble do
   describe ".call" do
+    def entry_for(item, summary_computer: ->(doc) { JekyllLlmSidecars::Summary.line(doc) })
+      JekyllLlmSidecars::Entry.reset!
+      JekyllLlmSidecars::Entry.new(
+        item: item,
+        summary_computer: summary_computer,
+        body_computer: ->(_) {},
+        preamble_computer: ->(_) {}
+      )
+    end
+
     def call_for(files, config = {}, title: nil, name: nil)
       site = build_site(files, config)
       docs = site.pages + site.documents
       item = docs.find do |doc|
         title ? doc.data["title"] == title : doc.relative_path.end_with?(name)
       end
-      [described_class.call(item), item]
+      [described_class.call(entry_for(item)), item]
     end
 
     it "starts a titled page with an H1 and no date line" do
@@ -152,7 +162,7 @@ RSpec.describe JekyllLlmSidecars::Preamble do
       post = site.posts.docs.first
       post.data["author"] = Class.new(String).new("niko")
 
-      expect(described_class.call(post)).to eq("# Named\n\n2020-01-04 - niko\n\n")
+      expect(described_class.call(entry_for(post))).to eq("# Named\n\n2020-01-04 - niko\n\n")
     end
 
     # Omits the meta line without raising when a page subclass responds to collection with nil.
@@ -160,7 +170,7 @@ RSpec.describe JekyllLlmSidecars::Preamble do
       site = build_site({})
       page = generated_page(site, data: { "title" => "Generated" }) { def collection = nil }
 
-      expect(described_class.call(page)).to eq("# Generated\n\n")
+      expect(described_class.call(entry_for(page))).to eq("# Generated\n\n")
     end
 
     # Reads post date and author from stored item.data rather than subclass Liquid attributes.
@@ -177,7 +187,7 @@ RSpec.describe JekyllLlmSidecars::Preamble do
         define_method(:author) { "liquid-author" }
       end
 
-      expect(described_class.call(page)).to eq("# Generated\n\n2020-01-04 - stored-author\n\n")
+      expect(described_class.call(entry_for(page))).to eq("# Generated\n\n2020-01-04 - stored-author\n\n")
     end
 
     # Resolves a post date through Jekyll's configured front matter defaults when data has no explicit date key.
@@ -192,7 +202,17 @@ RSpec.describe JekyllLlmSidecars::Preamble do
       page = generated_page(site, data: { "title" => "Generated" }) { define_method(:collection) { posts } }
 
       expect(page.data.key?("date")).to be false
-      expect(described_class.call(page)).to eq("# Generated\n\n2020-01-04 - Default Writer\n\n")
+      expect(described_class.call(entry_for(page))).to eq("# Generated\n\n2020-01-04 - Default Writer\n\n")
+    end
+
+    # Reads the H1 title from entry.summary instead of recomputing Summary.line.
+    it "reads the title from entry.summary without calling Summary.line" do
+      site = build_site("about.md" => "---\ntitle: Ignored\n---\nBody\n")
+      page = site.pages.find { |candidate| candidate.name == "about.md" }
+      entry = entry_for(page, summary_computer: ->(_) { JekyllLlmSidecars::Summary::Line.new("Cached Title", nil) })
+
+      expect(JekyllLlmSidecars::Summary).not_to receive(:line)
+      expect(described_class.call(entry)).to eq("# Cached Title\n\n")
     end
   end
 end

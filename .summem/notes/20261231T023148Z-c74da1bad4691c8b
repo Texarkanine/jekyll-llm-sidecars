@@ -1,0 +1,1 @@
+llms-full.txt shares scope_header_blocks with llms.txt and Entry#preamble (computed once from entry.summary) with sidecars, adds Source: <html_url>, omits body paragraph when empty, and ends with one newline.

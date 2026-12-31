@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module JekyllLlmSidecars
-  # One document. Summary and body are slots filled on first read.
+  # One document. Summary, preamble, and body are slots filled on first read.
   class Entry
     UNSET = Object.new
 
@@ -10,10 +10,11 @@ module JekyllLlmSidecars
     # returns that object.
     #
     # @param item [Jekyll::Page, Jekyll::Document]
-    # @param summary_computer [#call]
-    # @param body_computer [#call]
+    # @param summary_computer [#call] called with item
+    # @param body_computer [#call] called with item
+    # @param preamble_computer [#call] called with this Entry
     # @return [Entry]
-    def self.new(item:, summary_computer:, body_computer:)
+    def self.new(item:, summary_computer:, body_computer:, preamble_computer:)
       registry[item] ||= super
     end
 
@@ -30,14 +31,17 @@ module JekyllLlmSidecars
     private_class_method :registry
 
     # @param item [Jekyll::Page, Jekyll::Document]
-    # @param summary_computer [#call]
-    # @param body_computer [#call]
-    def initialize(item:, summary_computer:, body_computer:)
+    # @param summary_computer [#call] called with item
+    # @param body_computer [#call] called with item
+    # @param preamble_computer [#call] called with this Entry
+    def initialize(item:, summary_computer:, body_computer:, preamble_computer:)
       @item = item
       @summary_computer = summary_computer
       @body_computer = body_computer
+      @preamble_computer = preamble_computer
       @summary = UNSET
       @body = UNSET
+      @preamble = UNSET
     end
 
     # @return [Jekyll::Page, Jekyll::Document]
@@ -55,6 +59,13 @@ module JekyllLlmSidecars
       return @body unless @body.equal?(UNSET)
 
       @body = @body_computer.call(@item)
+    end
+
+    # @return [Object] the preamble slot, filled on first read
+    def preamble
+      return @preamble unless @preamble.equal?(UNSET)
+
+      @preamble = @preamble_computer.call(self)
     end
   end
 end

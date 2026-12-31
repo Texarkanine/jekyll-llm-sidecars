@@ -37,3 +37,16 @@ Update `llms-full.txt` to open with the matching `llms.txt` scope header, format
 * Insights
     - Jekyll's front-matter regex consumes blank lines after the closing `---`, so `item.content` has no leading newlines and stripping only trailing newlines in `corpus_block` is sufficient.
     - Advisories: record superseding SumMem notes for the old H2-per-page corpus format, refresh the `Entry`/`Preamble` class comments, keep the `index_text` refactor minimal, and optionally derive `Entry#preamble` without an injected computer.
+
+## 2026-12-30 - BUILD - COMPLETE
+
+* Work completed
+    - Unit 1: Added `Entry#preamble` lazy slot with `preamble_computer:`, changed `Preamble.call(entry)` to read `entry.summary.name` and `entry.item`, wired `Census`, updated `Generator#render_row` `:sidecar`, and updated/added unit specs (`spec/entry_spec.rb`, `spec/preamble_spec.rb`, `spec/census_spec.rb`, `spec/scope_spec.rb`).
+    - Unit 2: Extracted `Generator#scope_header_blocks(scope)` shared by `index_text` and `corpus_text`, implemented the new `llms-full.txt` format (`entry.preamble`, `Source: <html_url>`, stripped body, blank-line separation, single trailing newline) in `Generator`, and updated/added specs in `spec/generator_spec.rb`.
+    - Unit 3: Updated `README.md`, `memory-bank/productContext.md`, `memory-bank/systemPatterns.md`, and recorded a superseding SumMem note (+ requested nap).
+    - Verified `ENFORCE_COVERAGE=1 bundle exec rspec` (232 examples, 0 failures, 100.00% line coverage), `bundle exec rubocop` (29 files, 0 offenses), and `bundle exec mutant run` (3195/3195 kills, 0 alive, 100.00% coverage).
+* Decisions made
+    - Kept `preamble_computer:` injected on `Entry` for consistency with `summary_computer:` and `body_computer:`.
+    - Split two dual-site examples into four single-site examples in `spec/generator_spec.rb` because `SiteFixtures#process_site` reuses `@temp_dir`.
+* Insights
+    - Sharing `scope_header_blocks` and expressing `index_text` sections as blocks simplified `Generator` while achieving 100% mutation coverage on the first Mutant run.

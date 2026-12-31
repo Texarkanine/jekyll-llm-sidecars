@@ -58,47 +58,43 @@ module JekyllLlmSidecars
       when :index
         index_text(row.scope, site, sidecar_paths)
       when :corpus
-        corpus_text(row)
+        corpus_text(row, site)
       when :sidecar
         entry = row.entries.first
-        "#{Preamble.call(entry.item)}#{entry.body}"
+        "#{entry.preamble}#{entry.body}"
       end
     end
 
-    def corpus_text(row)
-      blocks = ordered_entries(row.entries).map { |entry| corpus_block(entry) }
-      body = blocks.join("\n\n")
-      title = row.scope.title
-      return body if title.empty?
-
-      "# #{title}\n\n#{body}"
+    def scope_header_blocks(scope)
+      blocks = [scope.title.empty? ? "#" : "# #{scope.title}"]
+      blocks << "> #{scope.description}" if scope.description
+      blocks
     end
 
-    def corpus_block(entry)
+    def corpus_text(row, site)
+      blocks = scope_header_blocks(row.scope) +
+               ordered_entries(row.entries).map { |entry| corpus_block(entry, site) }
+      "#{blocks.join("\n\n")}\n"
+    end
+
+    def corpus_block(entry, site)
+      header = "#{entry.preamble}Source: #{absolute(site, entry.item.url)}"
       body = entry.body.sub(/\n+\z/, "")
-      "## #{entry.summary.name}\n\n#{body}"
+      return header if body.empty?
+
+      "#{header}\n\n#{body}"
     end
 
     def index_text(scope, site, sidecar_paths)
-      lines = []
-      lines << (scope.title.empty? ? "#" : "# #{scope.title}")
-      lines << ""
-      if scope.description
-        lines << "> #{scope.description}"
-        lines << ""
-      end
+      blocks = scope_header_blocks(scope)
       index_sections(scope).each do |heading, section_entries|
-        lines << "## #{heading}"
-        lines << ""
-        section_entries.each do |entry|
+        items = section_entries.map do |entry|
           path = sidecar_paths.fetch(entry, entry.item.url)
-          lines << index_item(entry, path, site)
+          index_item(entry, path, site)
         end
-        lines << ""
+        blocks << "## #{heading}\n\n#{items.join("\n")}"
       end
-      text = +""
-      lines.each { |line| text << line << "\n" }
-      "#{text.sub(/\n+\z/, "")}\n"
+      "#{blocks.join("\n\n")}\n"
     end
 
     def index_item(entry, path, site)

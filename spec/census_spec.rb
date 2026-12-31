@@ -266,6 +266,7 @@ RSpec.describe JekyllLlmSidecars::Census do
       expect(entries.size).to eq(1)
       expect(entries.first.summary).to eq(JekyllLlmSidecars::Summary.line(entries.first.item))
       expect(entries.first.body).to eq(entries.first.item.content)
+      expect(entries.first.preamble).to eq("# About\n\n")
     end
 
     it "discards an entry registered before the census runs" do
@@ -274,7 +275,8 @@ RSpec.describe JekyllLlmSidecars::Census do
       stale = JekyllLlmSidecars::Entry.new(
         item: page,
         summary_computer: ->(_) { "stale" },
-        body_computer: ->(_) { "stale" }
+        body_computer: ->(_) { "stale" },
+        preamble_computer: ->(_) { "stale" }
       )
 
       entry = census_for(site).find { |candidate| candidate.item.equal?(page) }

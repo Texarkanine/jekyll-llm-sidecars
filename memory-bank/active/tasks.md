@@ -33,7 +33,7 @@ Update `llms-full.txt` across root, category, collection, and custom scopes so e
 
 ## Implementation Plan
 
-### 1. Shared page preamble slot on `Entry`, `Preamble.call(entry)`, and `Census` wiring — executable
+### 1. Shared page preamble slot on `Entry`, `Preamble.call(entry)`, and `Census` wiring — executable (done)
 
 - Files:
   - `lib/jekyll-llm-sidecars/entry.rb`
@@ -64,7 +64,7 @@ Update `llms-full.txt` across root, category, collection, and custom scopes so e
    - Update `Generator#render_row` `:sidecar` branch in `lib/jekyll-llm-sidecars/generator.rb` to `"#{entry.preamble}#{entry.body}"`.
    - Run `bundle exec rspec` and verify all tests pass.
 
-### 2. New `llms-full.txt` format and shared scope header in `Generator` — executable
+### 2. New `llms-full.txt` format and shared scope header in `Generator` — executable (done)
 
 - Files:
   - `lib/jekyll-llm-sidecars/generator.rb`
@@ -92,7 +92,7 @@ Update `llms-full.txt` across root, category, collection, and custom scopes so e
    - Implement `corpus_block(entry, site)` building `header = "#{entry.preamble}Source: #{absolute(site, entry.item.url)}"`, stripping trailing newlines from `entry.body`, returning `header` if `body.empty?`, else `"#{header}\n\n#{body}"`.
    - Run `ENFORCE_COVERAGE=1 bundle exec rspec`, `bundle exec rubocop`, and `bundle exec mutant run`, fixing any lint or mutation survivors.
 
-### 3. Documentation updates — prose/policy
+### 3. Documentation updates — prose/policy (done)
 
 - Files:
   - `README.md`
@@ -139,5 +139,5 @@ No new technology - validation not required.
 - [x] Technology validation complete
 - [x] Pre-Mortem complete
 - [x] Preflight
-- [ ] Build
+- [x] Build
 - [ ] QA
