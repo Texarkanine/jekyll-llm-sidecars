@@ -50,6 +50,16 @@ Standardize configuration keys, front-matter opt-out key, public Ruby surface, o
 * Insights
     - Keeping `Configuration#flag` and `#list` on `@block[key]` avoids equivalent Mutant branches while `warn_invalid_values` uses `@block.key?(key)` so explicit `nil` values still warn.
 
+## 2026-12-31 - BUILD - COMPLETE
+
+* Work completed
+    - Implemented all 9 units via TDD: standardized 8 config keys, `create_llm_sidecars` front matter, `Entry#page`, `Summary::Line#title`, `:llms_txt` / `:llms_full_txt` / `:sidecar` manifest kinds, value-kind validation, hard-break warnings for all 6 removed config keys and removed `llms:` front matter, `spec/readme_spec.rb` custom-scopes verification, and docs (`README.md`, `CONTRIBUTING.md`, `memory-bank/`).
+    - Verified `ENFORCE_COVERAGE=1 bundle exec rspec` (281 examples, 0 failures, 100% line coverage), `bundle exec rubocop` (0 offenses), and `bundle exec mutant run` (3494/3494 kills, 100% mutation coverage).
+* Decisions made
+    - Iterated `@block.each` in `Configuration#warn_invalid_values` and used `instance_of?(TrueClass) || instance_of?(FalseClass)` in boolean checks to eliminate equivalent Mutant variants cleanly.
+* Insights
+    - Mutant specializes `is_a?(TrueClass)`/`is_a?(FalseClass)` to `instance_of?`, which is semantically identical because neither class can be subclassed in Ruby; writing `instance_of?` directly keeps 100% mutation coverage without ignores.
+
 ## 2026-12-31 - PREFLIGHT - COMPLETE (PASS WITH ADVISORY)
 
 * Work completed
