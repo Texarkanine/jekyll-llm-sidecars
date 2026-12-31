@@ -104,3 +104,29 @@ Plan and drive a Level 4 operator wave for issues #37, #21, #25, #27, #26, and #
     - #25 worker model: Gemini 4 Neon, high effort
 * Insights
     - #27 remains paused until #25 merges; #26 and #29 remain further downstream
+
+## 2026-12-30 - MILESTONE #25 - DOD IN-PROGRESS
+
+* Work completed
+    - Worker `/niko` completed as Level 2 with `REFLECT COMPLETE` and QA `PASS`
+    - LocalReview skipped (`none`)
+    - Harvested `memory-bank/active/reflection/reflection-issue-25-llms-full-format.md`
+* Decisions made
+    - Archive worker `ce6a2918-e22a-41bd-a0cf-dcbafbcae470` committed `chore: archive issue-25-llms-full-format and clear memory bank`
+    - Opened non-draft PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/44
+    - Waiting in the foreground for `ci-check` on PR #44
+* Insights
+    - QA needed three runs to catch YAML block-scalar trailing newlines on `Scope#description` and `Scope#title`
+
+## 2026-12-30 - MILESTONE #25 - COMPLETE
+
+* Work completed
+    - `ci-check` passed on PR #44: Test, Test Ruby 3.3, Test Jekyll 4.4.0, ruby-version, and Cursor Automation review all succeeded; CodeRabbit skipped
+    - Recorded landing status: PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/44 is ready for Director review and merge
+    - Confirmed harvested reflection `memory-bank/active/reflection/reflection-issue-25-llms-full-format.md`
+    - Marked milestone #25 `- [x]`
+* Decisions made
+    - Leave PR #44 open and non-draft for the Director to merge
+    - #27 stays paused until PR #44 merges into `main`
+* Insights
+    - No remaining milestone is unblocked until PR #44 merges
