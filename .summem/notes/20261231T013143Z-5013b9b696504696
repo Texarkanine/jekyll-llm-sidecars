@@ -1,0 +1,1 @@
+Public hrefs run href_path, then Jekyll absolute_url through UrlFilterHost. Addressable encodes spaces, but a raw ? stays a query unless href_path encodes it first.

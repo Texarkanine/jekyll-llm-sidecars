@@ -1,12 +1,12 @@
 # Active Context
 
 ## Current Task: issue-21
-**Phase:** BUILD - COMPLETE
+**Phase:** QA - COMPLETE (PASS)
 
 ## What Was Done
-- Reproduced the irregular `baseurl` bug with failing specs, including `baseurl: blog`.
-- Routed public URLs through Jekyll's `absolute_url` filter after `href_path`.
-- Full suite, RuboCop, and Mutant are green: 221 examples, 435/435 lines, 3186/3186 mutations.
+- Completed semantic QA review of irregular `baseurl` fix against `projectbrief.md`.
+- Verified test suite (221 specs), RuboCop (29 files clean), and Mutant (3186/3186 kills).
+- Confirmed zero violations of KISS, DRY, YAGNI, Completeness, Regression, Integrity, or Documentation.
 
 ## Next Step
-- Run Level 1 QA in a subagent.
+- QA PASSED - Return to parent agent for Level 1 wrap-up.
