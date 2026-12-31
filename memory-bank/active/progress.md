@@ -38,3 +38,14 @@ Standardize configuration keys, front-matter opt-out key, public Ruby surface, o
 * Insights
     - Under a combined list (Option B), no concise noun accurately names `"pages" ∪ site.collections.keys`, leaving readers unable to guess valid values without reading `README.md`.
     - Under Option A, adding a collection no longer risks accidentally dropping standalone pages, and `Census` and `ScopeBuilder` drop all `"pages"` sentinel checks.
+
+## 2026-12-31 - PLAN - COMPLETE
+
+* Work completed
+    - Recorded Director's Q2 decision (Option A: `include_pages` + `included_collections`).
+    - Completed full Level 3 implementation plan, TDD test plan, challenges/mitigations, and pre-mortem in `memory-bank/active/tasks.md`.
+* Decisions made
+    - Sequenced 9 implementation units bottom-up (`Configuration` -> `Entry`/`Summary`/`Preamble`/`Body` -> `Census` -> `Scope`/`ScopeBuilder` -> `Manifest` -> `Generator`/`Hooks` -> demo fixture & README custom-scopes spec -> prose docs -> full RSpec/SimpleCov/RuboCop/Mutant verification).
+    - Verified `README.md` custom-scopes snippet via a `<!-- readme-plugin: custom-scopes -->` marker executed in a child Ruby process in `spec/readme_spec.rb` so `parse_readme_blocks` stays strict and global `scope_builders` stay isolated.
+* Insights
+    - Keeping `Configuration#flag` and `#list` on `@block[key]` avoids equivalent Mutant branches while `warn_invalid_values` uses `@block.key?(key)` so explicit `nil` values still warn.

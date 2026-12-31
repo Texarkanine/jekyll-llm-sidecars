@@ -57,3 +57,13 @@ Key insights:
 - **Users who want only one custom collection (no pages, no posts) must set two keys (`include_pages: false` and `included_collections: [garden]`) instead of one**: Checked tradeoff — accepted in the recommendation because adding a collection while keeping pages is far more common and safer under Option A.
 
 **Low-Confidence Result**: **Verdict / Recommendation: Split `include_paths` into `include_pages` (boolean, default `true`, Ruby `#include_pages?`) and `included_collections` (list of collection labels, default `["posts"]`, Ruby `#included_collections`) — Option A** (with `collection_labels` as an optional typo-proof alternative name for the list key if the 1-letter proximity to removed `include_collections` is undesirable). Option A best satisfies issue #26's type-honesty goal, matches Jekyll's actual `site.pages` vs `site.collections` architecture, removes the `"pages"` sentinel from `Census` and `ScopeBuilder`, and avoids accidentally dropping standalone pages when adding a custom collection. Marked Low Confidence and blocked at this leaf per explicit Director guidance awaiting the Director's final decision between **Option A (split: `include_pages` + `included_collections`, or `collection_labels`)** and **Option B (single list: `included_sources`)**.
+
+### Director Resolution
+
+**Selected**: **Option A — Split `include_paths` into `include_pages` (boolean, default `true`, Ruby `#include_pages?`) and `included_collections` (list of collection-label strings, default `["posts"]`, Ruby `#included_collections`)**. Do not use `collection_labels` or `included_sources`.
+
+## Implementation Notes
+
+- `Configuration`: replace `include_paths` with `include_pages` (default `true`, `#include_pages?`) and `included_collections` (default `["posts"]`, `#included_collections` deduplicated in first-seen order). `RENAMED_KEYS["include_paths"]` points to `"include_pages and included_collections"`.
+- `Census`: gather `@site.pages` when `@configuration.include_pages?` is true, plus `@site.collections[name]&.docs || []` for each label in `@configuration.included_collections`. Warn on any label in `included_collections` not in `@site.collections` (no `"pages"` special case) and on any listed collection with `write? == false`.
+- `ScopeBuilder`: iterate `@configuration.included_collections` (skipping `"posts"`) when `@configuration.create_collection_scopes?` is true.

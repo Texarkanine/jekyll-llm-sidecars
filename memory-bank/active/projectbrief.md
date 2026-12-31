@@ -42,7 +42,7 @@ A Ruby contributor or `_plugins` author using `JekyllLlmSidecars.register_scope_
 2. Do not reuse `llm_sidecars:` in front matter, because front matter does not mirror the config block.
 3. Replace `llms: false` with `create_llm_sidecars: false`.
 4. Hard break: old config keys stop working and emit a warning naming the new key. The old `llms:` front-matter key follows the same hard-break rule and names `create_llm_sidecars`.
-5. Whether `include_paths` splits into a pages on/off setting plus a collection list must be investigated in `/niko-creative`, which must render a verdict and then block that leaf for the Director's final decision.
+5. Q2 resolved by Director decision (Option A): split `include_paths` into `include_pages` (boolean, default `true`, Ruby `#include_pages?`) and `included_collections` (list of collection-label strings, default `["posts"]`, Ruby `#included_collections`). Do not use `collection_labels` or `included_sources`.
 6. Rename mechanism classes such as `Census` and `Manifest` only when the new names are clearer; less-clear names indicate the naming rule is wrong.
 7. Preserve 100% SimpleCov line coverage (`ENFORCE_COVERAGE=1 bundle exec rspec`), RuboCop cleanliness (`bundle exec rubocop`), and 100% Mutant coverage (`bundle exec mutant run`).
 8. Do not open a pull request during `/niko`.
