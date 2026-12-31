@@ -142,3 +142,30 @@ Plan and drive a Level 4 operator wave for issues #37, #21, #25, #27, #26, and #
     - #27 worker model: Gemini 4 Hydrogen, high effort
 * Insights
     - #26 remains paused until #27 merges; #29 remains further downstream
+
+## 2026-12-31 - MILESTONE #27 - DOD IN-PROGRESS
+
+* Work completed
+    - Worker `/niko` completed as Level 2 with `REFLECT COMPLETE` and QA `PASS`
+    - LocalReview skipped (`none`)
+    - Harvested `memory-bank/active/reflection/reflection-issue-27-readme-demo.md`
+* Decisions made
+    - Archive worker `d50ea65c-9fe0-4655-8d05-18a4d754ec25` committed `chore: archive issue-27-readme-demo and clear memory bank`
+    - Opened non-draft PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/45
+    - Waiting in the foreground for `ci-check` on PR #45
+* Insights
+    - QA required one rework cycle for README marker adjacency
+
+## 2026-12-31 - MILESTONE #27 - COMPLETE
+
+* Work completed
+    - `ci-check` passed on PR #45: Test, Test Ruby 3.3, Test Jekyll 4.4.0, ruby-version, and Cursor Automation review all succeeded; CodeRabbit skipped
+    - Recorded landing status: PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/45 is ready for Director review and merge
+    - Confirmed harvested reflection `memory-bank/active/reflection/reflection-issue-27-readme-demo.md`
+    - Marked milestone #27 `- [x]`
+* Decisions made
+    - Leave PR #45 open and non-draft for the Director to merge
+    - #26 stays paused until PR #45 merges into `main`
+* Insights
+    - LlamaPReview left a P2 note that `demo-output-contains` uses substring inclusion, so a truncated `<link>` line could still pass. LocalReview is `none`, CI is green, and the current README block is the complete tag.
+    - No remaining milestone is unblocked until PR #45 merges
