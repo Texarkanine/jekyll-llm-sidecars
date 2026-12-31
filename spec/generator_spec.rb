@@ -435,7 +435,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
     it "trims a trailing newline from the site description in llms-full.txt and empty llms.txt" do
       site = process_site(
         { "a.md" => "---\ntitle: A\n---\nA\n" },
-        "title" => "T", "description" => "D\n", "url" => "https://example.com",
+        "title" => "T\n", "description" => "D\n", "url" => "https://example.com",
         "llm_sidecars" => { "create_llms_full" => true }
       )
 
@@ -451,6 +451,13 @@ RSpec.describe JekyllLlmSidecars::Generator do
       site = process_site({}, "title" => "T", "description" => "D\n")
 
       expect(read_dest(site, "/llms.txt")).to eq("# T\n\n> D\n")
+    end
+
+    it "ends empty llms.txt and llms-full.txt with one newline when title ends in a newline" do
+      site = process_site({}, "title" => "T\n", "llm_sidecars" => { "create_llms_full" => true })
+
+      expect(read_dest(site, "/llms.txt")).to eq("# T\n")
+      expect(read_dest(site, "/llms-full.txt")).to eq("# T\n")
     end
 
     # Formats Source URLs using the HTML page URL with the same baseurl and escaping rules as llms.txt.

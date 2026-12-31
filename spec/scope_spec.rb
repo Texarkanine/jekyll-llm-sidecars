@@ -53,6 +53,15 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       expect(scope_at(scopes_for(site), "/").description).to eq("Notes")
     end
 
+    it "strips surrounding whitespace and trailing newlines from a title" do
+      site = build_site(
+        { "about.md" => page_body(title: "About") },
+        "title" => " The Blog\n"
+      )
+
+      expect(scope_at(scopes_for(site), "/").title).to eq("The Blog")
+    end
+
     it "coerces a non-string description to a string" do
       site = build_site(
         { "about.md" => page_body(title: "About") },

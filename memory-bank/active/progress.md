@@ -84,3 +84,14 @@ Update `llms-full.txt` to open with the matching `llms.txt` scope header, format
     - FAIL: a scope title that ends in a newline breaks acceptance criterion 5 and regresses the final newline of an `llms.txt` with no description and no entries. Build must rerun; the plan stands.
 * Insights
     - The first QA run reported this defect for the description only. The title goes through the same header helper and needs the same trim.
+
+## 2026-12-30 - BUILD - COMPLETE (second QA fix)
+
+* Work completed
+    - Wrote failing specs in `spec/scope_spec.rb` and `spec/generator_spec.rb` reproducing the trailing-newline title defect on `llms-full.txt` and empty `llms.txt`.
+    - Updated `Scope#initialize` in `lib/jekyll-llm-sidecars/scope.rb` to `@title = title.to_s.strip`.
+    - Verified `ENFORCE_COVERAGE=1 bundle exec rspec` (238 examples, 0 failures, 100.00% line coverage), `bundle exec rubocop` (29 files, 0 offenses), and `bundle exec mutant run -- 'JekyllLlmSidecars::Scope#initialize'` (41/41 kills, 0 alive, 100.00% coverage).
+* Decisions made
+    - Stripped `title` alongside `description` in `Scope#initialize` so both header fields share identical normalization.
+* Insights
+    - Both `Scope#title` and `Scope#description` now strip leading and trailing whitespace/newlines symmetrically.

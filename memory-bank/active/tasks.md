@@ -153,9 +153,9 @@ No new technology - validation not required.
 
 ### Second QA Run
 
-**FAIL** - Build must rerun. Full findings are in `memory-bank/active/.qa-validation-status`.
+**FAIL** (resolved in Build rerun) - Full findings were in `memory-bank/active/.qa-validation-status`.
 
-- [ ] Blocking: a scope title that ends in a newline (YAML `title: >`) puts two blank lines after the H1, and ends an `llms.txt` or `llms-full.txt` that has no description and no entries with two newlines. The `llms.txt` case is a regression from `origin/main`. Fix with `title.to_s.strip` in `Scope#initialize`, failing examples first.
+- [x] Blocking: a scope title that ends in a newline (YAML `title: >`) puts two blank lines after the H1, and ends an `llms.txt` or `llms-full.txt` that has no description and no entries with two newlines. Fixed with `@title = title.to_s.strip` in `Scope#initialize` after writing failing examples in `spec/scope_spec.rb` and `spec/generator_spec.rb`.
 - Advisory: a page `title` or post `author` that ends in a newline leaves two blank lines before `Source:`. Sidecars must stay unchanged, so this belongs in a separate issue.
 - Advisory: `corpus_block` does not strip trailing CRLF runs or whitespace-only lines. Same as `origin/main`.
 - Advisory: a description with an internal blank line leaves its second paragraph outside the blockquote. Same as `origin/main`.
