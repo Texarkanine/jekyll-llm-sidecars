@@ -90,3 +90,12 @@ Standardize configuration keys, front-matter opt-out key, public Ruby surface, o
     - Kept `String#index` and Jekyll directory index filenames (`index.md` / `index.html`) untouched since they are Ruby/Jekyll names rather than alternate names for `llms.txt`.
 * Insights
     - Checking gemspec metadata and spec helper/example names (not just `:symbol` patterns) is essential when enforcing a single-name-everywhere rule.
+
+## 2026-12-31 - QA (SECOND RUN) - COMPLETE (PASS)
+
+* Work completed
+    - Reviewed `origin/main...HEAD` again; both prior blocking findings are resolved.
+    - Re-ran RSpec with coverage (281 examples, 0 failures, 100%), RuboCop (no offenses), and Mutant (3494/3494, 100%).
+    - Wrote `memory-bank/active/.qa-validation-status` with first line `PASS`.
+* Decisions made
+    - Acceptable as-is. Remaining items are advisories: one inaccurate private block parameter name, two inaccurate SumMem memories, and pull request breaking-change wording.

@@ -253,14 +253,15 @@ No new technology — validation not required. All changes use existing Ruby 3.3
 - [x] Pre-Mortem complete
 - [x] Preflight
 - [x] Build
-- [ ] QA
+- [x] QA
 
 ## QA Results
 
-**FAIL** (Build must rerun; no plan revision needed). Full findings in `memory-bank/active/.qa-validation-status`.
+**PASS** (second run, after QA rework). Full findings in `memory-bank/active/.qa-validation-status`.
 
-- [ ] Replace the old output names `index` / `corpus` in `spec/generator_spec.rb`, `spec/readme_spec.rb`, and `spec/hooks_spec.rb` (acceptance criterion 4).
-- [ ] Replace "llms.txt indexes" and "corpora" in `jekyll-llm-sidecars.gemspec` `summary` / `description`.
-- Advisory: align the `CONTRIBUTING.md` naming-rule scope with `systemPatterns.md` (include specs).
-- Advisory: correct "warn+fail hard" in the new `.summem` note.
+- [x] Replace the old output names `index` / `corpus` in `spec/generator_spec.rb`, `spec/readme_spec.rb`, and `spec/hooks_spec.rb` (acceptance criterion 4).
+- [x] Replace "llms.txt indexes" and "corpora" in `jekyll-llm-sidecars.gemspec` `summary` / `description`.
+- [x] Align the `CONTRIBUTING.md` naming-rule scope with `systemPatterns.md` (include specs).
+- Advisory: `Generator#site_destinations` block parameter `page` also receives static files.
+- Advisory: correct "warn+fail hard" in the new `.summem` note; an older memory still names `include_paths`.
 - Advisory: give the old-to-new key mapping in the pull request's breaking-change text.
