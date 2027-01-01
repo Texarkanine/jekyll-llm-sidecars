@@ -1,0 +1,1 @@
+With collections_dir set, Jekyll Document#relative_path omits that directory but Page#relative_path keeps it, so excluded_globs matches /_posts/x.md, not /<collections_dir>/_posts/x.md.

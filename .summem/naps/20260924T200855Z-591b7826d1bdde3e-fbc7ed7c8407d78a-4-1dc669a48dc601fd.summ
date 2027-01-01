@@ -1,1 +1,0 @@
-RubyGems GemTypo blocks jekyll-llms-txt; gem is jekyll-llm-sidecars (JekyllLlmSidecars, llm_sidecars:) since 2026-09-24, older names in notes mean it. rg --hidden: exclude .mutant/. Scope sort uses to_time; nil categories = []; extensionless sidecar URL gets .md.

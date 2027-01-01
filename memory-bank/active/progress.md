@@ -123,3 +123,11 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
     - Level 1: README corrections and the spec that runs the README example, with no library change
 * Insights
     - The README example's spec builds without jekyll-archives, so it locked in the wrong fallback directory instead of catching it
+
+## 2027-01-01 - BUILD (REWORK 2) - COMPLETE
+
+* Work completed
+    - Corrected four README statements; 275 examples now pass
+    - Passed the full suite with enforced coverage, RuboCop, and the full Mutant run (3493/3493)
+* Insights
+    - Running the README example beside the real jekyll-archives gem found the wrong directories that its own spec had locked in

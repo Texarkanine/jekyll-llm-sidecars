@@ -1,1 +1,0 @@
-version_spec: with_unbundled_env, parent LOAD_PATH, empty GEM_HOME; was JekyllLlmsTxt in lib/jekyll-llms-txt/. /dir/** is one nested level, /dir/**/* all nested. Release: HELPER_APP_ID, HELPER_APP_PRIVATE_KEY, CODECOV_TOKEN, rubygems.org; Codecov only in release.

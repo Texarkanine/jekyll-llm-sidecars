@@ -1,0 +1,1 @@
+README's custom-scopes spec never loads jekyll-archives, so a wrong default passes unnoticed. Check its permalinks and slug_mode against the gem: the tag default is /tag/:name/, not /tags/:name/.
