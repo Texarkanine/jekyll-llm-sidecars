@@ -1,0 +1,18 @@
+PASS WITH ADVISORY
+
+The plan is acceptable to build as written. No blocking or fixable findings.
+
+Checks:
+
+- Prerequisites: Level 2, planning complete, no creative phases.
+- TDD encoding: all units are lint policy, changelog prose, or instructional comments. No executable behavior changes, so no tests are owed and no steps were swapped or struck.
+- Conventions, dependencies, conflicts: the three touched files are the right ones. CHANGELOG.md ships in the gem, and no other consumer depends on the edited text.
+- Completeness: every acceptance criterion in the brief maps to a concrete step, and the brief matches the live issue #29.
+- Measurements: reproduced on RuboCop 1.93.0. The defaults match the gem, the planned Max values with the hooks.rb excludes removed report 30 files and no offenses, and `AbcSize: 38.72` is accepted as written, so the raise-higher fallback in unit 1 step 5 is not needed.
+
+Advisories:
+
+1. Minor: `CyclomaticComplexity` 9 and `PerceivedComplexity` 9 are each a tie between `ScopeBuilder#collection_scopes` and `verify_demo_block` (spec/readme_spec.rb:49). The `.rubocop.yml` comments should name both, or a reader would expect the limit to drop after refactoring only `ScopeBuilder`.
+2. Minor: the existing header `# Metrics - relaxed limits for Jekyll plugin code` will be false after the change. Reword it in unit 1.
+3. Minor: the brief asks the pull request to show RuboCop output before and after. The current config reports no offenses, so also keep the step 1 output at default limits (20 offenses), which is the informative "before". The issue's "12 places" figure is stale.
+4. Innovation: split the limits by tree so a spec helper does not set the library's ceiling. Set root `.rubocop.yml` `Metrics/MethodLength` `Max: 23` (`Generator#generate`, the library worst case), and add `spec/.rubocop.yml` containing `inherit_from: ../.rubocop.yml` and `Metrics/MethodLength` `Max: 30` (spec/generator_spec.rb:781). Tried on a temporary copy of HEAD: 30 files, no offenses. Without it, any library method can grow by 7 lines unnoticed. The cost is a second config file. `MethodLength` is the only metric where a spec outlier sets the planned ceiling.

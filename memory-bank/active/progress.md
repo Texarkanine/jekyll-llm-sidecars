@@ -30,3 +30,11 @@ Tighten RuboCop metric limits so growth is visible, drop leftover `hooks.rb` exc
     - `hooks.rb` is clean at default Metrics
     - Worst-case `MethodLength` is a 30-line helper in `spec/generator_spec.rb`
     - Worst-case `AbcSize` is `Generator#generate` at 38.72
+
+## 2026-12-31 - PREFLIGHT - COMPLETE
+
+* Work completed
+    - Validated the plan against the codebase; `.preflight-status` first line: `PASS WITH ADVISORY`
+    - Reproduced the planned limits on RuboCop 1.93.0 with no offenses
+* Insights
+    - The complexity worst cases are tied between `ScopeBuilder#collection_scopes` and `verify_demo_block` in `spec/readme_spec.rb`
