@@ -86,3 +86,14 @@ Tighten RuboCop metric limits so growth is visible, drop leftover `hooks.rb` exc
     - PASS with one carried advisory: the optional blank line between `priority :lowest` and the `@param` tag stays as-is, matching `Hooks.inject` placement
 * Insights
     - All acceptance criteria verified: five `hooks.rb` excludes removed, limits at defaults or measured worst case with true comments, CHANGELOG heading deleted, YARD tags on `def generate`, no change-detector specs
+
+## 2026-12-31 - REFLECT - COMPLETE
+
+* Work completed
+    - Wrote `memory-bank/active/reflection/reflection-issue-29.md`
+    - Reconciled persistent memory-bank files; none needed an update
+* Decisions made
+    - Archive is the next operator step
+* Insights
+    - Re-measure Metrics after comment moves; a green RuboCop run can still hide a stale worst-case `Max`
+

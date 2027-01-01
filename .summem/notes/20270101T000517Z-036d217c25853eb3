@@ -1,0 +1,1 @@
+Moving YARD tags from class-body position onto a method can drop RuboCop ClassLength even when the file line count stays the same; re-measure Metrics after comment moves.
