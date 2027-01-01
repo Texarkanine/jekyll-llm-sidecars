@@ -1,1 +1,0 @@
-A sidecar is skipped only when a Jekyll site file's destination matches its path, not on File.exist?, which also matches the prior sidecar kept through clean. A skipped sidecar gets no llms.txt link or alternate tag: llms.txt uses the page URL, and Hooks.write leaves the file.

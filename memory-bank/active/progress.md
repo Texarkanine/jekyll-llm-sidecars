@@ -168,3 +168,24 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
     - Passed RuboCop and the full Mutant run (3561/3561)
 * Decisions made
     - Put both "Jekyll already has a file there" checks in one helper instead of raising the AbcSize limit
+
+## 2027-01-01 - QA (REWORK 3) - COMPLETE (PASS)
+
+* Work completed
+    - Re-ran the suite with enforced coverage, RuboCop, and the full Mutant run: all pass (278 examples, 3561/3561 killed)
+    - Repeated the real jekyll-archives builds on the old and new library, and ran the new examples against the old library; both confirm Build's results
+    - Wrote `.qa-validation-status`; first line: `PASS`
+* Decisions made
+    - No finding blocks; three advisories recorded in `tasks.md`
+* Insights
+    - Jekyll's cleaner does not replace a directory with a file, so changing `/x/:name/` to `/x/:name` without `jekyll clean` stops with `Errno::EISDIR`, with or without this plugin
+
+## 2027-01-01 - REWORK 3 - COMPLETE
+
+* Work completed
+    - Fixed QA's nested-scope advisory (`32ecc56`), test first, and repeated all checks: 279 examples, 470/470 lines, RuboCop clean, Mutant 3581/3581
+    - Added the new "never stop the build" rule to `productContext.md`; the other persistent files needed no change
+* Decisions made
+    - Left the stale `_site` failure alone: Jekyll has it too, and a fix would delete directories that may hold `keep_files`
+* Insights
+    - `Pathname#find` walks the real disk, so a mutation that dropped `ascend` ran until Mutant's timeout
