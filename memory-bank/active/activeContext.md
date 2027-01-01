@@ -1,10 +1,11 @@
 # Active Context
 
 ## Current Task: slobac-audit-fixes (rework 3)
-**Phase:** COMPLEXITY-ANALYSIS - COMPLETE
+**Phase:** BUILD - COMPLETE
 
 ## What Was Done
-- Reproduced the crash with jekyll-archives 2.3.0 for `/x/:name.html` and `/x/:name`.
+- Fixed the trailing-slash crash in `manifest.rb` and `generator.rb`, with three new examples, and replaced the README warning.
+- The full test suite, line coverage, RuboCop, and Mutant all pass.
 
 ## Next Step
-- Build: failing examples first, then the fix.
+- QA

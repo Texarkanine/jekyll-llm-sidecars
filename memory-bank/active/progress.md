@@ -160,3 +160,11 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
 * Decisions made
     - Level 1: one crash, in the code that turns a scope prefix into a file path
     - `/x/:name.html` gets its files in `/x/:name/`; `/x/:name` cannot, because a file and a directory cannot share a name, so those rows are skipped
+
+## 2027-01-01 - BUILD (REWORK 3) - COMPLETE
+
+* Work completed
+    - Fixed the crash; 278 examples pass with 468/468 lines covered
+    - Passed RuboCop and the full Mutant run (3561/3561)
+* Decisions made
+    - Put both "Jekyll already has a file there" checks in one helper instead of raising the AbcSize limit

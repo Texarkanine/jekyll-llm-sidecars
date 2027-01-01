@@ -1,0 +1,1 @@
+Supersedes the older EEXIST note: fixed 2027-01-01. Manifest drops .html from a scope prefix (/x/foo.html -> /x/foo/llms.txt); Generator warns and skips a scope whose directory is a file Jekyll writes (jekyll-archives /x/:name).
