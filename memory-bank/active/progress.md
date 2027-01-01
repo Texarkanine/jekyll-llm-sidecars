@@ -53,3 +53,14 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
     - F12 merged with its near-duplicate
 * Insights
     - Running the old and new example against the same planted fault shows directly whether a stronger assertion is worth having
+
+## 2026-12-31 - QA - COMPLETE (PASS)
+
+* Work completed
+    - Read the full diff against `main` beside all 35 audit findings
+    - Re-ran the suite with enforced coverage, RuboCop, and the full Mutant run: all pass (273 examples, 3493/3493 killed)
+    - Wrote `.qa-validation-status`; first line: `PASS`
+* Decisions made
+    - No finding blocks; four advisories recorded in `tasks.md`
+* Insights
+    - QA did not plant the 15 faults again; it judged the new assertions by reading them

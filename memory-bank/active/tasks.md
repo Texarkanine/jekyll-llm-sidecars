@@ -151,4 +151,13 @@ No new technology - validation not required
 - [x] Pre-Mortem complete
 - [x] Preflight
 - [x] Build
-- [ ] QA
+- [x] QA
+
+## QA Results
+
+PASS (2026-12-31). Details are in `.qa-validation-status`.
+
+- QA re-ran the suite with enforced coverage (273 examples, 100%), RuboCop (clean), and Mutant (3493/3493 killed).
+- All 35 findings map to a change in the diff. No KISS, DRY, YAGNI, completeness, regression, integrity, or documentation finding blocks.
+- QA did not plant the 15 faults again.
+- Advisories: no example for a builder that returns a bare `nil` (F28 gap, outside the 35); terse registered scope in the F27 example; all commits are `chore:` although `body.rb` changes an error class; re-running the SLOBAC audit is still open.
