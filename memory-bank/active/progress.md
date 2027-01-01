@@ -2,7 +2,7 @@
 
 Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findings 19 and 29), while the test suite, coverage, RuboCop, and Mutant stay green.
 
-**Complexity:** Level 1 (second rework; the first cycle was Level 2)
+**Complexity:** Level 1 (third rework; the first cycle was Level 2)
 
 ## 2026-12-31 - COMPLEXITY-ANALYSIS - COMPLETE
 
@@ -148,3 +148,9 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
 * Work completed
     - Reproduced QA's trailing-slash advisory and documented the limit in the README; rechecked the suite (275 examples, 100% coverage) and RuboCop
     - Checked the persistent memory bank files; none needed a change
+
+## 2027-01-01 - REWORK 3 - INITIATED
+
+* Operator feedback
+    - "No warn, only fix": fix the trailing-slash crash in the plugin, not in the README
+* Complexity before rework: Level 1

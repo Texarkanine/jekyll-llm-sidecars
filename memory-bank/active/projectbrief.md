@@ -58,3 +58,15 @@ Operator feedback, 2027-01-01: do not merge an inaccurate README.
 3. Commit the README changes as `fix(docs)`.
 
 Acceptance: each corrected statement matches a real build, the README example's spec passes, and the full test, RuboCop, and Mutant checks still pass. No library change.
+
+## Rework 3
+
+Operator feedback, 2027-01-01: "No warn, only fix." Fix the crash instead of documenting it in the README.
+
+1. With jekyll-archives making category pages, a `permalinks.category` that does not end in `/` must not stop the build with `Errno::EEXIST`.
+    - `/x/:name.html`: write the scope files in `/x/:name/`.
+    - `/x/:name`: Jekyll writes a file where the directory must go. Keep Jekyll's file, leave that scope's files out, and finish the build, as the plugin already does for an occupied sidecar path.
+2. Remove the README sentences that say the permalink must end in `/`.
+3. This rework changes library code, so Constraint 1 does not apply to it. Commit the change as `fix:`.
+
+Acceptance: real jekyll-archives builds finish for all three permalink styles, new examples fail without the fix, and the full test, RuboCop, and Mutant checks pass.
