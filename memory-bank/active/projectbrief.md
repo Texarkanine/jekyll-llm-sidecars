@@ -45,3 +45,16 @@ Operator feedback after reflection, 2026-12-31:
 3. Do not re-run the SLOBAC audit.
 
 Acceptance: the README matches what the plugin does, the new example fails if bare `nil` support breaks, and the full test, RuboCop, and Mutant checks still pass.
+
+## Rework 2
+
+Operator feedback, 2027-01-01: do not merge an inaccurate README.
+
+1. Correct the second path in `README.md`'s "Excluding Pages" list for sites that set `collections_dir`.
+2. Correct the other README statements that a check against the plugin, Jekyll, and jekyll-archives showed to be wrong:
+    - The custom-scopes example says it uses the directories that jekyll-archives uses for tag pages, but it falls back to `/tags/:name/` (jekyll-archives uses `/tag/:name/`) and ignores `slug_mode`.
+    - `create_collection_scopes` says every written collection gets a scope, but a collection with no included pages gets none.
+    - `jekyll serve` sets `url` only in Jekyll's `development` environment.
+3. Commit the README changes as `fix(docs)`.
+
+Acceptance: each corrected statement matches a real build, the README example's spec passes, and the full test, RuboCop, and Mutant checks still pass. No library change.

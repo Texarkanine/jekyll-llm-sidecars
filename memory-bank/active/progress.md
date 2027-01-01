@@ -110,3 +110,9 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
 * Work completed
     - Renamed one example title after QA, on its advisory, and rechecked the suite, RuboCop, and the `Scope` and `ScopeBuilder` mutants (578/578)
     - Checked the persistent memory bank files; none needed a change
+
+## 2027-01-01 - REWORK 2 - INITIATED
+
+* Operator feedback
+    - The README must be accurate before this merges, starting with the `collections_dir` case
+* Complexity before rework: Level 1
