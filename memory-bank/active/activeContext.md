@@ -5,7 +5,7 @@
 
 ## What Was Done
 - Fixed the trailing-slash crash in `manifest.rb` and `generator.rb`, with three new examples, and replaced the README warning.
-- After QA, `32ecc56` also covered a scope nested below a Jekyll file (QA advisory), with a fourth new example.
+- After QA, `bb09edd` also covered a scope nested below a Jekyll file (QA advisory), with a fourth new example.
 - The full test suite, line coverage, RuboCop, and Mutant all pass.
 
 ## Next Step

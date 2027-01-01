@@ -15,7 +15,7 @@ Checks run by QA
 Semantic review
 
 - KISS, DRY, YAGNI: pass. One helper holds both "Jekyll already has a file there" checks, and `Generator#generate` is simpler than before.
-- Completeness: pass. All three rework requirements are done, in one `fix:` commit (08c5a4e).
+- Completeness: pass. All three rework requirements are done, in one `fix:` commit (ee9cd3a).
 - Regression: pass. The occupied-sidecar warning and its fallback to the page URL are unchanged.
 - Integrity: pass. No debug output or placeholders. `.slobac/` is still untracked.
 - Documentation: pass. The README describes both new behaviors correctly, and `systemPatterns.md` is still accurate.

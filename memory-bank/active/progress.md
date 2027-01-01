@@ -183,7 +183,7 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
 ## 2027-01-01 - REWORK 3 - COMPLETE
 
 * Work completed
-    - Fixed QA's nested-scope advisory (`32ecc56`), test first, and repeated all checks: 279 examples, 470/470 lines, RuboCop clean, Mutant 3581/3581
+    - Fixed QA's nested-scope advisory (`bb09edd`), test first, and repeated all checks: 279 examples, 470/470 lines, RuboCop clean, Mutant 3581/3581
     - Added the new "never stop the build" rule to `productContext.md`; the other persistent files needed no change
 * Decisions made
     - Left the stale `_site` failure alone: Jekyll has it too, and a fix would delete directories that may hold `keep_files`
