@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.4.0](https://github.com/Texarkanine/jekyll-llm-sidecars/compare/v0.3.2...v0.4.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* standardize config keys, front matter, and Ruby API names ([#46](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/46))
+
+### Features
+
+* standardize config keys, front matter, and Ruby API names ([#46](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/46)) ([764016b](https://github.com/Texarkanine/jekyll-llm-sidecars/commit/764016bb3a5352eaa4bd82c76ee0179db670fe92))
+* start llms-full.txt pages with H1 sidecar headers and Source URLs ([#44](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/44)) ([53f8f38](https://github.com/Texarkanine/jekyll-llm-sidecars/commit/53f8f383105a2ead5419b570c41c936844d59c3b))
+
+
+### Bug Fixes
+
+* match plugin links to Jekyll's absolute_url baseurl rules ([#42](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/42)) ([88d27de](https://github.com/Texarkanine/jekyll-llm-sidecars/commit/88d27de77b1e708dd54821725f1e1a4ff3fa9a66))
+
 ## [0.3.2](https://github.com/Texarkanine/jekyll-llm-sidecars/compare/v0.3.1...v0.3.2) (2026-12-26)
 
 
