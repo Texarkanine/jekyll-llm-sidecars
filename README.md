@@ -175,7 +175,7 @@ llm_sidecars:
 | `create_sidecars` | `true` | Write a sidecar `.md` beside each Markdown page, link `llms.txt` entries to it, and add a `<link rel="alternate" type="text/markdown">` tag to the page's `<head>`. |
 | `create_llms_full_txt` | `false` | Write `llms-full.txt`, the text of all included Markdown pages in one file, at the site root and for each category or collection scope that is on. |
 | `create_category_scopes` | `false` | Create a scope (`llms.txt` and optionally `llms-full.txt`) for each category that has included pages. |
-| `create_collection_scopes` | `false` | Create a scope in `/<label>/` for each collection in `included_collections` that Jekyll writes out, except `posts`. |
+| `create_collection_scopes` | `false` | Create a scope in `/<label>/` for each collection in `included_collections`, except `posts`, that Jekyll writes out and that has included pages. |
 | `include_pages` | `true` | Include standalone Jekyll pages. |
 | `included_collections` | `[posts]` | Labels of Jekyll collections with `output: true` to include. |
 | `excluded_globs` | `[/README.md, /CHANGELOG.md, /404.html, /assets/**/*]` | Glob patterns for pages to leave out. See [Excluding Pages](#excluding-pages). |
@@ -283,7 +283,7 @@ The plugin adds the tag only to pages that have a sidecar, and only when the pag
 
 ### Links Use the Wrong Host
 
-Links are the page path, with `url` and `baseurl` in front when those are set. `jekyll serve` sets `url` to the local server address.
+Links are the page path, with `url` and `baseurl` in front when those are set. In the `development` environment, which is the default, `jekyll serve` sets `url` to the local server address.
 
 ## Development
 
