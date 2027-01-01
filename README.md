@@ -210,13 +210,15 @@ This example makes a scope for each tag, in the directories that jekyll-archives
 ```ruby
 # _plugins/llms_tag_scopes.rb
 JekyllLlmSidecars.register_scope_builder do |site, _config, entries|
-  template = site.config.dig("jekyll-archives", "permalinks", "tag") || "/tags/:name/"
+  archives = site.config["jekyll-archives"] || {}
+  template = archives.dig("permalinks", "tag") || "/tag/:name/"
   site.tags.filter_map do |name, items|
     scoped = entries.select { |entry| items.include?(entry.page) }
     next if scoped.empty?
 
+    slug = Jekyll::Utils.slugify(name, mode: archives["slug_mode"])
     JekyllLlmSidecars::Scope.new(
-      path_prefix: template.sub(":name", Jekyll::Utils.slugify(name)),
+      path_prefix: template.sub(":name", slug),
       title: name,
       description: "Tag: #{name}",
       entries: scoped
@@ -225,7 +227,7 @@ JekyllLlmSidecars.register_scope_builder do |site, _config, entries|
 end
 ```
 
-With this plugin, `/tags/foo/llms.txt` lists all posts with the tag `foo`.
+With this plugin and the default jekyll-archives settings, `/tag/foo/llms.txt` lists the included posts with the tag `foo`.
 
 The block gets the site, the configuration, and the list of included entries. `entry.page` is the Jekyll page or document. The block returns a list of `JekyllLlmSidecars::Scope` objects. The plugin ignores `nil` values and scopes with no entries. `title` and `description` become the H1 and blockquote of that scope's `llms.txt` and `llms-full.txt`.
 
