@@ -1,0 +1,1 @@
+RubyGems blocks jekyll-llms-txt: GemTypo equates it to jekyll-llmstxt (protected until 2029-12). Renamed 2026-09-24 to jekyll-llm-sidecars, JekyllLlmSidecars, lib/jekyll-llm-sidecars/, llm_sidecars:. Older jekyll-llms-txt / JekyllLlmsTxt / llms_txt: notes mean these.

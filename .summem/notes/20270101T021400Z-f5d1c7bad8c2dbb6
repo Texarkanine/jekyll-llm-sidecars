@@ -1,0 +1,1 @@
+Scope#initialize strips title and description. SiteFixtures#process_site reuses one temp dir per example. demo-output-contains needs a complete tag. Re-measure RuboCop Metrics after YARD or comment moves.
