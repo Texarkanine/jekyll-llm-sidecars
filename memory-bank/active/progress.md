@@ -2,7 +2,7 @@
 
 Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findings 19 and 29), while the test suite, coverage, RuboCop, and Mutant stay green.
 
-**Complexity:** Level 2
+**Complexity:** Level 1 (rework; the first cycle was Level 2)
 
 ## 2026-12-31 - COMPLEXITY-ANALYSIS - COMPLETE
 
@@ -80,3 +80,8 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
     - Add a test for a registered scope builder that returns a bare `nil`
     - The rest of the task stays `chore:`, and the SLOBAC audit will not be run again
 * Complexity before rework: Level 2
+
+## 2026-12-31 - COMPLEXITY-ANALYSIS (REWORK) - COMPLETE
+
+* Decisions made
+    - Level 1: one README correction and one new example, with no library change
