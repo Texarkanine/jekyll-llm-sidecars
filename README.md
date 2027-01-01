@@ -200,7 +200,7 @@ Category scope files go in the category archive directory. If jekyll-archives se
 
 Collection scope files go in `/<label>/`.
 
-If a scope's path ends in `.html`, its files go in the directory without `.html`. For example, `/category/:name.html` puts them in `/category/:name/`. If Jekyll writes a file with the same name as a scope's directory, the plugin warns and leaves out that scope's files.
+If a scope's path ends in `.html`, its files go in the directory without `.html`. For example, `/category/:name.html` puts them in `/category/:name/`. If Jekyll writes a file with the same name as a scope's directory, or as a directory above it, the plugin warns and leaves out that scope's files.
 
 ### Custom Scopes
 

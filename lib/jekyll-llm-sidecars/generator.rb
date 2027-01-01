@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "pathname"
+
 module JekyllLlmSidecars
   class << self
     attr_accessor :build_state
@@ -51,11 +53,12 @@ module JekyllLlmSidecars
     end
 
     def skip_message(site, row, occupied)
-      directory = File.dirname(row.path)
+      parents = Pathname(row.path).dirname.ascend.map(&:to_s)
+      file = parents.find { |path| occupied.include?(destination_path(site, path)) }
       if row.kind == :sidecar && occupied.include?(destination_path(site, row.path))
         "Skipping sidecar #{row.path} because that file already exists"
-      elsif occupied.include?(destination_path(site, directory))
-        "Skipping #{row.path} because #{directory} is a file"
+      elsif file
+        "Skipping #{row.path} because #{file} is a file"
       end
     end
 
