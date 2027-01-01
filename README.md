@@ -186,7 +186,7 @@ The plugin compares each `excluded_globs` pattern with three paths of each page,
 
 - The page URL, for example `/notes/`.
 - The source path from the site root, with a leading `/`, for example `/_posts/2024-05-01-hello-world.md`.
-- The full source path on disk.
+- For a post or collection document, the full source path on disk. For any other page, the source path with no leading `/`, for example `about.md`.
 
 Patterns use Ruby's [`File.fnmatch`](https://docs.ruby-lang.org/en/master/File.html#method-c-fnmatch) with `File::FNM_PATHNAME`. To leave out a directory and everything in it, use `/dir/**/*`. This pattern also matches the directory index URL `/dir/`. The shorter `/dir/**` does not match pages in subdirectories.
 
