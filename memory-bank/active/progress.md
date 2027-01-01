@@ -154,3 +154,9 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
 * Operator feedback
     - "No warn, only fix": fix the trailing-slash crash in the plugin, not in the README
 * Complexity before rework: Level 1
+
+## 2027-01-01 - COMPLEXITY-ANALYSIS (REWORK 3) - COMPLETE
+
+* Decisions made
+    - Level 1: one crash, in the code that turns a scope prefix into a file path
+    - `/x/:name.html` gets its files in `/x/:name/`; `/x/:name` cannot, because a file and a directory cannot share a name, so those rows are skipped
