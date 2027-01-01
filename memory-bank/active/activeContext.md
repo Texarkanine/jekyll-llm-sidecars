@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current Task: slobac-audit-fixes
-**Phase:** PLAN - COMPLETE
+**Phase:** PREFLIGHT - COMPLETE (PASS WITH ADVISORY)
 
 ## What Was Done
 - Operator approved the restated intent, including the small `lib/` edits for findings 19 and 29.
@@ -12,4 +12,4 @@
 - Plan written to `tasks.md`: nine units, one executable (finding 19, test first), the rest test-only, and a final unit that proves each strengthened assertion fails against a planted fault.
 
 ## Next Step
-- Preflight.
+- Build.

@@ -1,0 +1,36 @@
+PASS WITH ADVISORY
+
+Preflight of `tasks.md` for slobac-audit-fixes (Level 2), run 2026-12-31. The plan is acceptable as written. No plan edits were made: no TDD step swap and no strike were needed.
+
+Checks
+
+- Prerequisites: pass. Planning is complete, and Level 2 needs no creative documents.
+- TDD plan encoding: pass. Unit 1 (F19) is the only unit that changes executable behavior. Its steps put the red test (expect `KeyError`, see `NoMethodError`) before the `config.fetch("liquid")` edit. Units 2 to 8 change tests and one doc comment, so they owe no test steps. No scheduled step is a change-detector.
+- Convention compliance: pass. No new spec files. The new helper `with_jekyll_hook` goes in `spec/support/site_fixtures.rb`, where shared helpers live. Library edits stay inside `body.rb` and `summary.rb`, as the brief requires.
+- Dependency impact: pass. The Mutant risk from moving, renaming, and deleting examples is named and gated by the full run in unit 9. The F5 split keeps every example under `JekyllLlmSidecars::Hooks`, so Mutant's selection for Hooks subjects does not change.
+- Conflict detection: pass. No existing helper already removes a Jekyll hook. No public contract breaks: F19 changes the error class for a config state Jekyll's defaults never produce.
+- Completeness: pass. All 35 findings map to a unit, a file, and a step (1 + 2 + 6 + 6 + 5 + 6 + 4 + 5). Brief requirements 1 to 7 and both constraints each have a step.
+
+Facts checked against the code
+
+- F7, F8: the phrases "differs from <path>" and "snippet not found in <path>" exist in `verify_demo_block` exactly as the plan quotes them.
+- F4: removed-key warnings read `Option "<key>" was removed; ...`, so option names can be read from the messages.
+- F27: `Entry` defines no `==`, so `include(entry)` already compares by identity. A collection document with a category does enter the category scope.
+- F18: the fixture yields four Markdown entries, so a four-path `contain_exactly` is right.
+- F26: `drafts` with `output: true` and no documents reaches `next if scoped.empty?`, which is the branch the title names.
+
+Advisory findings (none blocks the build)
+
+1. Example length, two examples the plan does not name. `spec/generator_spec.rb:987` (F4) and `spec/scope_spec.rb:329` (F27) are both at 20 of 20 lines today (measured with RuboCop). Both gain lines under the plan. The plan's length mitigation names only the two generator examples of F30 and F31. Apply the same rule here: tighten the example, do not raise the limit.
+2. F12 creates a new near-duplicate. With `deprecation_lines` replaced by "logs no warning at all", the example at `spec/census_spec.rb:222` uses the same files and the same effective config as `spec/census_spec.rb:124` "does not warn about real collections" (`included_collections: [posts]` is the default). The audit offered merging the two. Either merge them, or make sure the expected-paths assertion is what sets the F12 example apart.
+3. Planted-fault list has two gaps. "Behaviors to Verify" has no fault for F4 (a warning that names the wrong option) or for F13 (a glob compared with the sidecar path `/info/index.md`, which the new permalink fixture exists to tell apart). Unit 9 should plant both.
+4. F31 leaves one decision open ("keep `not_to include("about.md.md")` only if ..."). It is already covered: the generator example's `include("[about.md](https://example.com/about.md)")` ends at the closing parenthesis, so an `about.md.md` href cannot satisfy it. Drop the extra check.
+5. `.slobac/` is untracked and not in `.gitignore`. Constraint 2 says to leave it untracked, so every commit in Build must stage paths by name, never `git add -A`.
+
+Radical innovation (advisory)
+
+Add a unit 10 that re-runs the audit as the acceptance check. The goal is "35 findings fixed", but the plan verifies that only by the builder reading its own renames (Pre-Mortem item 2) and by planted faults for 12 of the 35. Sketch:
+
+- After unit 9, run `/slobac:slobac-audit` on `spec/` again, into a new `.slobac/<timestamp>/` directory (still untracked).
+- Compare by location and smell with the first report: each of the 35 must be absent, and any new finding must be either fixed or recorded with a reason. This would catch advisory 2 (a new `semantic-redundancy`) and any rename that swaps one wrong title for another.
+- Cost: one audit run, with no repo changes. It turns acceptance criterion 1 from a self-review into an independent check with the same tool that produced the findings.

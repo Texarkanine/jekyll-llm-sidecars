@@ -24,3 +24,20 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
     - Each strengthened assertion must fail against a planted fault in a scratch copy
 * Insights
     - Mutant selects examples by the start of their full description, so the full run gates every move and deletion
+
+## 2026-12-31 - PREFLIGHT - COMPLETE
+
+* Work completed
+    - Checked the plan against the code, the audit report, and the RuboCop limits
+    - Wrote `.preflight-status`; first line: `PASS WITH ADVISORY`
+* Decisions made
+    - No plan edits: unit 1 already puts its test first, and no step is a change-detector
+* Insights
+    - `spec/generator_spec.rb:987` (F4) and `spec/scope_spec.rb:329` (F27) are already at 20 of 20 lines, and both gain lines
+    - The rewritten F12 example would nearly duplicate `spec/census_spec.rb:124`
+* Advisories accepted for Build
+    - Merge F12 with the near-duplicate "does not warn about real collections" example
+    - Drop the `about.md.md` check when folding F31, because the exact link check covers it
+    - Add planted faults for F4 and F13
+    - Keep F4 and F27 within `RSpec/ExampleLength` 20
+    - Re-running the SLOBAC audit afterwards is left to the operator
