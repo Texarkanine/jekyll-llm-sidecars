@@ -1,0 +1,1 @@
+Repo-wide rg --hidden must exclude .mutant/. Scope sort uses to_time so Date and Time compare. Nil categories become []. An extensionless sidecar URL gets .md appended.
