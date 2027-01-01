@@ -1,0 +1,1 @@
+Category llms.txt paths insert a slash when the permalink prefix does not end in one, so /category/:name becomes /category/news/llms.txt. Every llms-full.txt, root included, starts with the scope title as H1 and keeps page titles (README shows their level).

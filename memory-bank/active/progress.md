@@ -131,3 +131,20 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
     - Passed the full suite with enforced coverage, RuboCop, and the full Mutant run (3493/3493)
 * Insights
     - Running the README example beside the real jekyll-archives gem found the wrong directories that its own spec had locked in
+
+## 2027-01-01 - QA (REWORK 2) - COMPLETE (PASS)
+
+* Work completed
+    - Re-ran the suite with enforced coverage, RuboCop, and the full Mutant run: all pass (275 examples, 3493/3493 killed)
+    - Checked each corrected README statement against real builds; all are right
+    - Wrote `.qa-validation-status`; first line: `PASS`
+* Decisions made
+    - No finding blocks; one advisory recorded in `tasks.md`
+* Insights
+    - An archive permalink without a trailing `/` makes jekyll-archives write a file where the plugin needs a directory, and the build stops. This is older than the branch.
+
+## 2027-01-01 - REWORK 2 - COMPLETE
+
+* Work completed
+    - Reproduced QA's trailing-slash advisory and documented the limit in the README; rechecked the suite (275 examples, 100% coverage) and RuboCop
+    - Checked the persistent memory bank files; none needed a change

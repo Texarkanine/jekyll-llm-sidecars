@@ -1,0 +1,31 @@
+PASS
+
+QA of slobac-audit-fixes (Level 1 rework 2), run 2027-01-01. The rework is acceptable as-is. QA changed no code and no README text.
+
+Checks run by QA
+
+- `ENFORCE_COVERAGE=1 bundle exec rspec`: 275 examples, 0 failures, line coverage 462/462.
+- `bundle exec rubocop`: 30 files, no offenses.
+- `bundle exec mutant run`: 3493/3493 killed, 0 alive, 0 timeouts.
+- Excluding Pages: 13 globs against a page, a post, and a collection document, with and without `collections_dir`. Every result matches the README.
+- Custom-scopes example: built beside jekyll-archives 2.3.0. Tag scopes and tag pages share directories with default settings, with `slug_mode` `pretty`, `raw`, and `latin`, and with custom permalinks that end in `/`.
+- `create_collection_scopes`: a collection with no included pages and an `output: false` collection got no scope.
+- `jekyll serve`: it replaces `url` when `JEKYLL_ENV` is unset or `development`, and keeps the configured `url` in `production`.
+- Planted faults in a scratch copy: the old README snippet fails both custom-scopes examples. Ignoring only `slug_mode`, or only `permalinks.tag`, fails the new example.
+- Other README claims about section order, link text, notes, sidecar paths, `llms-full.txt`, and `/dir/**` also match a real build.
+
+Semantic review
+
+- KISS, DRY, YAGNI: pass. The example repeats the logic of `ScopeBuilder#category_prefix`, but that method is private and a README example must stand alone.
+- Completeness: pass. All requested corrections are done, in three `fix(docs)` commits (6dba46d, 21a13fa, 242ed0b).
+- Regression: pass. The rework changes no library code.
+- Integrity: pass. No debug output or placeholders. `.slobac/` is still untracked.
+- Documentation: pass, with the advisory below.
+
+Advisories (none blocks)
+
+1. The README does not say that the archive permalink must end in `/`. This affects "the plugin uses that template" (category scopes) and "in the directories that jekyll-archives uses for tag pages" (custom scopes).
+    - With jekyll-archives enabled and a template such as `/x/:name` or `/x/:name.html`, the build stops with `Errno::EEXIST`. jekyll-archives writes a file at the path where the plugin needs a directory.
+    - With `/:type/:name/`, the plugin writes to a directory literally named `:type`. jekyll-archives accepts `:type` but does not document it.
+    - `main` does the same, for category scopes (library code) and for the README example. It does not block, because the jekyll-archives docs require the trailing slash for directory-style archives, and this rework allows no library change.
+    - Operator decision: add one README sentence before merging, or open an issue for the library crash, or both.

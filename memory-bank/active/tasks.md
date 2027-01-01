@@ -12,4 +12,8 @@
 - [x] Correct the `create_collection_scopes` row and the `jekyll serve` sentence (`fix(docs)` commit `242ed0b`)
     - A collection with no included pages gets no scope (`ScopeBuilder#collection_scopes`; confirmed in a build).
     - Jekyll's serve command sets `url` only when `Jekyll.env` is `development`.
-- [ ] QA
+- [x] QA: PASS (details in `.qa-validation-status`)
+    - Re-ran the suite with enforced coverage, RuboCop, and the full Mutant run: all pass (275 examples, 3493/3493 killed).
+    - Confirmed each corrected statement with real builds, including the real jekyll-archives 2.3.0.
+    - Planted three faults in the README example: the two custom-scopes examples caught all of them.
+    - Advisory: if the archive permalink does not end in `/` and jekyll-archives is enabled, the build stops with `Errno::EEXIST`, for category scopes and for the README example. The README does not mention this. `main` does the same. README corrected after QA (`ca4e600`); the crash itself is unchanged.
