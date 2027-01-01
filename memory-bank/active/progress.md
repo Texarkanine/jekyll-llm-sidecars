@@ -2,7 +2,7 @@
 
 Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findings 19 and 29), while the test suite, coverage, RuboCop, and Mutant stay green.
 
-**Complexity:** Level 1 (rework; the first cycle was Level 2)
+**Complexity:** Level 1 (second rework; the first cycle was Level 2)
 
 ## 2026-12-31 - COMPLEXITY-ANALYSIS - COMPLETE
 
@@ -116,3 +116,10 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
 * Operator feedback
     - The README must be accurate before this merges, starting with the `collections_dir` case
 * Complexity before rework: Level 1
+
+## 2027-01-01 - COMPLEXITY-ANALYSIS (REWORK 2) - COMPLETE
+
+* Decisions made
+    - Level 1: README corrections and the spec that runs the README example, with no library change
+* Insights
+    - The README example's spec builds without jekyll-archives, so it locked in the wrong fallback directory instead of catching it
