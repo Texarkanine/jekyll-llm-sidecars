@@ -72,3 +72,11 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
     - Checked the persistent memory bank files; none needed a change
 * Insights
     - Running the old and new example against the same planted fault confirms the finding and proves the fix in one step
+
+## 2026-12-31 - REWORK - INITIATED
+
+* Operator feedback
+    - Fix the README error about the path that `excluded_globs` compares, in its own `fix(docs)` commit
+    - Add a test for a registered scope builder that returns a bare `nil`
+    - The rest of the task stays `chore:`, and the SLOBAC audit will not be run again
+* Complexity before rework: Level 2

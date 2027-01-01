@@ -35,3 +35,13 @@ A contributor breaks a behavior and the example that claims to cover it fails.
 
 1. Every finding is resolved as described above.
 2. `ENFORCE_COVERAGE=1 bundle exec rspec`, `bundle exec rubocop`, and `bundle exec mutant run` all pass, with no surviving mutants and no new Mutant ignores.
+
+## Rework
+
+Operator feedback after reflection, 2026-12-31:
+
+1. Correct `README.md`'s "Excluding Pages" list. It says patterns are compared with "the full source path on disk", which is true for posts and collection documents but not for pages. Commit it separately as `fix(docs)`.
+2. Add an example for a registered scope builder that returns a bare `nil`.
+3. Do not re-run the SLOBAC audit.
+
+Acceptance: the README matches what the plugin does, the new example fails if bare `nil` support breaks, and the full test, RuboCop, and Mutant checks still pass.
