@@ -69,7 +69,7 @@ RSpec.describe JekyllLlmSidecars::Body do
       site.config.delete("liquid")
       page = site.pages.find { |candidate| candidate.name == "marked.md" }
 
-      expect { described_class.call(page) }.to raise_error(NoMethodError)
+      expect { described_class.call(page) }.to raise_error(KeyError) { |error| expect(error.key).to eq("liquid") }
     end
 
     it "raises the liquid error when the page path is false" do
@@ -107,18 +107,14 @@ RSpec.describe JekyllLlmSidecars::Body do
           item.content = item.content.gsub("FENCE", "REWRITTEN")
         end
       end
-      Jekyll::Hooks.register(:site, :pre_render, &hook)
-      site = process_site(
-        {
-          "_layouts/default.html" => "<html><body>{{ content }}</body></html>\n",
-          "marked.md" => "---\nlayout: default\ntitle: T\n---\n{{ page.title }}\n\nFENCE\n"
-        }
-      )
+      files = {
+        "_layouts/default.html" => "<html><body>{{ content }}</body></html>\n",
+        "marked.md" => "---\nlayout: default\ntitle: T\n---\n{{ page.title }}\n\nFENCE\n"
+      }
+      site = with_jekyll_hook(:site, :pre_render, hook) { process_site(files) }
 
       expect(read_dest(site, "/marked.html")).to include("REWRITTEN")
       expect(read_dest(site, "/marked.md")).to eq("# T\n\nT\n\nFENCE\n")
-    ensure
-      Jekyll::Hooks.instance_variable_get(:@registry)[:site][:pre_render].delete(hook)
     end
 
     it "returns the source when render_with_liquid is false" do
@@ -138,6 +134,14 @@ RSpec.describe JekyllLlmSidecars::Body do
       page = site.pages.find { |candidate| candidate.name == "marked.md" }
 
       expect(described_class.call(page)).to include("Beside the page.")
+    end
+
+    it "renders the page's own content through Liquid" do
+      site = build_site("marked.md" => "---\ntitle: T\n---\n{{ page.title }}\n")
+      page = site.pages.find { |candidate| candidate.name == "marked.md" }
+
+      expect(described_class.call(page)).to eq(described_class.render(page, page.content))
+      expect(described_class.call(page)).to eq("T\n")
     end
   end
 
@@ -160,15 +164,6 @@ RSpec.describe JekyllLlmSidecars::Body do
       page = site.pages.find { |candidate| candidate.name == "marked.md" }
 
       expect(described_class.render(page, "{{ page.title }}")).to eq("{{ page.title }}")
-    end
-
-    # .call remains the body-slot entry and still renders item.content.
-    it "still renders item.content from .call" do
-      site = build_site("marked.md" => "---\ntitle: T\n---\n{{ page.title }}\n")
-      page = site.pages.find { |candidate| candidate.name == "marked.md" }
-
-      expect(described_class.call(page)).to eq(described_class.render(page, page.content))
-      expect(described_class.call(page)).to eq("T\n")
     end
   end
 end

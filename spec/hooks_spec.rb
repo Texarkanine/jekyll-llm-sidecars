@@ -45,6 +45,50 @@ RSpec.describe JekyllLlmSidecars::Hooks do
       expect(documents[1].output).to include('rel="alternate"')
     end
 
+    it "leaves the site alone when no build was stored" do
+      site = build_site("about.md" => page_body(title: "About"))
+      page = site.pages.find { |candidate| candidate.name == "about.md" }
+      html = "<html><head></head></html>"
+      page.output = html
+
+      described_class.inject(site)
+
+      expect(page.output).to eq(html)
+    end
+
+    it "still links a later page when an earlier page has no head" do
+      site = process_site(
+        {
+          "_layouts/default.html" => layout,
+          "a.md" => "---\n---\nNo head.\n",
+          "z.md" => "---\nlayout: default\n---\nHas head.\n"
+        },
+        "url" => "https://example.com"
+      )
+
+      expect(head(read_dest(site, "/z.html"))).to include("text/markdown")
+    end
+
+    it "links a post and a collection document once each" do
+      site = process_site(
+        {
+          "_layouts/default.html" => layout,
+          "_posts/2020-01-04-later.md" => "---\nlayout: default\n---\nLater.\n",
+          "_garden/note.md" => "---\nlayout: default\n---\nNote.\n"
+        },
+        "url" => "https://example.com",
+        "baseurl" => "/blog",
+        "permalink" => "/:year/:month/:day/:title:output_ext",
+        "collections" => { "garden" => { "output" => true } },
+        "llm_sidecars" => { "included_collections" => %w[posts garden] }
+      )
+
+      expect(head(read_dest(site, "/2020/01/04/later.html")).scan("text/markdown").size).to eq(1)
+      expect(head(read_dest(site, "/garden/note.html")).scan("text/markdown").size).to eq(1)
+    end
+  end
+
+  describe "clean on_obsolete" do
     it "keeps llms.txt and deletes a file this plugin did not write" do
       # Cleanup runs without a later write.
       site = process_site(
@@ -119,7 +163,7 @@ RSpec.describe JekyllLlmSidecars::Hooks do
         { "a.md" => "---\ntitle: A\n---\nA\n" },
         "url" => "https://example.com"
       )
-      JekyllLlmSidecars.build_state = nil
+      site.reset
       leftover = File.join(site.dest, "old.txt")
       File.write(leftover, "old")
 
@@ -127,7 +171,9 @@ RSpec.describe JekyllLlmSidecars::Hooks do
 
       expect(File.exist?(leftover)).to be false
     end
+  end
 
+  describe "site post_write" do
     it "writes nothing after a later build_site that never generates" do
       site = process_site(
         { "about.md" => page_body(title: "About") },
@@ -152,97 +198,6 @@ RSpec.describe JekyllLlmSidecars::Hooks do
 
       expect { described_class.write(site) }.not_to raise_error
       expect(File.exist?(File.join(site.dest, "llms.txt"))).to be false
-    end
-
-    it "leaves the site alone when no build was stored" do
-      site = build_site("about.md" => page_body(title: "About"))
-      page = site.pages.find { |candidate| candidate.name == "about.md" }
-      html = "<html><head></head></html>"
-      page.output = html
-
-      described_class.inject(site)
-
-      expect(page.output).to eq(html)
-    end
-
-    it "still links a later page when an earlier page has no head" do
-      site = process_site(
-        {
-          "_layouts/default.html" => layout,
-          "a.md" => "---\n---\nNo head.\n",
-          "z.md" => "---\nlayout: default\n---\nHas head.\n"
-        },
-        "url" => "https://example.com"
-      )
-
-      expect(head(read_dest(site, "/z.html"))).to include("text/markdown")
-    end
-
-    it "links a post and a collection document once each" do
-      site = process_site(
-        {
-          "_layouts/default.html" => layout,
-          "_posts/2020-01-04-later.md" => "---\nlayout: default\n---\nLater.\n",
-          "_garden/note.md" => "---\nlayout: default\n---\nNote.\n"
-        },
-        "url" => "https://example.com",
-        "baseurl" => "/blog",
-        "permalink" => "/:year/:month/:day/:title:output_ext",
-        "collections" => { "garden" => { "output" => true } },
-        "llm_sidecars" => { "included_collections" => %w[posts garden] }
-      )
-
-      expect(head(read_dest(site, "/2020/01/04/later.html")).scan("text/markdown").size).to eq(1)
-      expect(head(read_dest(site, "/garden/note.html")).scan("text/markdown").size).to eq(1)
-    end
-
-    it "warns and leaves a decoded sidecar path occupied by another page" do
-      allow(Jekyll.logger).to receive(:warn).and_call_original
-      expect(Jekyll.logger).to receive(:warn).with(
-        "Jekyll LLM Sidecars:", a_string_including("Skipping sidecar")
-      ).once.and_call_original
-
-      site = process_site(
-        {
-          "_layouts/default.html" => layout,
-          "café.md" => "---\nlayout: default\n---\nCafé body.\n",
-          "occ.html" => "---\nlayout: default\npermalink: /café.md\n---\n<p>Occupant</p>\n"
-        },
-        "url" => "https://example.com"
-      )
-      occupant = read_dest(site, "/café.md")
-      cafe_head = read_dest(site, "/café.html")[%r{<head>.*?</head>}m]
-      llms_txt = read_dest(site, "/llms.txt")
-
-      expect(occupant).to include("<p>Occupant</p>")
-      expect(occupant).not_to include("Café body.")
-      expect(File.exist?(File.join(site.dest, "caf%C3%A9.md"))).to be false
-      expect(cafe_head).not_to include("text/markdown")
-      expect(llms_txt).to include("[café.md](https://example.com/caf%C3%A9.html)")
-    end
-
-    it "warns and leaves a page that already occupies the sidecar path" do
-      allow(Jekyll.logger).to receive(:warn).and_call_original
-      expect(Jekyll.logger).to receive(:warn).with(
-        "Jekyll LLM Sidecars:",
-        a_string_including("/about.md")
-      ).and_call_original
-
-      site = process_site(
-        {
-          "_layouts/default.html" => layout,
-          "about.md" => "---\nlayout: default\npermalink: /about.md\n---\nSource body.\n"
-        },
-        "url" => "https://example.com"
-      )
-
-      written = read_dest(site, "/about.md")
-
-      expect(written).to include("<html>")
-      expect(written).to include("Source body.")
-      expect(written).not_to include("text/markdown")
-      expect(read_dest(site, "/llms.txt")).to include("[about.md](https://example.com/about.md)")
-      expect(read_dest(site, "/llms.txt")).not_to include("about.md.md")
     end
 
     it "rewrites a sidecar on a later build when the page does not occupy that path" do

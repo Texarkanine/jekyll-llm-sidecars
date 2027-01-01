@@ -40,7 +40,7 @@ Every other unit changes tests only. Each strengthened assertion must be shown t
 
 ## Implementation Plan
 
-### 1. Declared error for an absent `liquid` config (F19) — executable
+### ✅ 1. Declared error for an absent `liquid` config (F19) — executable
 
 - Files: `spec/body_spec.rb`, `lib/jekyll-llm-sidecars/body.rb`
 
@@ -49,14 +49,14 @@ Every other unit changes tests only. Each strengthened assertion must be shown t
 3. Write tests and run red: change that example to expect `KeyError` with `key` equal to `"liquid"`, and run it. It must fail with `NoMethodError`.
 4. Write code and run green: in `Body.render_liquid`, change `config["liquid"]` to `config.fetch("liquid")`.
 
-### 2. `spec/body_spec.rb` and hook helper (F20, F21) — test-only
+### ✅ 2. `spec/body_spec.rb` and hook helper (F20, F21) — test-only
 
 - Files: `spec/body_spec.rb`, `spec/support/site_fixtures.rb`
 
 1. F20: add `SiteFixtures#with_jekyll_hook(owner, event, hook)`, which registers, yields, and removes the hook in `ensure`. It becomes the only place that touches `Jekyll::Hooks`' private registry. Use it in "lets a pre_render rewrite reach HTML while the sidecar keeps the fence". Both output assertions stay the same.
 2. F21: rename to "renders the page's own content through Liquid" and drop the history comment. Move the example unchanged from `describe ".render"` to `describe ".call"`, because its subject is `.call`.
 
-### 3. `spec/hooks_spec.rb` and its duplicates in `spec/generator_spec.rb` (F2, F5, F6, F30, F31, F32) — test-only
+### ✅ 3. `spec/hooks_spec.rb` and its duplicates in `spec/generator_spec.rb` (F2, F5, F6, F30, F31, F32) — test-only
 
 - Files: `spec/hooks_spec.rb`, `spec/generator_spec.rb`
 
@@ -66,7 +66,7 @@ Every other unit changes tests only. Each strengthened assertion must be shown t
 4. F6: replace `JekyllLlmSidecars.build_state = nil` with `site.reset`.
 5. F5: split the hooks examples into `describe "site post_render"` (links), `describe "clean on_obsolete"` (cleanup survivors), and `describe "site post_write"` (file writes). Move them with no assertion changes.
 
-### 4. `spec/generator_spec.rb`, remaining findings (F1, F3, F4, F33, F34, F35) — test-only
+### ✅ 4. `spec/generator_spec.rb`, remaining findings (F1, F3, F4, F33, F34, F35) — test-only
 
 - Files: `spec/generator_spec.rb`
 

@@ -433,7 +433,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
       expect(read_dest(site, "/llms-full.txt")).to eq("# T\n\n> Desc\n")
     end
 
-    it "trims a trailing newline from the site description in llms-full.txt and empty llms.txt" do
+    it "trims trailing newlines from the site title and description in llms-full.txt and llms.txt" do
       site = process_site(
         { "a.md" => "---\ntitle: A\n---\nA\n" },
         "title" => "T\n", "description" => "D\n", "url" => "https://example.com",
@@ -600,34 +600,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
       expect(read_dest(site, "/llms.txt")).to include("](https://example.com//blog/a.md)")
     end
 
-    it "renders include_relative from the page directory" do
-      site = process_site(
-        {
-          "docs/marked.md" => "---\ntitle: Marked\n---\n{% include_relative neighbor.md %}\n",
-          "docs/neighbor.md" => "Beside the page.\n"
-        },
-        "url" => "https://example.com"
-      )
-
-      expect(read_dest(site, "/docs/marked.md")).to include("Beside the page.")
-    end
-
-    it "writes llms.txt into the destination" do
-      site = process_site(
-        { "a.md" => "---\ntitle: A\n---\nA\n" },
-        "url" => "https://example.com"
-      )
-
-      expect(read_dest(site, "/llms.txt")).to include("#")
-
-      # Cleanup without a later write keeps the recorded destination.
-      site.generate
-      site.cleanup
-
-      expect(File.exist?(File.join(site.dest, "llms.txt"))).to be true
-    end
-
-    it "leaves only Jekyll static files on the site" do
+    it "adds no generated files to site.static_files" do
       site = process_site(
         {
           "a.md" => "---\ntitle: A\n---\nA\n",
@@ -636,8 +609,7 @@ RSpec.describe JekyllLlmSidecars::Generator do
         "url" => "https://example.com"
       )
 
-      expect(site.static_files).to all(be_a(Jekyll::StaticFile))
-      expect(site.static_files.map(&:relative_path)).to include("/pic.txt")
+      expect(site.static_files.map(&:relative_path)).to eq(["/pic.txt"])
     end
 
     it "orders other collections by label" do
@@ -730,39 +702,6 @@ RSpec.describe JekyllLlmSidecars::Generator do
       )
 
       expect(read_dest(site, "/marked.md")).to include("/blog/x")
-    end
-
-    it "leaves Liquid source in the sidecar when render_with_liquid is false" do
-      site = process_site(
-        {
-          "marked.md" => <<~MARKDOWN
-            ---
-            title: Marked
-            render_with_liquid: false
-            ---
-            {% highlight ruby %}
-            puts :hi
-            {% endhighlight %}
-          MARKDOWN
-        },
-        "url" => "https://example.com"
-      )
-
-      expect(read_dest(site, "/marked.md")).to include("{% highlight ruby %}")
-    end
-
-    # A post with no description and {{ site.title }} in the first paragraph
-    # writes the rendered site title in the llms.txt note, not the Liquid source.
-    it "renders excerpt Liquid in the llms.txt note" do
-      site = process_site(
-        { "_posts/2024-06-01-second.md" => "---\n---\nSecond post on {{ site.title }}, with *emphasis*.\n" },
-        "title" => "The Blog",
-        "url" => "https://example.com"
-      )
-      text = read_dest(site, "/llms.txt")
-
-      expect(text).to include("Second post on The Blog, with *emphasis*.")
-      expect(text).not_to include("{{ site.title }}")
     end
 
     it "writes an empty H1 and no blockquote when the site title and description are missing" do
@@ -940,13 +879,18 @@ RSpec.describe JekyllLlmSidecars::Generator do
       ).and_call_original
 
       site = process_site(
-        { "about.md" => "---\npermalink: /about.md\n---\nSource body.\n" },
+        {
+          "_layouts/default.html" => layout,
+          "about.md" => "---\nlayout: default\npermalink: /about.md\n---\nSource body.\n"
+        },
         "url" => "https://example.com"
       )
       written = read_dest(site, "/about.md")
 
+      expect(written).to include("<html>")
       expect(written).to include("Source body.")
       expect(written).not_to include("# about.md")
+      expect(written).not_to include("text/markdown")
       expect(read_dest(site, "/llms.txt")).to include("[about.md](https://example.com/about.md)")
     end
 
@@ -958,14 +902,18 @@ RSpec.describe JekyllLlmSidecars::Generator do
 
       site = process_site(
         {
-          "café.md" => "---\n---\nCafé body.\n",
-          "occ.html" => "---\npermalink: /café.md\n---\n<p>Occupant</p>\n"
+          "_layouts/default.html" => layout,
+          "café.md" => "---\nlayout: default\n---\nCafé body.\n",
+          "occ.html" => "---\nlayout: default\npermalink: /café.md\n---\n<p>Occupant</p>\n"
         },
         "url" => "https://example.com"
       )
+      occupant = read_dest(site, "/café.md")
 
-      expect(read_dest(site, "/café.md")).to include("<p>Occupant</p>")
+      expect(occupant).to include("<p>Occupant</p>")
+      expect(occupant).not_to include("Café body.")
       expect(File.exist?(File.join(site.dest, "caf%C3%A9.md"))).to be false
+      expect(read_dest(site, "/café.html")[%r{<head>.*?</head>}m]).not_to include("text/markdown")
       expect(read_dest(site, "/llms.txt")).to include("[café.md](https://example.com/caf%C3%A9.html)")
     end
 
@@ -1001,7 +949,8 @@ RSpec.describe JekyllLlmSidecars::Generator do
       )
       absent = %w[llms-full.txt category/news/llms.txt garden/llms.txt].map { |p| File.exist?(File.join(site.dest, p)) }
 
-      expect(warnings.size).to eq(7)
+      # One warning per removed config key, then one for the llms front matter in about.md.
+      expect(warnings.map { |(_, text)| text[/"(\w+)".* was removed/, 1] }).to eq([*legacy.keys, "llms"])
       expect(File.exist?(File.join(site.dest, "about.md"))).to be true
       expect(absent).to eq([false, false, false])
       expect(read_dest(site, "/llms.txt")).to include("About", "Hello")
