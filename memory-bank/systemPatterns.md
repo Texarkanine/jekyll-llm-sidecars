@@ -1,28 +1,49 @@
 # System Patterns
 
-## Naming Rule
-
-Every configuration key and Ruby name says what kind of value it holds, and each generated output uses one canonical name across `_config.yml`, Ruby methods, `Manifest::Row#kind` symbols, specs, and `README.md`:
-
-- **Outputs:** `llms.txt` → `llms_txt` (`:llms_txt`); `llms-full.txt` → `llms_full_txt` (`:llms_full_txt`); Markdown sidecars (`<page>.md`) → `sidecars` (`:sidecar` for a single manifest row). Avoid alternate code names such as `index` or `corpus`.
-- **On/off (boolean) settings:** Use a verb phrase in config and front matter (`create_llms_txt`, `create_llms_full_txt`, `create_sidecars`, `create_category_scopes`, `create_collection_scopes`, `include_pages`; front matter `create_llm_sidecars`), and the exact same name ending in `?` in Ruby (`Configuration#create_sidecars?`, `#include_pages?`, etc.).
-- **List settings:** Use a plural noun phrase naming what the list holds (`included_collections`, `excluded_globs`), with the exact same name in Ruby (`Configuration#included_collections`, `#excluded_globs`).
-- **Mechanism classes:** Keep clear, concise mechanism class names (`Census`, `Manifest`, `Entry`, `Summary`, `Body`, `Preamble`, `Scope`, `ScopeBuilder`, `BuildState`, `Generator`, `UrlFilterHost`, `Hooks`); rename a mechanism class only when a replacement is genuinely clearer.
-
 ## How This System Works
 
-`README.md` is the output contract. One generator pass reads `Configuration` (which warns once on non-mapping blocks, removed config keys via `RENAMED_KEYS`, unknown keys, and invalid value kinds while falling back to defaults), selects pages via `Census`, registers one `JekyllLlmSidecars::Entry` per page (`entry.page`), and fills that entry's summary slot (`Summary::Line` with `#title` and `#notes`), preamble slot, and body slot at most once. Census selects standalone pages when `include_pages?` is true plus documents from `included_collections`, keeping only pages whose `write?` is true so a document Jekyll does not write never reaches a scope, sidecar, `llms.txt`, or `llms-full.txt`. When `included_collections` names an unknown label or a collection whose `write?` is false, Census logs one `Jekyll LLM Sidecars:` warning naming that label. Census checks per-page opt-out via `page.data["create_llm_sidecars"]` (and warns while ignoring the removed `llms:` front-matter key or non-boolean `create_llm_sidecars` values). Scopes and the manifest hold those entry objects.
+`README.md` is the output and configuration contract. The plugin runs in two Jekyll phases separated by module-level `JekyllLlmSidecars.build_state`: a `:lowest`-priority generator computes all outputs and public hrefs in memory, and Jekyll hooks inject alternate links, protect generated paths from the cleaner, write files to disk, and reset state between builds.
 
-`Entry.new` returns the entry already registered for that page object. `Census.call` clears the table at the start of each build, so a later build does not keep the previous entry. A second `Entry.new` for the same object does not install new computers.
+```mermaid
+graph LR
+    Cfg["Configuration"] --> Cen["Census"]
+    Cen -->|"interns Entry"| SB["ScopeBuilder"]
+    SB --> Man["Manifest"]
+    Man --> Gen["Generator#generate"]
+    Gen -->|"build_state"| Hooks["Hooks"]
+    Hooks -->|":post_render"| Head["Inject alternate link"]
+    Hooks -->|":on_obsolete"| Clean["Keep destinations"]
+    Hooks -->|":post_write"| Disk["Write files"]
+    Hooks -->|":after_reset"| Reset["Clear build_state"]
+```
 
-The body slot and excerpt notes render Liquid through `Body.render`, which calls `Liquid::Template.parse` and `render!`. It does not use `site.liquid_renderer`. Jekyll decides `render_with_liquid?` from `page.content`, not from the caller-supplied string. The Markdown converter and the layout do not run. The preamble slot runs `Preamble.call(entry)` once, reading `entry.summary.title` and post date/author metadata from `entry.page` without recomputing `Summary.line`. The sidecar file is `entry.preamble` followed by `entry.body`. `Scope#initialize` strips leading and trailing whitespace from `title` and `description`, so YAML folded and literal block scalars do not emit extra blank lines. Each `llms-full.txt` file shares the same scope header (`scope_header_blocks`) as `llms.txt`, then writes each Markdown page block as `entry.preamble`, `Source: <url>` (the HTML page URL built with `absolute(site, entry.page.url)`), and `entry.body` with trailing newlines stripped (omitted when empty), separated by one blank line and terminated by a single newline.
+One `Generator#generate` pass reads `Configuration`, selects writable and non-excluded pages via `Census`, interns one `Entry` per page, groups them into root, category, collection, and registered custom scopes via `ScopeBuilder`, maps scopes and Markdown entries to URL-form paths in `Manifest`, and populates `build_state` (public sidecar hrefs and decoded destination-to-content pairs).
 
-Generated files are destination output. Manifest row paths stay URL-form, with kinds `:llms_txt`, `:llms_full_txt`, and `:sidecar`. `Generator#generate` is the only plugin code that unescapes those paths for destination files and occupation, and that escapes them for public hrefs. Href escaping keeps reserved percent-encodings such as `%3F` and still encodes raw spaces and non-ASCII characters. Public hrefs then go through Jekyll's `absolute_url` filter, so `baseurl` slash rules match the site's own templates. It stores hrefs and a hash of absolute decoded destination to content on module-level `JekyllLlmSidecars.build_state`. Those files are not members of `site.static_files`. Jekyll cleans the destination before it writes, and the clean hook receives only the obsolete path list, so the hook removes the keys of `build_state.files` from that list. `:site, :post_write` then writes the stored files. A path omitted from the list is left for the cleaner to delete. `:site, :after_reset` clears `build_state`.
+## Naming Rule
 
-## Destination Files
+Every configuration key and Ruby name states its value kind, and each output uses one canonical name across `_config.yml`, Ruby APIs, `Manifest::Row#kind`, specs, and `README.md`:
 
-Anything that walks `site.static_files` must not see these files. They have no source URL. Putting them back on that list is what made `jekyll-sitemap` raise.
+- **Outputs:** `llms.txt` → `llms_txt` (`:llms_txt`), `llms-full.txt` → `llms_full_txt` (`:llms_full_txt`), sidecars → `sidecars` (`:sidecar`). Avoid alternate names such as `index` or `corpus`.
+- **Boolean settings:** Verb phrases in config and front matter (`create_*`, `include_*`, front matter `create_llm_sidecars`), with `?` appended in Ruby.
+- **List settings:** Plural noun phrases naming element type (`included_collections`, `excluded_globs`), with the exact same name in Ruby.
+- **Mechanism classes:** Keep concise names; rename a class only when a replacement is genuinely clearer.
 
-## Entry Identity
+## Change Surfaces
 
-The intern table compares pages by object identity. A URL is a binding, not an identity: one page can appear in the root `llms.txt`, a category scope, a collection scope, and a custom scope, and each of those lists the same entry.
+| When changing... | Read / edit |
+| --- | --- |
+| `_config.yml` options, defaults, validation, removed-key warnings | `lib/jekyll-llm-sidecars/configuration.rb` |
+| Page/collection eligibility, `write?`, front-matter opt-out, globs | `lib/jekyll-llm-sidecars/census.rb` |
+| Interned per-page `summary`, `preamble`, or `body` slots | `lib/jekyll-llm-sidecars/entry.rb`, `summary.rb`, `preamble.rb`, `body.rb` |
+| Scope grouping, entry sorting, custom builder registration | `lib/jekyll-llm-sidecars/scope.rb`, `scope_builder.rb` |
+| Output URL mapping and collision detection | `lib/jekyll-llm-sidecars/manifest.rb` |
+| Rendering, occupation check, URL/path boundary, `build_state` | `lib/jekyll-llm-sidecars/generator.rb` |
+| `<link>` injection, cleaner preservation, disk writes, build reset | `lib/jekyll-llm-sidecars/hooks.rb` |
+
+## Invariants and Fences
+
+- **Generated files stay off `site.static_files`:** Generated outputs have no source file on disk; adding them to `site.static_files` breaks sibling generators such as `jekyll-sitemap`. Instead, `build_state` holds them out-of-band: `:clean, :on_obsolete` strips `build_state.files` keys from Jekyll's `obsolete` deletion list (preserving current outputs while letting stale ones be deleted), `:site, :post_write` writes them, and `:site, :after_reset` clears `build_state`.
+- **Object-identity `Entry` interning (`Census.call` resets):** `Entry` interns by `page` object identity (`compare_by_identity`), not URL, because one page can appear in multiple scopes and a sidecar while computing `summary`, `preamble`, and `body` at most once. `Census.call` clears the registry at the start of every build, and a second `Entry.new` for the same page does not reinstall computers.
+- **URL space vs. destination space (`Manifest` → `Generator#generate`):** `Manifest` stores URL-form paths. `Generator#generate` is the sole boundary that unescapes them (`Jekyll::URL.unescape_path`) for `site.dest` occupation and writes (remembering Jekyll 4 `Page#destination` ignores its argument and prefixes `site.dest`) and escapes them (`href_path` preserving `%3F` before `UrlFilterHost#absolute_url`) for public links.
+- **Direct Liquid evaluation (`Body.render`):** Sidecar bodies and excerpt notes render via `Liquid::Template.parse` and `render!` rather than `site.liquid_renderer`, honoring `page.render_with_liquid?` (derived by Jekyll from `page.content`) so Jekyll's `:pre_render` HTML pipeline is left untouched.
+- **Jekyll metadata lookup (`page.data[...]`):** Read front matter via `page.data[key]` (not `Page#[]`, which dispatches through `ATTRIBUTES_FOR_LIQUID`, nor `Hash#fetch`, which bypasses `default_proc`) paired with `key?(key) || !value.nil?` so both Jekyll `defaults` and explicit YAML `nil` behave consistently.
