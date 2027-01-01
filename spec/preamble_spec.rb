@@ -136,7 +136,7 @@ RSpec.describe JekyllLlmSidecars::Preamble do
       expect(text).not_to include("site-author")
     end
 
-    it "leaves the body H1 for the sidecar file to keep" do
+    it "emits only the title H1 and date when the body starts with the same H1" do
       text, = call_for(
         { "_posts/2020-01-04-echo.md" => "---\ntitle: Echo\n---\n# Echo\n\nAfter.\n" },
         title: "Echo"
@@ -205,13 +205,11 @@ RSpec.describe JekyllLlmSidecars::Preamble do
       expect(described_class.call(entry_for(page))).to eq("# Generated\n\n2020-01-04 - Default Writer\n\n")
     end
 
-    # Reads the H1 title from entry.summary instead of recomputing Summary.line.
-    it "reads the title from entry.summary without calling Summary.line" do
+    it "takes the title from entry.summary" do
       site = build_site("about.md" => "---\ntitle: Ignored\n---\nBody\n")
       page = site.pages.find { |candidate| candidate.name == "about.md" }
       entry = entry_for(page, summary_computer: ->(_) { JekyllLlmSidecars::Summary::Line.new("Cached Title", nil) })
 
-      expect(JekyllLlmSidecars::Summary).not_to receive(:line)
       expect(described_class.call(entry)).to eq("# Cached Title\n\n")
     end
   end

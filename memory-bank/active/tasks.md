@@ -28,6 +28,8 @@ Every other unit changes tests only. Each strengthened assertion must be shown t
 - F18: `Manifest` skips posts → example fails
 - F26: an empty collection stops the later ones → example fails
 - F27: the collection scope holds a copy of the Entry → example fails
+- F4 (added after preflight): every removed-key warning names the same option → example fails
+- F13 (added after preflight): the glob is compared with the sidecar path instead of the source path → example fails
 - F30, F31: a page whose sidecar was skipped still gets an alternate link → examples fail
 
 ### Test Infrastructure
@@ -75,7 +77,7 @@ Every other unit changes tests only. Each strengthened assertion must be shown t
 3. F4: derive the count as `legacy.size + 1`, with a comment for the extra front matter warning, and compare the option names in the messages with `legacy.keys`.
 4. F33, F34, F35: delete the three duplicate examples.
 
-### 5. `spec/census_spec.rb` (F11, F12, F13, F14, F15) — test-only
+### ✅ 5. `spec/census_spec.rb` (F11, F12, F13, F14, F15) — test-only
 
 - Files: `spec/census_spec.rb`
 
@@ -84,7 +86,7 @@ Every other unit changes tests only. Each strengthened assertion must be shown t
 3. F13: rename to "drops a document when a glob matches its source path from the site root", and give `about.md` a permalink so its source and sidecar paths differ. Rename the next example to "drops a document when a glob matches page.path".
 4. F14, F15: rename to "drops a directory index when the glob is /dir/**/*" and "drops a page directly inside the directory when the glob is /dir/**/*".
 
-### 6. `configuration`, `manifest`, `entry`, `preamble` specs (F16, F17, F18, F22, F23, F24) — test-only
+### ✅ 6. `configuration`, `manifest`, `entry`, `preamble` specs (F16, F17, F18, F22, F23, F24) — test-only
 
 - Files: `spec/configuration_spec.rb`, `spec/manifest_spec.rb`, `spec/entry_spec.rb`, `spec/preamble_spec.rb`
 
@@ -95,7 +97,7 @@ Every other unit changes tests only. Each strengthened assertion must be shown t
 5. F23: rename to "emits only the title H1 and date when the body starts with the same H1".
 6. F24: delete the `not_to receive(:line)` check, rename to "takes the title from entry.summary", and correct its comment.
 
-### 7. `spec/scope_spec.rb` (F25, F26, F27, F28) — test-only
+### ✅ 7. `spec/scope_spec.rb` (F25, F26, F27, F28) — test-only
 
 - Files: `spec/scope_spec.rb`
 
@@ -104,7 +106,7 @@ Every other unit changes tests only. Each strengthened assertion must be shown t
 3. F27: add a writeable `garden` collection whose document has the `record` category, include it in `included_collections`, and assert that the category, collection, and registered scopes hold the same Entry object.
 4. F28: rename to "ignores a nil inside the array a registered builder returns".
 
-### 8. `summary`, `readme`, `version` specs (F7, F8, F9, F10, F29) — test-only, plus one doc comment
+### ✅ 8. `summary`, `readme`, `version` specs (F7, F8, F9, F10, F29) — test-only, plus one doc comment
 
 - Files: `spec/summary_spec.rb`, `spec/readme_spec.rb`, `spec/version_spec.rb`, `lib/jekyll-llm-sidecars/summary.rb`
 
@@ -113,7 +115,7 @@ Every other unit changes tests only. Each strengthened assertion must be shown t
 3. F9: in the child process, after the require, check that `VERSION` is a valid gem version and that `Jekyll::LlmSidecars` is undefined. Delete the in-process example.
 4. F10: in the child process, rescue `LoadError` and check that `error.path` is `jekyll/llm_sidecars`.
 
-### 9. Prove the strengthened assertions — verification, no repo changes
+### ✅ 9. Prove the strengthened assertions — verification, no repo changes
 
 - Files: none in the repo; scratch copies only
 
@@ -148,5 +150,5 @@ No new technology - validation not required
 - [x] Technology validation complete
 - [x] Pre-Mortem complete
 - [x] Preflight
-- [ ] Build
+- [x] Build
 - [ ] QA

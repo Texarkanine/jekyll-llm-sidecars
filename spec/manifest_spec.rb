@@ -114,6 +114,9 @@ RSpec.describe JekyllLlmSidecars::Manifest do
       slash = entries.find { |entry| entry.page.data["title"] == "Slash" }
       sidecars = rows.select { |row| row.kind == :sidecar }
 
+      expect(sidecars.map(&:path)).to contain_exactly(
+        "/about.md", "/foo/bar/baz.md", "/foo/bar/index.md", "/record/2020/01/02/hello.md"
+      )
       expect(sidecars.find { |row| row.entries == [baz] }.path).to eq("/foo/bar/baz.md")
       expect(sidecars.find { |row| row.entries == [slash] }.path).to eq("/foo/bar/index.md")
     end

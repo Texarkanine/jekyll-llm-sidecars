@@ -41,3 +41,15 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
     - Add planted faults for F4 and F13
     - Keep F4 and F27 within `RSpec/ExampleLength` 20
     - Re-running the SLOBAC audit afterwards is left to the operator
+
+## 2026-12-31 - BUILD - COMPLETE
+
+* Work completed
+    - Fixed all 35 findings; 281 examples became 273
+    - Passed the full suite with enforced coverage, RuboCop, and the full Mutant run (3493/3493)
+    - Planted 15 faults: every old example missed its fault and every new example caught it
+* Decisions made
+    - F4 checks the option names from every warning instead of only a derived count
+    - F12 merged with its near-duplicate
+* Insights
+    - Running the old and new example against the same planted fault shows directly whether a stronger assertion is worth having

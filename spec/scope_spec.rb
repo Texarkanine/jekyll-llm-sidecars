@@ -100,7 +100,8 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       expect(scoped_paths([undated, dated])).to eq(%w[a.md b.md])
     end
 
-    it "sorts an epoch-dated document ahead of a newer missing-date sentinel" do
+    # An undated page counts as the epoch. A later stand-in date would put b.md first.
+    it "breaks an epoch tie by path when the dated document has the earlier path" do
       dated = instance_double(Jekyll::Document, relative_path: "a.md", date: Time.at(0))
       undated = instance_double(Jekyll::Page, relative_path: "b.md")
 
@@ -304,7 +305,7 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       site = build_site(
         { "_garden/note.md" => page_body(title: "Note") },
         "collections" => {
-          "drafts" => { "output" => false },
+          "drafts" => { "output" => true },
           "garden" => { "output" => true }
         },
         "llm_sidecars" => {
@@ -328,26 +329,23 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
 
     it "holds the census Entry in category, collection, and registered scopes" do
       site = build_site(
-        { "_posts/2020-01-02-hello.md" => page_body(title: "Hello", extra: "categories: [record]") },
-        "collections" => { "posts" => { "output" => true } },
-        "llm_sidecars" => { "create_category_scopes" => true, "create_collection_scopes" => true }
+        { "_garden/note.md" => page_body(title: "Note", extra: "categories: [record]") },
+        "collections" => { "garden" => { "output" => true } },
+        "llm_sidecars" => {
+          "create_category_scopes" => true,
+          "create_collection_scopes" => true,
+          "included_collections" => %w[garden]
+        }
       )
       census = entries_for(site)
       JekyllLlmSidecars.register_scope_builder do |_site, _configuration, entries|
-        [
-          JekyllLlmSidecars::Scope.new(
-            path_prefix: "/tags/record/",
-            title: "record",
-            description: "Tag: record",
-            entries: entries.select { |entry| entry.page.data["title"] == "Hello" }
-          )
-        ]
+        [JekyllLlmSidecars::Scope.new(path_prefix: "/tags/record/", title: "", description: nil, entries: entries)]
       end
       scopes = described_class.call(site, JekyllLlmSidecars::Configuration.new(site), census)
-      hello = census.find { |entry| entry.page.data["title"] == "Hello" }
+      held = %w[/category/record/ /garden/ /tags/record/].map { |prefix| scope_at(scopes, prefix).entries }
 
-      expect(scope_at(scopes, "/category/record/").entries).to include(hello)
-      expect(scope_at(scopes, "/tags/record/").entries).to include(hello)
+      expect(census.size).to eq(1)
+      expect(held).to all(contain_exactly(equal(census.first)))
     end
 
     it "passes the site, configuration, and census array to a registered builder" do
@@ -396,7 +394,7 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       expect(scopes_for(site).map(&:path_prefix)).to eq(["/"])
     end
 
-    it "adds no scope when a registered builder returns nil" do
+    it "ignores a nil inside the array a registered builder returns" do
       site = build_site("about.md" => page_body(title: "About"))
       JekyllLlmSidecars.register_scope_builder { [nil] }
 

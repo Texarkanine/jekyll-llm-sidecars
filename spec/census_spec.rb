@@ -2,25 +2,6 @@
 
 require "spec_helper"
 
-Jekyll::Hooks.register(:site, :post_read) do |site|
-  next unless site.config["create_llm_sidecars_bracket_false"]
-
-  subclass = Class.new(Jekyll::Page) do
-    def [](property)
-      return false if %w[create_llm_sidecars llms].include?(property)
-
-      super
-    end
-  end
-  site.pages.map! do |page|
-    next page unless page.name == "about.md"
-
-    source_dir = File.dirname(page.relative_path)
-    source_dir = "" if source_dir == "."
-    subclass.new(site, site.source, source_dir, page.name)
-  end
-end
-
 RSpec.describe JekyllLlmSidecars::Census do
   describe ".call" do
     def relative_paths(entries)
@@ -121,15 +102,6 @@ RSpec.describe JekyllLlmSidecars::Census do
       )
     end
 
-    it "does not warn about real collections" do
-      site = build_site(
-        base_files,
-        "llm_sidecars" => { "included_collections" => %w[posts] }
-      )
-
-      expect(warnings_for { census_for(site) }).to eq([])
-    end
-
     it "skips an included collection name that is not a collection" do
       site = build_site(
         base_files,
@@ -219,18 +191,25 @@ RSpec.describe JekyllLlmSidecars::Census do
       expect(lines).to eq([])
     end
 
-    it "records no to_ary warning for a default site" do
+    it "logs no warning for a default site" do
       site = build_site(base_files)
-      lines = deprecation_lines { census_for(site) }
+      entries = nil
+      warnings = warnings_for { entries = census_for(site) }
 
-      expect(lines).to eq([])
+      expect(warnings).to eq([])
+      expect(relative_paths(entries)).to eq(["_posts/2020-01-02-hello.md", "about.md"])
     end
 
     it "keeps a page when front matter omits create_llm_sidecars and the page reader returns false" do
-      site = build_site(
-        { "about.md" => page_body(title: "About") },
-        "create_llm_sidecars_bracket_false" => true
-      )
+      subclass = Class.new(Jekyll::Page) do
+        def [](property)
+          return false if %w[create_llm_sidecars llms].include?(property)
+
+          super
+        end
+      end
+      site = build_site("about.md" => page_body(title: "About"))
+      site.pages.map! { |page| subclass.new(site, site.source, "", page.name) }
 
       warnings = warnings_for { expect(relative_paths(census_for(site))).to include("about.md") }
       expect(warnings).to eq([])
@@ -373,14 +352,17 @@ RSpec.describe JekyllLlmSidecars::Census do
       expect(paths).to include("keep.md")
     end
 
-    it "drops a document when a glob matches its markdown path" do
-      site = build_site("about.md" => page_body(title: "About"), "keep.md" => page_body(title: "Keep"))
+    it "drops a document when a glob matches its source path from the site root" do
+      site = build_site(
+        "about.md" => page_body(title: "About", extra: "permalink: /info/"),
+        "keep.md" => page_body(title: "Keep")
+      )
       site.config["llm_sidecars"] = { "excluded_globs" => ["/about.md"] }
 
       expect(relative_paths(census_for(site))).to eq(["keep.md"])
     end
 
-    it "drops a document when a glob matches its source path" do
+    it "drops a document when a glob matches page.path" do
       site = build_site("about.md" => page_body(title: "About"), "keep.md" => page_body(title: "Keep"))
       about = site.pages.find { |page| page.name == "about.md" }
       site.config["llm_sidecars"] = { "excluded_globs" => [about.path] }
@@ -388,7 +370,7 @@ RSpec.describe JekyllLlmSidecars::Census do
       expect(relative_paths(census_for(site))).to eq(["keep.md"])
     end
 
-    it "drops a directory index when the glob ends in a double star" do
+    it "drops a directory index when the glob is /dir/**/*" do
       site = build_site(
         "tags/index.md" => page_body(title: "Tags", extra: "permalink: /tags/index.html"),
         "keep.md" => page_body(title: "Keep")
@@ -398,7 +380,7 @@ RSpec.describe JekyllLlmSidecars::Census do
       expect(relative_paths(census_for(site))).to eq(["keep.md"])
     end
 
-    it "drops a one-segment path when the glob ends in a double star" do
+    it "drops a page directly inside the directory when the glob is /dir/**/*" do
       site = build_site(
         "error/404.md" => page_body(title: "Missing", extra: "permalink: /error/404.html"),
         "keep.md" => page_body(title: "Keep")

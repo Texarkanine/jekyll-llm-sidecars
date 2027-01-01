@@ -1,15 +1,19 @@
 # Active Context
 
 ## Current Task: slobac-audit-fixes
-**Phase:** PREFLIGHT - COMPLETE (PASS WITH ADVISORY)
+**Phase:** BUILD - COMPLETE
 
 ## What Was Done
-- Operator approved the restated intent, including the small `lib/` edits for findings 19 and 29.
-- Complexity: Level 2. The work corrects existing tests across many spec files, with two small library edits and no open design questions.
-- Baseline before any change: 281 examples pass, line coverage 100%, RuboCop clean, Mutant 3494/3494 killed.
-- Scratch-copy probe: deleting the six duplicate examples keeps all 928 `Generator` and `Hooks` mutants killed. Deleting the finding 19 or 29 example alone leaves one survivor each.
+- All 35 findings are fixed. The suite went from 281 to 273 examples.
+- Library: `lib/jekyll-llm-sidecars/body.rb` uses `config.fetch("liquid")`; `lib/jekyll-llm-sidecars/summary.rb` documents that a blank excerpt is not rendered.
+- Specs changed: `body`, `census`, `configuration`, `entry`, `generator`, `hooks`, `manifest`, `preamble`, `readme`, `scope`, `version`, and `spec/support/site_fixtures.rb`. `spec/summary_spec.rb` needed no change, because finding 29 keeps its example.
+- Checks: 273 examples pass, line coverage 100%, RuboCop clean, Mutant 3493/3493 killed with no new ignores.
+- 15 planted faults in scratch copies: each old example stayed green and each new example failed for the intended reason.
 
-- Plan written to `tasks.md`: nine units, one executable (finding 19, test first), the rest test-only, and a final unit that proves each strengthened assertion fails against a planted fault.
+## Deviations From the Plan
+- F4 compares the option names from every warning with `[*legacy.keys, "llms"]`. That also fixes the count, so there is no separate size check.
+- F10's child process exits with the underlying error text, so a failure says which load failed.
+- F12 merged with "does not warn about real collections", which ran the same effective configuration.
 
 ## Next Step
-- Build.
+- QA.

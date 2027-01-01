@@ -5,6 +5,8 @@ module JekyllLlmSidecars
   class Summary
     Line = Data.define(:title, :notes)
 
+    # A blank excerpt is skipped without rendering its Liquid.
+    #
     # @param page [Jekyll::Page, Jekyll::Document]
     # @return [Line] link title and optional notes; notes are one line
     def self.line(page)

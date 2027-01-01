@@ -152,8 +152,7 @@ RSpec.describe JekyllLlmSidecars do
         content: "# Wrong Title\n"
       }
       error = verify_demo_block(block, dest_dir)
-      expect(error).to include("<!-- demo-output: llms.txt -->")
-      expect(error).to include(File.join(dest_dir, "llms.txt"))
+      expect(error).to start_with("README block `#{block[:marker]}` differs from #{File.join(dest_dir, "llms.txt")}:")
     end
 
     it "rejects a truncated demo-output-contains tag and names the block and file" do
@@ -165,8 +164,8 @@ RSpec.describe JekyllLlmSidecars do
         content: '<link rel="alternate" type="text/markdown" href="https://example.com/meta/2024/05/01/hello-world.md"'
       }
       error = verify_demo_block(block, dest_dir)
-      expect(error).to include("<!-- demo-output-contains: meta/2024/05/01/hello-world.html -->")
-      expect(error).to include(File.join(dest_dir, "meta/2024/05/01/hello-world.html"))
+      file_path = File.join(dest_dir, "meta/2024/05/01/hello-world.html")
+      expect(error).to start_with("README block `#{block[:marker]}` snippet not found in #{file_path}:")
     end
 
     it "builds alongside jekyll-sitemap, jekyll-feed, and jekyll-redirect-from in isolation" do
