@@ -408,7 +408,7 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       expect(scopes_for(site).map(&:path_prefix)).to eq(["/"])
     end
 
-    it "adds no scope when a registered builder returns nothing" do
+    it "adds no scope when a registered builder returns an empty array" do
       site = build_site("about.md" => page_body(title: "About"))
       JekyllLlmSidecars.register_scope_builder { |_site, _configuration, _entries| [] }
 

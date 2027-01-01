@@ -93,3 +93,20 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
     - Added the bare-`nil` scope builder example; 274 examples now pass
 * Insights
     - With `collections_dir` set, post and collection source paths are relative to that directory, not the site root, so the README's second path rule is inexact there. Not changed, because it was not part of the request.
+
+## 2026-12-31 - QA (REWORK) - COMPLETE (PASS)
+
+* Work completed
+    - Re-ran the suite with enforced coverage, RuboCop, and the full Mutant run: all pass (274 examples, 3493/3493 killed)
+    - Repeated the bare-`nil` fault and the README path check independently; both confirm Build's results
+    - Wrote `.qa-validation-status`; first line: `PASS`
+* Decisions made
+    - No finding blocks; two advisories recorded in `tasks.md`
+* Insights
+    - With `collections_dir: stuff`, the glob `/stuff/_posts/<file>` excludes nothing and `/_posts/<file>` is the path compared
+
+## 2026-12-31 - REWORK - COMPLETE
+
+* Work completed
+    - Renamed one example title after QA, on its advisory, and rechecked the suite, RuboCop, and the `Scope` and `ScopeBuilder` mutants (578/578)
+    - Checked the persistent memory bank files; none needed a change
