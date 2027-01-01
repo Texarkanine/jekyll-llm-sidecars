@@ -9,7 +9,6 @@
 - All six milestones are checked off
 
 ## Next Step
-- Remove completed worker worktrees
-- Run coordinator capstone `/niko-archive`
-- Report the wave summary
+- Wait for capstone archive worker `74736bb3-b319-4fe9-96b9-d3847bedd720`
+- Then report the wave summary
 - Director still owns merging PR #47

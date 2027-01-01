@@ -317,5 +317,17 @@ Plan and drive a Level 4 operator wave for issues #37, #21, #25, #27, #26, and #
     - Leave PR #47 open and non-draft for the Director to merge
 * Insights
     - All six milestones are now `- [x]`; capstone archive is next
-* Insights
     - QA first failed because `ClassLength` stayed 114 after the YARD move dropped `Generator` to 113
+
+## 2026-12-31 - CAPSTONE - COMPLETE
+
+* Work completed
+    - Removed completed worker worktrees for #37, #21, #25, #27, #26, and #29
+    - Left local and remote branches in place
+    - Confirmed all six milestones remain `- [x]`
+* Decisions made
+    - Launched capstone archive worker `74736bb3-b319-4fe9-96b9-d3847bedd720`
+    - Enter the Level 4 archive phase
+* Insights
+    - PRs #41, #42, #44, #45, and #46 are merged into `main`
+    - PR #47 remains open for the Director to merge
