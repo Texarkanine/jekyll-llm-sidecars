@@ -33,42 +33,38 @@ Lint/DuplicateBranch:
 Layout/LineLength:
   Max: 120
 
-# Metrics - relaxed limits for Jekyll plugin code
+# Metrics - RuboCop defaults, raised only to the current worst case
 Metrics/AbcSize:
-  Max: 100
-  Exclude:
-    - 'lib/**/hooks.rb'
+  # Default 17. Current worst case is Generator#generate at 38.72.
+  Max: 38.72
 
 Metrics/BlockLength:
-  Max: 30
+  Max: 25
   Exclude:
     - 'spec/**/*'
     - '*.gemspec'
-    - 'lib/**/hooks.rb'
 
 Metrics/ClassLength:
-  Max: 200
+  # Default 100. Current worst case is Generator at 113.
+  Max: 113
 
 Metrics/ModuleLength:
-  Max: 200
+  Max: 100
 
 Metrics/MethodLength:
-  Max: 60
-  Exclude:
-    - 'lib/**/hooks.rb'
+  # Default 10. Current worst case is unpublished_notes_site in spec/generator_spec.rb at 30.
+  Max: 30
 
 Metrics/CyclomaticComplexity:
-  Max: 25
-  Exclude:
-    - 'lib/**/hooks.rb'
+  # Default 7. Current worst case is 9, tied between ScopeBuilder#collection_scopes and verify_demo_block in spec/readme_spec.rb.
+  Max: 9
 
 Metrics/PerceivedComplexity:
-  Max: 25
-  Exclude:
-    - 'lib/**/hooks.rb'
+  # Default 8. Current worst case is 9, tied between ScopeBuilder#collection_scopes and verify_demo_block in spec/readme_spec.rb.
+  Max: 9
 
 Metrics/ParameterLists:
-  Max: 10
+  Max: 5
 
 # Gemspec
 Gemspec/DevelopmentDependencies:
