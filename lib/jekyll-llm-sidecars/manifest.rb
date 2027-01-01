@@ -77,7 +77,9 @@ module JekyllLlmSidecars
 
     private
 
+    # /x/foo.html is the archive page itself, so its scope files go in /x/foo/.
     def output_path(prefix, filename)
+      prefix = prefix.delete_suffix(".html")
       prefix = "#{prefix}/" unless prefix.end_with?("/")
 
       "#{prefix}#{filename}"

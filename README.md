@@ -196,9 +196,11 @@ When you set `excluded_globs`, your list replaces the default list. Copy the def
 
 A category scope has the category name as its H1 and `Category: <name>` as its blockquote. A collection scope has the collection label as its H1 and `Collection: <label>` as its blockquote.
 
-Category scope files go in the category archive directory. If jekyll-archives sets `permalinks.category`, the plugin uses that template. The template must end in `/`, or the build fails when jekyll-archives also makes category pages. If `permalinks.category` is not set, the plugin uses `/category/:name/`, which is the jekyll-archives default. If jekyll-archives sets `slug_mode`, the plugin uses that mode to make `:name`. The plugin does not need jekyll-archives.
+Category scope files go in the category archive directory. If jekyll-archives sets `permalinks.category`, the plugin uses that template. If not, it uses `/category/:name/`, which is the jekyll-archives default. If jekyll-archives sets `slug_mode`, the plugin uses that mode to make `:name`. The plugin does not need jekyll-archives.
 
 Collection scope files go in `/<label>/`.
+
+If a scope's path ends in `.html`, its files go in the directory without `.html`. For example, `/category/:name.html` puts them in `/category/:name/`. If Jekyll writes a file with the same name as a scope's directory, the plugin warns and leaves out that scope's files.
 
 ### Custom Scopes
 
@@ -227,7 +229,7 @@ JekyllLlmSidecars.register_scope_builder do |site, _config, entries|
 end
 ```
 
-With this plugin and the default jekyll-archives settings, `/tag/foo/llms.txt` lists the included posts with the tag `foo`. If you set `permalinks.tag`, it must also end in `/`.
+With this plugin and the default jekyll-archives settings, `/tag/foo/llms.txt` lists the included posts with the tag `foo`.
 
 The block gets the site, the configuration, and the list of included entries. `entry.page` is the Jekyll page or document. The block returns a list of `JekyllLlmSidecars::Scope` objects. The plugin ignores `nil` values and scopes with no entries. `title` and `description` become the H1 and blockquote of that scope's `llms.txt` and `llms-full.txt`.
 

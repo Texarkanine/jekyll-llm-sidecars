@@ -917,6 +917,41 @@ RSpec.describe JekyllLlmSidecars::Generator do
       expect(read_dest(site, "/llms.txt")).to include("[café.md](https://example.com/caf%C3%A9.html)")
     end
 
+    it "writes category scope files beside an archive page that ends in .html" do
+      site = process_site(
+        {
+          "news.html" => "---\npermalink: /category/news.html\n---\nArchive\n",
+          "_posts/2020-01-02-hello.md" => page_body(title: "Hello", extra: "categories: [news]")
+        },
+        "llm_sidecars" => { "create_category_scopes" => true },
+        "jekyll-archives" => { "permalinks" => { "category" => "/category/:name.html" } }
+      )
+
+      expect(read_dest(site, "/category/news.html")).to eq("Archive\n")
+      expect(read_dest(site, "/category/news/llms.txt")).to start_with("# news\n")
+    end
+
+    # A file and a directory cannot share a name, so this scope has nowhere to go.
+    it "warns and skips a scope when Jekyll writes a file where its directory must go" do
+      allow(Jekyll.logger).to receive(:warn).and_call_original
+      expect(Jekyll.logger).to receive(:warn).with(
+        "Jekyll LLM Sidecars:", "Skipping /category/news/llms.txt because /category/news is a file"
+      ).and_call_original
+
+      site = process_site(
+        {
+          "category/news" => "Archive\n",
+          "_posts/2020-01-02-hello.md" => page_body(title: "Hello", extra: "categories: [news, other]")
+        },
+        "llm_sidecars" => { "create_category_scopes" => true },
+        "jekyll-archives" => { "permalinks" => { "category" => "/category/:name" } }
+      )
+
+      expect(read_dest(site, "/category/news")).to eq("Archive\n")
+      expect(read_dest(site, "/category/other/llms.txt")).to start_with("# other\n")
+      expect(read_dest(site, "/llms.txt")).to include("[Hello]")
+    end
+
     it "still writes llms.txt when a source file already occupies that destination" do
       site = process_site(
         {

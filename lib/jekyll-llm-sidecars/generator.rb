@@ -28,30 +28,36 @@ module JekyllLlmSidecars
       configuration = Configuration.new(site)
       entries = Census.call(site, configuration)
       scopes = ScopeBuilder.call(site, configuration, entries)
-      rows = Manifest.build(configuration, scopes, entries)
+      rows = writable_rows(site, Manifest.build(configuration, scopes, entries))
       sidecar_rows = rows.select { |row| row.kind == :sidecar }
-      occupied = site_destinations(site)
-      occupied_sidecars = sidecar_rows.select do |row|
-        occupied.include?(destination_path(site, row.path))
-      end
-      occupied_sidecars.each do |row|
-        Jekyll.logger.warn(
-          "Jekyll LLM Sidecars:",
-          "Skipping sidecar #{row.path} because that file already exists"
-        )
-      end
-      published = sidecar_rows - occupied_sidecars
-      sidecar_paths = published.to_h { |row| [row.entries.first, row.path] }
-      hrefs = published.to_h { |row| [row.entries.first.page, absolute(site, row.path)] }
-
-      kept_rows = rows - occupied_sidecars
-      files = kept_rows.to_h do |row|
+      sidecar_paths = sidecar_rows.to_h { |row| [row.entries.first, row.path] }
+      hrefs = sidecar_rows.to_h { |row| [row.entries.first.page, absolute(site, row.path)] }
+      files = rows.to_h do |row|
         [destination_path(site, row.path), render_row(row, site, sidecar_paths)]
       end
       JekyllLlmSidecars.build_state = BuildState.new(hrefs: hrefs, files: files)
     end
 
     private
+
+    # Warns about and drops each row that one of Jekyll's own files leaves no room for.
+    def writable_rows(site, rows)
+      occupied = site_destinations(site)
+      rows.reject do |row|
+        message = skip_message(site, row, occupied)
+        Jekyll.logger.warn("Jekyll LLM Sidecars:", message) if message
+        message
+      end
+    end
+
+    def skip_message(site, row, occupied)
+      directory = File.dirname(row.path)
+      if row.kind == :sidecar && occupied.include?(destination_path(site, row.path))
+        "Skipping sidecar #{row.path} because that file already exists"
+      elsif occupied.include?(destination_path(site, directory))
+        "Skipping #{row.path} because #{directory} is a file"
+      end
+    end
 
     def render_row(row, site, sidecar_paths)
       case row.kind
