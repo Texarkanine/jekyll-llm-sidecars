@@ -85,3 +85,11 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
 
 * Decisions made
     - Level 1: one README correction and one new example, with no library change
+
+## 2026-12-31 - BUILD (REWORK) - COMPLETE
+
+* Work completed
+    - Corrected the README's "Excluding Pages" list
+    - Added the bare-`nil` scope builder example; 274 examples now pass
+* Insights
+    - With `collections_dir` set, post and collection source paths are relative to that directory, not the site root, so the README's second path rule is inexact there. Not changed, because it was not part of the request.

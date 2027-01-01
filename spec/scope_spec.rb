@@ -394,6 +394,13 @@ RSpec.describe JekyllLlmSidecars::ScopeBuilder do
       expect(scopes_for(site).map(&:path_prefix)).to eq(["/"])
     end
 
+    it "adds no scope when a registered builder returns nil" do
+      site = build_site("about.md" => page_body(title: "About"))
+      JekyllLlmSidecars.register_scope_builder { nil }
+
+      expect(scopes_for(site).map(&:path_prefix)).to eq(["/"])
+    end
+
     it "ignores a nil inside the array a registered builder returns" do
       site = build_site("about.md" => page_body(title: "About"))
       JekyllLlmSidecars.register_scope_builder { [nil] }

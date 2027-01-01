@@ -1,10 +1,12 @@
 # Active Context
 
 ## Current Task: slobac-audit-fixes (rework)
-**Phase:** COMPLEXITY-ANALYSIS - COMPLETE
+**Phase:** BUILD - COMPLETE
 
 ## What Was Done
-- Rework classified as Level 1: one README correction and one new example for existing behavior.
+- `README.md`: corrected which path `excluded_globs` compares for pages, in its own `fix(docs)` commit.
+- `spec/scope_spec.rb`: added an example for a builder that returns a bare `nil`.
+- The full test suite, line coverage, RuboCop, and Mutant all pass.
 
 ## Next Step
-- Build.
+- QA.

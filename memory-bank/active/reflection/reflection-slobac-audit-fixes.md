@@ -8,16 +8,18 @@ complexity_level: 2
 
 ## Summary
 
-Fixed all 35 findings in the SLOBAC audit of `spec/`. The suite went from 281 to 273 examples, with line coverage at 100% and every Mutant mutation still killed.
+Fixed all 35 findings in the SLOBAC audit of `spec/`. The suite went from 281 to 274 examples, with line coverage at 100% and every Mutant mutation still killed.
 
 ## Requirements vs Outcome
 
 Every requirement was met. Library changes stayed within findings 19 and 29. Two checks went slightly further than the audit asked: F4 compares every warning's option name instead of only a count, and F10 reports which load failed.
 
-Left open on purpose:
+The first cycle left two items open, and the operator asked for both in a Level 1 rework:
 
-- A registered scope builder that returns a bare `nil` has no example. The audit called this a coverage gap to note, not a finding.
-- `README.md` says `excluded_globs` patterns are compared with "the full source path on disk". That is true for posts and collection documents, but for pages `page.path` is relative (`about.md`).
+- A registered scope builder that returns a bare `nil` now has its own example. A planted fault showed that no other example covered it.
+- `README.md` said `excluded_globs` patterns are compared with "the full source path on disk". That is true for posts and collection documents, but for pages `page.path` is relative (`about.md`). The list now says so.
+
+Still open: with `collections_dir` set, Jekyll makes post and collection source paths relative to that directory, so the README's "source path from the site root" is inexact in that setup.
 
 ## Plan Accuracy
 
