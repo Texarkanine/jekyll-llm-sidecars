@@ -1,13 +1,15 @@
 # Active Context
 
 ## Current Task: vi-two
-**Phase:** MILESTONE #29 - IN-PROGRESS
+**Phase:** MILESTONE #29 - COMPLETE, CAPSTONE NEXT
 
 ## What Was Done
-- Director merged PR #46 into `main`
-- Provisioned #29 at `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/jekyll-llm-sidecars-chore/issue-29` on `chore/issue-29`
-- Launched `/niko` worker for #29 (`430f43d5-7c7b-48e3-bfab-fd591cf343ab`)
+- Completed milestone #29 through Playbill DoD
+- PR #47 is open, non-draft, CI green, and ready for Director review: https://github.com/Texarkanine/jekyll-llm-sidecars/pull/47
+- All six milestones are checked off
 
 ## Next Step
-- Drive the #29 worker through natural `/niko` breakpoints and Playbill DoD
-- After #29 merges, run the capstone archive
+- Remove completed worker worktrees
+- Run coordinator capstone `/niko-archive`
+- Report the wave summary
+- Director still owns merging PR #47

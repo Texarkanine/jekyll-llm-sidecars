@@ -294,3 +294,28 @@ Plan and drive a Level 4 operator wave for issues #37, #21, #25, #27, #26, and #
     - #29 worker model: Grok 4.7, high effort
 * Insights
     - #29 is the last milestone in the wave
+
+## 2026-12-31 - MILESTONE #29 - DOD IN-PROGRESS
+
+* Work completed
+    - Worker `/niko` completed as Level 2 with `REFLECT COMPLETE` and QA `PASS`
+    - LocalReview skipped (`none`)
+    - Harvested `memory-bank/active/reflection/reflection-issue-29.md`
+* Decisions made
+    - Archive worker `b8a15496-e914-4d9a-8be9-0bf07c8e9b07` committed `chore: archive issue-29 and clear memory bank`
+    - Opened non-draft PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/47
+    - Waiting in the foreground for `ci-check` on PR #47
+
+## 2026-12-31 - MILESTONE #29 - COMPLETE
+
+* Work completed
+    - `ci-check` passed on PR #47: Test, Test Ruby 3.3, Test Jekyll 4.4.0, ruby-version, and Cursor Automation review all succeeded; CodeRabbit skipped
+    - Recorded landing status: PR https://github.com/Texarkanine/jekyll-llm-sidecars/pull/47 is ready for Director review and merge
+    - Confirmed harvested reflection `memory-bank/active/reflection/reflection-issue-29.md`
+    - Marked milestone #29 `- [x]`
+* Decisions made
+    - Leave PR #47 open and non-draft for the Director to merge
+* Insights
+    - All six milestones are now `- [x]`; capstone archive is next
+* Insights
+    - QA first failed because `ClassLength` stayed 114 after the YARD move dropped `Generator` to 113
