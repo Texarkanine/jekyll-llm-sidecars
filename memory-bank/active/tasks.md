@@ -118,11 +118,20 @@ No new technology - validation not required. RuboCop 1.93.0 is already the proje
 - [x] Pre-Mortem complete
 - [x] Preflight
 - [x] Build
-- [ ] QA
+- [x] QA
 
 ## QA Findings
 
-Result: FAIL (fixable). Build must rerun.
+Result: PASS.
 
 - [x] Blocking: `Metrics/ClassLength` has `Max: 114` and a comment saying `Generator` is at 114, but it now measures 113. Set both to 113 and run `bundle exec rubocop`. The YARD move lowered the count after the limits were measured.
 - Advisory: add a blank line between `priority :lowest` and the `@param` tag in `generator.rb`. Left unchanged.
+
+### QA re-run (after Build fix)
+
+Result: PASS. `.qa-validation-status` first line: `PASS`.
+
+- Resolved: `Metrics/ClassLength` `Max` and comment are now 113; independently re-measured at 113/100 under RuboCop defaults. Limit and comment are both true.
+- Verified: `bundle exec rubocop` 30 files no offenses; `bundle exec rspec` 281 examples 0 failures 100% line coverage.
+- Verified: every worst-case comment re-measured accurate (AbcSize 38.72, MethodLength 30, CyclomaticComplexity 9, PerceivedComplexity 9); BlockLength, ModuleLength, ParameterLists at defaults; all five `hooks.rb` excludes removed; CHANGELOG heading deleted; YARD tags on `def generate`; no change-detector specs; no docs owed.
+- Advisory carried: blank line between `priority :lowest` and the `@param` tag left unchanged; matches `Hooks.inject` placement. Does not block.

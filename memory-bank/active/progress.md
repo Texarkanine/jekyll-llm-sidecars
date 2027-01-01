@@ -74,3 +74,15 @@ Tighten RuboCop metric limits so growth is visible, drop leftover `hooks.rb` exc
     - Left the optional blank line in `generator.rb` unchanged
 * Insights
     - Moving YARD tags onto `def generate` dropped `Generator` ClassLength from 114 to 113
+
+## 2026-12-31 - QA - COMPLETE (PASS)
+
+* Work completed
+    - Re-reviewed the diff against the plan and brief; `.qa-validation-status` first line: `PASS`
+    - Independently re-measured all Metrics worst cases under RuboCop defaults; every limit and comment is accurate, including `ClassLength` 113
+    - `bundle exec rubocop`: 30 files, no offenses
+    - `bundle exec rspec`: 281 examples, 0 failures, 100% line coverage
+* Decisions made
+    - PASS with one carried advisory: the optional blank line between `priority :lowest` and the `@param` tag stays as-is, matching `Hooks.inject` placement
+* Insights
+    - All acceptance criteria verified: five `hooks.rb` excludes removed, limits at defaults or measured worst case with true comments, CHANGELOG heading deleted, YARD tags on `def generate`, no change-detector specs

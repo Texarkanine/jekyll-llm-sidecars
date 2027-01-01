@@ -2,7 +2,7 @@
 
 **Current Task:** Issue #29 housekeeping: tighten RuboCop metrics, remove a CHANGELOG leftover, move a doc comment
 
-**Phase:** BUILD - COMPLETE
+**Phase:** QA - COMPLETE (PASS)
 
 **Complexity:** Level 2
 
