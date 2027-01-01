@@ -45,8 +45,8 @@ Metrics/BlockLength:
     - '*.gemspec'
 
 Metrics/ClassLength:
-  # Default 100. Current worst case is Generator at 114.
-  Max: 114
+  # Default 100. Current worst case is Generator at 113.
+  Max: 113
 
 Metrics/ModuleLength:
   Max: 100

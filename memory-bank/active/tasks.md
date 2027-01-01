@@ -107,6 +107,7 @@ No new technology - validation not required. RuboCop 1.93.0 is already the proje
 - Preflight advisory: complexity comments name both tied locations (`ScopeBuilder#collection_scopes` and `verify_demo_block`).
 - Preflight advisory: Metrics header now says limits are RuboCop defaults, raised only to the current worst case.
 - Did not add `spec/.rubocop.yml`; that optional split was advisory and outside the issue.
+- After QA FAIL (fixable): re-measured Metrics on the post-YARD-move tree. `Generator` ClassLength is 113. Set `Metrics/ClassLength` `Max` and comment to 113. Left the blank-line advisory unchanged.
 
 ## Status
 
@@ -118,3 +119,10 @@ No new technology - validation not required. RuboCop 1.93.0 is already the proje
 - [x] Preflight
 - [x] Build
 - [ ] QA
+
+## QA Findings
+
+Result: FAIL (fixable). Build must rerun.
+
+- [x] Blocking: `Metrics/ClassLength` has `Max: 114` and a comment saying `Generator` is at 114, but it now measures 113. Set both to 113 and run `bundle exec rubocop`. The YARD move lowered the count after the limits were measured.
+- Advisory: add a blank line between `priority :lowest` and the `@param` tag in `generator.rb`. Left unchanged.

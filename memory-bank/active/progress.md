@@ -52,3 +52,25 @@ Tighten RuboCop metric limits so growth is visible, drop leftover `hooks.rb` exc
     - Did not add `spec/.rubocop.yml`
 * Insights
     - RuboCop 1.93.0 accepts `Metrics/AbcSize` `Max: 38.72`
+
+## 2026-12-31 - QA - COMPLETE (FAIL)
+
+* Work completed
+    - Reviewed the diff against the plan and brief; `.qa-validation-status` first line: `FAIL (fixable)`
+    - `bundle exec rubocop`: 30 files, no offenses
+    - `ENFORCE_COVERAGE=1 bundle exec rspec`: 281 examples, 0 failures
+* Decisions made
+    - Return to Build, not Plan: one limit and its comment need correcting
+* Insights
+    - `Generator` ClassLength is 114 on `origin/main` and 113 after the YARD move, so re-measure Metrics after comment moves
+
+## 2026-12-31 - BUILD - COMPLETE
+
+* Work completed
+    - Set `Metrics/ClassLength` `Max` and comment to 113 after re-measuring the post-YARD-move tree
+    - `bundle exec rubocop`: 30 files, no offenses
+    - `bundle exec rspec`: 281 examples, 0 failures
+* Decisions made
+    - Left the optional blank line in `generator.rb` unchanged
+* Insights
+    - Moving YARD tags onto `def generate` dropped `Generator` ClassLength from 114 to 113

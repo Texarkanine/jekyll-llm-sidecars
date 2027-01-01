@@ -8,7 +8,7 @@
 
 ## What Was Done
 
-Implemented the Level 2 plan.
+Implemented the Level 2 plan, then applied the QA fixable finding.
 
 Files modified:
 
@@ -18,11 +18,9 @@ Files modified:
 
 Decisions:
 
-- Re-measured at RuboCop 1.93.0 defaults with `hooks.rb` excludes removed: 20 offenses, same worst cases as planning.
-- Set `Metrics/AbcSize` `Max` to `38.72`; RuboCop accepted that value.
-- Complexity comments name both tied locations, following preflight advisory 1.
-- Reworded the Metrics header, following preflight advisory 2.
-- Left `MethodLength` at the tree-wide worst case of 30; did not add `spec/.rubocop.yml`.
+- Re-measured Metrics after the YARD move. `Generator` ClassLength is 113, so `Metrics/ClassLength` `Max` and comment are 113.
+- Other worst cases stayed the same: AbcSize 38.72, MethodLength 30, CyclomaticComplexity 9, PerceivedComplexity 9.
+- Left the optional blank line between `priority :lowest` and the YARD tags unchanged.
 
 Verification:
 

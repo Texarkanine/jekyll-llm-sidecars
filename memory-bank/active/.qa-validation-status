@@ -1,0 +1,19 @@
+FAIL (fixable)
+
+Build must rerun. One blocking finding; the plan itself is sound.
+
+Blocking:
+
+1. `.rubocop.yml` `Metrics/ClassLength` is not the current worst case. It sets `Max: 114` and its comment says `Generator` is at 114, but `Generator` now measures 113. `Max: 113` reports no offenses on `lib`, and `Max: 112` flags `Generator` at 113/112. `origin/main` measures 114. The YARD comment move in this same change lowered the count, and the limits were measured before that move. This misses the acceptance criterion "set it to the current worst case", leaves one line of growth unnoticed, and commits a false comment. Fix: set `Max: 113` and change the comment to 113, then run `bundle exec rubocop`.
+
+Advisories:
+
+1. Minor: `generator.rb` has no blank line between `priority :lowest` and the moved `@param` tag. Adding one does not change the ClassLength count.
+
+Verified:
+
+- `bundle exec rubocop` (1.93.0): 30 files, no offenses.
+- `ENFORCE_COVERAGE=1 bundle exec rspec`: 281 examples, 0 failures, 462/462 lines.
+- The other worst cases match their limits and comments: AbcSize 38.72, MethodLength 30, CyclomaticComplexity 9, PerceivedComplexity 9. BlockLength, ModuleLength and ParameterLists are at RuboCop defaults.
+- All five `hooks.rb` excludes are removed, the stray CHANGELOG heading is deleted, and the YARD tags sit on `def generate`.
+- No project docs needed an update.
