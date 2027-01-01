@@ -1,0 +1,1 @@
+2026-12-31 vi-two: PRs #41 #42 #44 #45 #46 #47. After #26 keys: create_sidecars, create_llms_txt, create_llms_full_txt, create_category_scopes, create_collection_scopes, include_pages, included_collections, excluded_globs. Opt-out: create_llm_sidecars: false.

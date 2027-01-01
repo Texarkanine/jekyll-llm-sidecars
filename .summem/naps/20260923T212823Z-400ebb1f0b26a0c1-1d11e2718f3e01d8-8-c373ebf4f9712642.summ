@@ -1,0 +1,1 @@
+Dest writes use post_write + clean hook; census reads collection.docs. Page#dir is URL dest dir. Jekyll 4.4 skips Liquid without tags; nil Page path crashes. Clear scope_builders around specs. Mutant runs only examples that executed the subject. Exclude uses FNM_PATHNAME.
