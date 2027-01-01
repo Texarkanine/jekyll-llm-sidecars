@@ -47,35 +47,35 @@ Measured on current `main` (`764016b`) with RuboCop 1.93.0. Re-measure at Build 
 - Files: `.rubocop.yml`
 - No tests: prose/policy artifact
 
-1. Re-run RuboCop with each `Metrics/*` `Max` at the RuboCop 1.93.0 default and with the `lib/**/hooks.rb` excludes removed. Record the current worst case for any cop whose default still flags code.
-2. Remove the `lib/**/hooks.rb` excludes from `Metrics/AbcSize`, `Metrics/BlockLength`, `Metrics/MethodLength`, `Metrics/CyclomaticComplexity`, and `Metrics/PerceivedComplexity`. Keep the existing `Metrics/BlockLength` excludes for `spec/**/*` and `*.gemspec`.
-3. Set each `Metrics/*` `Max` to the RuboCop default when the current tree already passes that default: `BlockLength` 25, `ModuleLength` 100, `ParameterLists` 5.
-4. Where the current tree exceeds the default, set `Max` to the current worst case and add a comment naming the default and the location that needs the higher limit: `AbcSize` 38.72 (`Generator#generate`), `ClassLength` 114 (`Generator`), `MethodLength` 30 (`spec/generator_spec.rb`), `CyclomaticComplexity` 9 (`ScopeBuilder#collection_scopes`), `PerceivedComplexity` 9 (`ScopeBuilder#collection_scopes`).
-5. If `Metrics/AbcSize` `Max: 38.72` still flags `Generator#generate`, raise that one `Max` to the smallest value RuboCop accepts that keeps the suite green, and say so in the comment.
-6. Run `bundle exec rubocop` and confirm zero offenses.
+1. [x] Re-run RuboCop with each `Metrics/*` `Max` at the RuboCop 1.93.0 default and with the `lib/**/hooks.rb` excludes removed. Record the current worst case for any cop whose default still flags code.
+2. [x] Remove the `lib/**/hooks.rb` excludes from `Metrics/AbcSize`, `Metrics/BlockLength`, `Metrics/MethodLength`, `Metrics/CyclomaticComplexity`, and `Metrics/PerceivedComplexity`. Keep the existing `Metrics/BlockLength` excludes for `spec/**/*` and `*.gemspec`.
+3. [x] Set each `Metrics/*` `Max` to the RuboCop default when the current tree already passes that default: `BlockLength` 25, `ModuleLength` 100, `ParameterLists` 5.
+4. [x] Where the current tree exceeds the default, set `Max` to the current worst case and add a comment naming the default and the location that needs the higher limit: `AbcSize` 38.72 (`Generator#generate`), `ClassLength` 114 (`Generator`), `MethodLength` 30 (`spec/generator_spec.rb`), `CyclomaticComplexity` 9 (`ScopeBuilder#collection_scopes`), `PerceivedComplexity` 9 (`ScopeBuilder#collection_scopes`).
+5. [x] If `Metrics/AbcSize` `Max: 38.72` still flags `Generator#generate`, raise that one `Max` to the smallest value RuboCop accepts that keeps the suite green, and say so in the comment.
+6. [x] Run `bundle exec rubocop` and confirm zero offenses.
 
 ### 2. Delete the stray CHANGELOG heading — prose/policy
 
 - Files: `CHANGELOG.md`
 - No tests: prose/policy artifact
 
-1. Delete the stray `## Changelog` line at the bottom of `CHANGELOG.md`. Leave the release-please entries above it unchanged.
+1. [x] Delete the stray `## Changelog` line at the bottom of `CHANGELOG.md`. Leave the release-please entries above it unchanged.
 
 ### 3. Move Generator YARD tags — prose/policy
 
 - Files: `lib/jekyll-llm-sidecars/generator.rb`
 - No tests: prose/policy artifact
 
-1. Move the `# @param site [Jekyll::Site]` and `# @return [void]` comments from above `priority :lowest` to immediately above `def generate(site)`, matching the placement used on `Hooks.inject`.
-2. Leave `priority :lowest` and the method body unchanged.
+1. [x] Move the `# @param site [Jekyll::Site]` and `# @return [void]` comments from above `priority :lowest` to immediately above `def generate(site)`, matching the placement used on `Hooks.inject`.
+2. [x] Leave `priority :lowest` and the method body unchanged.
 
 ### 4. Verify lint and suite — executable verification, no new tests
 
 - Files: none
 
-1. Run `bundle exec rubocop` and confirm zero offenses.
-2. Run `bundle exec rspec` and confirm the existing suite stays green.
-3. Do not add change-detector specs for the YAML, changelog, or comment edits.
+1. [x] Run `bundle exec rubocop` and confirm zero offenses.
+2. [x] Run `bundle exec rspec` and confirm the existing suite stays green.
+3. [x] Do not add change-detector specs for the YAML, changelog, or comment edits.
 
 ## Technology Validation
 
@@ -100,6 +100,14 @@ No new technology - validation not required. RuboCop 1.93.0 is already the proje
 - Build uses the planning-time worst cases after the tree has changed. Response: step 1 re-measures before editing `.rubocop.yml`.
 - `CHANGELOG.md` is regenerated later and the stray heading returns. Response: this task only deletes the current leftover; release-please remains the changelog writer.
 
+## Build notes
+
+- Re-measure at default Metrics with `hooks.rb` excludes removed still reported 20 offenses. Worst cases matched the plan.
+- `Metrics/AbcSize` `Max: 38.72` passed; the raise-higher fallback was not needed.
+- Preflight advisory: complexity comments name both tied locations (`ScopeBuilder#collection_scopes` and `verify_demo_block`).
+- Preflight advisory: Metrics header now says limits are RuboCop defaults, raised only to the current worst case.
+- Did not add `spec/.rubocop.yml`; that optional split was advisory and outside the issue.
+
 ## Status
 
 - [x] Initialization complete
@@ -107,6 +115,6 @@ No new technology - validation not required. RuboCop 1.93.0 is already the proje
 - [x] Implementation plan complete
 - [x] Technology validation complete
 - [x] Pre-Mortem complete
-- [ ] Preflight
-- [ ] Build
+- [x] Preflight
+- [x] Build
 - [ ] QA

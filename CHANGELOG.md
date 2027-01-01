@@ -33,5 +33,3 @@
 ### Features
 
 * add the jekyll-llm-sidecars plugin ([#1](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/1)) ([f0b0e1f](https://github.com/Texarkanine/jekyll-llm-sidecars/commit/f0b0e1f105de08ad64fb60e15e43f3b71064b69c))
-
-## Changelog

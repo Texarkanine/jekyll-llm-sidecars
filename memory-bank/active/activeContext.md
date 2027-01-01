@@ -2,20 +2,33 @@
 
 **Current Task:** Issue #29 housekeeping: tighten RuboCop metrics, remove a CHANGELOG leftover, move a doc comment
 
-**Phase:** PREFLIGHT - COMPLETE (PASS WITH ADVISORY)
+**Phase:** BUILD - COMPLETE
 
 **Complexity:** Level 2
 
 ## What Was Done
 
-Wrote the Level 2 implementation plan in `memory-bank/active/tasks.md`. The work is prose/policy plus lint-gate verification: no new executable plugin behavior and no new tests.
+Implemented the Level 2 plan.
 
-Planning measurements on RuboCop 1.93.0:
+Files modified:
 
-- Defaults already pass for `BlockLength` (worst 14), `ModuleLength` (worst 50), and `ParameterLists` (worst 4).
-- Current worst cases above default: `AbcSize` 38.72 (`Generator#generate`), `ClassLength` 114 (`Generator`), `MethodLength` 30 (`spec/generator_spec.rb`), `CyclomaticComplexity` 9 and `PerceivedComplexity` 9 (`ScopeBuilder#collection_scopes`).
-- `hooks.rb` is clean at default Metrics, so the leftover excludes can be removed.
+- `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/jekyll-llm-sidecars-chore/issue-29/.rubocop.yml`
+- `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/jekyll-llm-sidecars-chore/issue-29/CHANGELOG.md`
+- `/home/mobaxterm/worktrees/Texarkanine/jekyll-llm-sidecars/jekyll-llm-sidecars-chore/issue-29/lib/jekyll-llm-sidecars/generator.rb`
+
+Decisions:
+
+- Re-measured at RuboCop 1.93.0 defaults with `hooks.rb` excludes removed: 20 offenses, same worst cases as planning.
+- Set `Metrics/AbcSize` `Max` to `38.72`; RuboCop accepted that value.
+- Complexity comments name both tied locations, following preflight advisory 1.
+- Reworded the Metrics header, following preflight advisory 2.
+- Left `MethodLength` at the tree-wide worst case of 30; did not add `spec/.rubocop.yml`.
+
+Verification:
+
+- `bundle exec rubocop`: 30 files, no offenses
+- `bundle exec rspec`: 281 examples, 0 failures, 100% line coverage
 
 ## Next Step
 
-Preflight validation.
+QA review.

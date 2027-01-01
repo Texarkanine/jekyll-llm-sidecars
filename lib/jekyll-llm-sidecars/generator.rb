@@ -21,9 +21,9 @@ module JekyllLlmSidecars
 
   # Binds census entries to manifest rows and enqueues those files.
   class Generator < Jekyll::Generator
+    priority :lowest
     # @param site [Jekyll::Site]
     # @return [void]
-    priority :lowest
     def generate(site)
       configuration = Configuration.new(site)
       entries = Census.call(site, configuration)

@@ -38,3 +38,17 @@ Tighten RuboCop metric limits so growth is visible, drop leftover `hooks.rb` exc
     - Reproduced the planned limits on RuboCop 1.93.0 with no offenses
 * Insights
     - The complexity worst cases are tied between `ScopeBuilder#collection_scopes` and `verify_demo_block` in `spec/readme_spec.rb`
+
+## 2026-12-31 - BUILD - COMPLETE
+
+* Work completed
+    - Tightened `.rubocop.yml` Metrics to RuboCop defaults or the current worst case, and removed the `hooks.rb` excludes
+    - Deleted the stray `## Changelog` line from `CHANGELOG.md`
+    - Moved `Generator#generate` YARD tags onto the method
+    - `bundle exec rubocop`: 30 files, no offenses
+    - `bundle exec rspec`: 281 examples, 0 failures
+* Decisions made
+    - Named both tied complexity locations in the RuboCop comments
+    - Did not add `spec/.rubocop.yml`
+* Insights
+    - RuboCop 1.93.0 accepts `Metrics/AbcSize` `Max: 38.72`
