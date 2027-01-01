@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current Task: slobac-audit-fixes
-**Phase:** QA - COMPLETE (PASS)
+**Phase:** REFLECT COMPLETE
 
 ## What Was Done
 - All 35 findings are fixed. The suite went from 281 to 273 examples.
@@ -16,4 +16,4 @@
 - F12 merged with "does not warn about real collections", which ran the same effective configuration.
 
 ## Next Step
-- QA.
+- Operator runs `/niko-archive` to finalize.

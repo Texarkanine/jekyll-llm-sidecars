@@ -64,3 +64,11 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
     - No finding blocks; four advisories recorded in `tasks.md`
 * Insights
     - QA did not plant the 15 faults again; it judged the new assertions by reading them
+
+## 2026-12-31 - REFLECT - COMPLETE
+
+* Work completed
+    - Wrote `reflection/reflection-slobac-audit-fixes.md`
+    - Checked the persistent memory bank files; none needed a change
+* Insights
+    - Running the old and new example against the same planted fault confirms the finding and proves the fix in one step
