@@ -53,12 +53,12 @@ module JekyllLlmSidecars
     end
 
     def skip_message(site, row, occupied)
-      parents = Pathname(row.path).dirname.ascend.map(&:to_s)
-      file = parents.find { |path| occupied.include?(destination_path(site, path)) }
-      if row.kind == :sidecar && occupied.include?(destination_path(site, row.path))
+      destination = destination_path(site, row.path)
+      file = Pathname(destination).dirname.ascend.map(&:to_s).find { |path| occupied.include?(path) }
+      if row.kind == :sidecar && occupied.include?(destination)
         "Skipping sidecar #{row.path} because that file already exists"
       elsif file
-        "Skipping #{row.path} because #{file} is a file"
+        "Skipping #{row.path} because #{file.delete_prefix(site.dest)} is a file"
       end
     end
 

@@ -971,6 +971,25 @@ RSpec.describe JekyllLlmSidecars::Generator do
       expect(read_dest(site, "/llms.txt")).to include("[Hello]")
     end
 
+    it "warns and skips a scope when an encoded slash puts it below a file that Jekyll writes" do
+      allow(Jekyll.logger).to receive(:warn).and_call_original
+      expect(Jekyll.logger).to receive(:warn).with(
+        "Jekyll LLM Sidecars:", "Skipping /category/all%2Fnews/llms.txt because /category/all is a file"
+      ).and_call_original
+
+      site = process_site(
+        {
+          "category/all" => "Archive\n",
+          "_posts/2020-01-02-hello.md" => page_body(title: "Hello", extra: "categories: [news]")
+        },
+        "llm_sidecars" => { "create_category_scopes" => true },
+        "jekyll-archives" => { "permalinks" => { "category" => "/category/all%2F:name/" } }
+      )
+
+      expect(read_dest(site, "/category/all")).to eq("Archive\n")
+      expect(read_dest(site, "/llms.txt")).to include("[Hello]")
+    end
+
     it "still writes llms.txt when a source file already occupies that destination" do
       site = process_site(
         {
