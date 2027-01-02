@@ -2,7 +2,7 @@
 
 Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findings 19 and 29), while the test suite, coverage, RuboCop, and Mutant stay green.
 
-**Complexity:** Level 1 (third rework; the first cycle was Level 2)
+**Complexity:** Level 1 (fourth rework; the first cycle was Level 2)
 
 ## 2026-12-31 - COMPLEXITY-ANALYSIS - COMPLETE
 
@@ -196,3 +196,9 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
     - Fix the one finding that both PR #49 reviewers (CodeRabbit and Cursor) posted, in the way judged best
     - Then push, archive, and close the session. Keep `.slobac/` out of the commits.
 * Complexity before rework: Level 1
+
+## 2027-01-01 - COMPLEXITY-ANALYSIS (REWORK 4) - COMPLETE
+
+* Decisions made
+    - Level 1: one bug in one method, `Generator#skip_message`
+    - Compare the parents of the real destination with Jekyll's files, which needs no special case for `%2F` or `..`
