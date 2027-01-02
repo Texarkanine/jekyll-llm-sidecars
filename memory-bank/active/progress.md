@@ -211,3 +211,21 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
     - Repeated the three real jekyll-archives builds and the reviewers' case
 * Insights
     - The reviewers' example was not worth fixing by itself, but its cause also left a way to reach the crash that rework 3 meant to remove
+
+## 2027-01-01 - QA (REWORK 4) - COMPLETE (PASS)
+
+* Work completed
+    - Re-ran the suite with enforced coverage, RuboCop, and the full Mutant run: all pass (280 examples, 3581/3581 killed)
+    - Compared builds on the library before and after the fix, with and without the real jekyll-archives; they confirm Build's results
+    - Wrote `.qa-validation-status`; first line: `PASS`
+* Decisions made
+    - No finding blocks; one advisory recorded in `tasks.md`
+* Insights
+    - Comparing paths on disk also changes how the warning names the blocking file when a scope path is percent-encoded
+
+## 2027-01-01 - REWORK 4 - COMPLETE
+
+* Work completed
+    - Checked the persistent memory bank files; none needed a change
+* Decisions made
+    - Left QA's advisory as it is: for a percent-encoded scope path, the warning names the blocking file as it is on disk

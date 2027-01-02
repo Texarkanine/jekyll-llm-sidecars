@@ -1,0 +1,31 @@
+PASS
+
+QA of slobac-audit-fixes (Level 1 rework 4), run 2027-01-01. The rework is acceptable as-is. QA changed no code, specs, or README text.
+
+Checks run by QA
+
+- `ENFORCE_COVERAGE=1 bundle exec rspec`: 280 examples, 0 failures, line coverage 470/470.
+- `bundle exec rubocop`: 30 files, no offenses. No limit changed in this rework.
+- `bundle exec mutant run`: 3581/3581 killed, 0 alive, 0 timeouts.
+- New example against the library before `fbba527`, in a scratch copy: fails with `Errno::EEXIST`. The two neighboring blocked-scope examples still pass there.
+- Eleven small builds on the library before and after `fbba527`, covering the brief's case, the reviewers' case, and other blocked scopes and sidecars.
+    - `/tag/c%2Fcpp/` with a Jekyll file at `/tag/c`: stopped with `Errno::EEXIST` before, and now warns and finishes.
+    - `/blocked/../news/` with a Jekyll file at `/blocked`: was skipped before, and now writes `/news/llms.txt`.
+- Real jekyll-archives 2.3.0, before and after `fbba527`: `/category/:name/`, `/category/:name.html`, `/category/:name`, and `/category/all%2F:name/`, each built twice. All finish, with the same files and warnings on both.
+
+Semantic review
+
+- KISS, DRY, YAGNI: pass. Same number of lines, one path conversion instead of one per parent, and no special case for `%2F` or `..`.
+- Completeness: pass. All three rework requirements are done, in one `fix:` commit (fbba527).
+- Regression: pass, with advisory 1. The occupied-sidecar warning is unchanged.
+- Integrity: pass. No debug output or placeholders. `.slobac/` is still untracked.
+- Documentation: pass. The README, `systemPatterns.md`, and `productContext.md` are still accurate.
+
+Advisories (none blocks)
+
+1. The warnings for other blocked scopes stay the same only when the scope's path has no percent-encoding and starts with `/`. Read strictly, the brief's "stay the same" is not met for the rest.
+    - `/tag/caf%C3%A9/`: "because /tag/caf%C3%A9 is a file" is now "because /tag/café is a file".
+    - `/tag/my%20tag/`: "/tag/my%20tag" is now "/tag/my tag".
+    - `tag/c/`: "tag/c" is now "/tag/c".
+    - Only the name of the blocking file changes, and it now matches the name on disk. Restoring the old text would need extra code, so QA recommends leaving it.
+2. The PR #49 description is out of date: it says 279 examples and four new crash examples. `tasks.md` already lists that update.
