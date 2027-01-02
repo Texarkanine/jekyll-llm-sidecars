@@ -189,3 +189,10 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
     - Left the stale `_site` failure alone: Jekyll has it too, and a fix would delete directories that may hold `keep_files`
 * Insights
     - `Pathname#find` walks the real disk, so a mutation that dropped `ascend` ran until Mutant's timeout
+
+## 2027-01-01 - REWORK 4 - INITIATED
+
+* Operator feedback
+    - Fix the one finding that both PR #49 reviewers (CodeRabbit and Cursor) posted, in the way judged best
+    - Then push, archive, and close the session. Keep `.slobac/` out of the commits.
+* Complexity before rework: Level 1

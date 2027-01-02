@@ -70,3 +70,13 @@ Operator feedback, 2027-01-01: "No warn, only fix." Fix the crash instead of doc
 3. This rework changes library code, so Constraint 1 does not apply to it. Commit the change as `fix:`.
 
 Acceptance: real jekyll-archives builds finish for all three permalink styles, new examples fail without the fix, and the full test, RuboCop, and Mutant checks pass.
+
+## Rework 4
+
+Operator feedback, 2027-01-01, from the PR #49 reviews: fix what is half-baked, but do not write code for one-in-a-trillion corner cases.
+
+1. The check added in rework 3 must look at the directories that the plugin really creates, not at the directories in the URL path. The two differ when a scope's path holds a percent-encoded `/`: with a custom scope at `/tag/c%2Fcpp/` and a Jekyll file at `/tag/c`, the build still stops with `Errno::EEXIST`.
+2. Do not add a special case or a test for `..` in a scope path, which is the example the reviewers gave. The same change covers it.
+3. Commit the change as `fix:`.
+
+Acceptance: a new example fails without the fix, the warnings for other blocked scopes stay the same, and the full test, RuboCop, and Mutant checks pass.
