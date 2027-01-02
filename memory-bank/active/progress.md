@@ -202,3 +202,12 @@ Fix the 35 SLOBAC audit findings in `spec/`, with two small library edits (findi
 * Decisions made
     - Level 1: one bug in one method, `Generator#skip_message`
     - Compare the parents of the real destination with Jekyll's files, which needs no special case for `%2F` or `..`
+
+## 2027-01-01 - BUILD (REWORK 4) - COMPLETE
+
+* Work completed
+    - Fixed the check, test first: 280 examples pass with 470/470 lines covered
+    - Passed RuboCop and the full Mutant run (3581/3581)
+    - Repeated the three real jekyll-archives builds and the reviewers' case
+* Insights
+    - The reviewers' example was not worth fixing by itself, but its cause also left a way to reach the crash that rework 3 meant to remove
