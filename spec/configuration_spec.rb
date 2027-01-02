@@ -31,7 +31,12 @@ RSpec.describe JekyllLlmSidecars::Configuration do
 
       warnings = warnings_for { configuration }
 
-      expect(warnings.size).to eq(2)
+      expect(warnings).to eq(
+        [
+          ["Jekyll LLM Sidecars:", 'Unknown llm_sidecars option "include_page"; it will be ignored'],
+          ["Jekyll LLM Sidecars:", 'Unknown llm_sidecars option "exclude_glob"; it will be ignored']
+        ]
+      )
     end
 
     it "warns once when llm_sidecars is not a mapping" do
@@ -154,7 +159,7 @@ RSpec.describe JekyllLlmSidecars::Configuration do
       expect(configuration.create_sidecars?).to be true
     end
 
-    it "stays true when only the old llms_txt key sets it false" do
+    it "ignores settings under a top-level llms_txt block" do
       site_config["llms_txt"] = { "create_sidecars" => false }
 
       expect(configuration.create_sidecars?).to be true

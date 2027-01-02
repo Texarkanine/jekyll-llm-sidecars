@@ -19,27 +19,25 @@ RSpec.describe JekyllLlmSidecars do
     end
   end
 
-  it "is defined after the suite loads and the nested constant is not" do
-    expect(defined?(Jekyll::LlmSidecars)).to be_nil
-    expect(defined?(JekyllLlmSidecars::VERSION)).to eq("constant")
-  end
-
   describe "require \"jekyll-llm-sidecars\"" do
-    it "defines JekyllLlmSidecars" do
-      _stdout, _stderr, status = child_require(
-        "abort 'nested' if defined?(Jekyll::LlmSidecars); " \
+    it "defines JekyllLlmSidecars::VERSION and no nested Jekyll::LlmSidecars" do
+      _stdout, stderr, status = child_require(
         "abort 'preloaded' if defined?(JekyllLlmSidecars); " \
-        "require 'jekyll-llm-sidecars'; exit(defined?(JekyllLlmSidecars) == 'constant')"
+        "require 'jekyll-llm-sidecars'; " \
+        "abort 'nested' if defined?(Jekyll::LlmSidecars); " \
+        "exit(Gem::Version.correct?(JekyllLlmSidecars::VERSION))"
       )
-      expect(status).to be_success
+      expect(status).to be_success, stderr
     end
   end
 
   describe "require \"jekyll/llm_sidecars\"" do
     it "raises LoadError" do
-      _stdout, stderr, status = child_require("require 'jekyll/llm_sidecars'")
-      expect(status).not_to be_success
-      expect(stderr).to include("LoadError")
+      _stdout, stderr, status = child_require(
+        "begin; require 'jekyll/llm_sidecars'; abort 'loaded'; " \
+        "rescue LoadError => e; abort e.message unless e.path == 'jekyll/llm_sidecars'; end"
+      )
+      expect(status).to be_success, stderr
     end
   end
 end

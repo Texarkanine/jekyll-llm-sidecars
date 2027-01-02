@@ -25,7 +25,7 @@ module JekyllLlmSidecars
       payload = page.site.site_payload
       liquid_page = page.to_liquid
       payload["page"] = liquid_page
-      liquid = page.site.config["liquid"]
+      liquid = page.site.config.fetch("liquid")
       info = {
         registers: { site: page.site, page: liquid_page },
         strict_filters: liquid["strict_filters"],

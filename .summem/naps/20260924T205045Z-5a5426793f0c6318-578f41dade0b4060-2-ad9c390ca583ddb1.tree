@@ -1,1 +1,0 @@
-{"c":[{"name":"20260924T205045Z-5a5426793f0c6318","text":"A repo-wide rg --hidden must exclude .mutant/ or the Mutant cache floods the output.","type":"note"},{"name":"20260924T210053Z-10429b013d931eba","text":"Scope sort uses to_time so Date and Time compare. Nil categories become []. An extensionless sidecar URL gets .md appended.","type":"note"}]}

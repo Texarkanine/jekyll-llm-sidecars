@@ -1,0 +1,1 @@
+version_spec: unbundled env, parent LOAD_PATH, empty GEM_HOME. GemTypo blocks jekyll-llms-txt; older names mean jekyll-llm-sidecars. /dir/** is one level, /dir/**/* all. Release: HELPER_APP_ID, HELPER_APP_PRIVATE_KEY, CODECOV_TOKEN, rubygems.org. rg --hidden: exclude .mutant/.

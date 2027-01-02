@@ -35,8 +35,8 @@ Layout/LineLength:
 
 # Metrics - RuboCop defaults, raised only to the current worst case
 Metrics/AbcSize:
-  # Default 17. Current worst case is Generator#generate at 38.72.
-  Max: 38.72
+  # Default 17. Current worst case is Generator#generate at 26.89.
+  Max: 26.89
 
 Metrics/BlockLength:
   Max: 25
@@ -45,8 +45,8 @@ Metrics/BlockLength:
     - '*.gemspec'
 
 Metrics/ClassLength:
-  # Default 100. Current worst case is Generator at 113.
-  Max: 113
+  # Default 100. Current worst case is Generator at 118.
+  Max: 118
 
 Metrics/ModuleLength:
   Max: 100

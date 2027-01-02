@@ -175,7 +175,7 @@ llm_sidecars:
 | `create_sidecars` | `true` | Write a sidecar `.md` beside each Markdown page, link `llms.txt` entries to it, and add a `<link rel="alternate" type="text/markdown">` tag to the page's `<head>`. |
 | `create_llms_full_txt` | `false` | Write `llms-full.txt`, the text of all included Markdown pages in one file, at the site root and for each category or collection scope that is on. |
 | `create_category_scopes` | `false` | Create a scope (`llms.txt` and optionally `llms-full.txt`) for each category that has included pages. |
-| `create_collection_scopes` | `false` | Create a scope in `/<label>/` for each collection in `included_collections` that Jekyll writes out, except `posts`. |
+| `create_collection_scopes` | `false` | Create a scope in `/<label>/` for each collection in `included_collections`, except `posts`, that Jekyll writes out and that has included pages. |
 | `include_pages` | `true` | Include standalone Jekyll pages. |
 | `included_collections` | `[posts]` | Labels of Jekyll collections with `output: true` to include. |
 | `excluded_globs` | `[/README.md, /CHANGELOG.md, /404.html, /assets/**/*]` | Glob patterns for pages to leave out. See [Excluding Pages](#excluding-pages). |
@@ -185,8 +185,8 @@ llm_sidecars:
 The plugin compares each `excluded_globs` pattern with three paths of each page, and leaves the page out if any of them match:
 
 - The page URL, for example `/notes/`.
-- The source path from the site root, with a leading `/`, for example `/_posts/2024-05-01-hello-world.md`.
-- The full source path on disk.
+- The source path from the site root, with a leading `/`, for example `/_posts/2024-05-01-hello-world.md`. If you set `collections_dir`, leave that directory out of the path for posts and collection documents.
+- For a post or collection document, the full source path on disk. For any other page, the source path with no leading `/`, for example `about.md`.
 
 Patterns use Ruby's [`File.fnmatch`](https://docs.ruby-lang.org/en/master/File.html#method-c-fnmatch) with `File::FNM_PATHNAME`. To leave out a directory and everything in it, use `/dir/**/*`. This pattern also matches the directory index URL `/dir/`. The shorter `/dir/**` does not match pages in subdirectories.
 
@@ -200,6 +200,8 @@ Category scope files go in the category archive directory. If jekyll-archives se
 
 Collection scope files go in `/<label>/`.
 
+If a scope's path ends in `.html`, its files go in the directory without `.html`. For example, `/category/:name.html` puts them in `/category/:name/`. If Jekyll writes a file with the same name as a scope's directory, or as a directory above it, the plugin warns and leaves out that scope's files.
+
 ### Custom Scopes
 
 A scope is one group of pages with its own `llms.txt` and (optionally) `llms-full.txt`. You can add scopes from a plugin in your site's `_plugins` directory, for example for tags, authors, or other archives.
@@ -210,13 +212,15 @@ This example makes a scope for each tag, in the directories that jekyll-archives
 ```ruby
 # _plugins/llms_tag_scopes.rb
 JekyllLlmSidecars.register_scope_builder do |site, _config, entries|
-  template = site.config.dig("jekyll-archives", "permalinks", "tag") || "/tags/:name/"
+  archives = site.config["jekyll-archives"] || {}
+  template = archives.dig("permalinks", "tag") || "/tag/:name/"
   site.tags.filter_map do |name, items|
     scoped = entries.select { |entry| items.include?(entry.page) }
     next if scoped.empty?
 
+    slug = Jekyll::Utils.slugify(name, mode: archives["slug_mode"])
     JekyllLlmSidecars::Scope.new(
-      path_prefix: template.sub(":name", Jekyll::Utils.slugify(name)),
+      path_prefix: template.sub(":name", slug),
       title: name,
       description: "Tag: #{name}",
       entries: scoped
@@ -225,7 +229,7 @@ JekyllLlmSidecars.register_scope_builder do |site, _config, entries|
 end
 ```
 
-With this plugin, `/tags/foo/llms.txt` lists all posts with the tag `foo`.
+With this plugin and the default jekyll-archives settings, `/tag/foo/llms.txt` lists the included posts with the tag `foo`.
 
 The block gets the site, the configuration, and the list of included entries. `entry.page` is the Jekyll page or document. The block returns a list of `JekyllLlmSidecars::Scope` objects. The plugin ignores `nil` values and scopes with no entries. `title` and `description` become the H1 and blockquote of that scope's `llms.txt` and `llms-full.txt`.
 
@@ -281,7 +285,7 @@ The plugin adds the tag only to pages that have a sidecar, and only when the pag
 
 ### Links Use the Wrong Host
 
-Links are the page path, with `url` and `baseurl` in front when those are set. `jekyll serve` sets `url` to the local server address.
+Links are the page path, with `url` and `baseurl` in front when those are set. In the `development` environment, which is the default, `jekyll serve` sets `url` to the local server address.
 
 ## Development
 

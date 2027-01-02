@@ -53,6 +53,16 @@ RSpec.describe JekyllLlmSidecars::Manifest do
       expect(paths).not_to include("/category/newsllms.txt")
     end
 
+    it "drops .html from a category permalink to make the directory" do
+      rows, = rows_for(
+        { "_posts/2020-01-02-hello.md" => page_body(title: "Hello", extra: "categories: [news]") },
+        "llm_sidecars" => { "create_category_scopes" => true, "create_llms_full_txt" => true },
+        "jekyll-archives" => { "permalinks" => { "category" => "/category/:name.html" } }
+      )
+
+      expect(rows.map(&:path)).to include("/category/news/llms.txt", "/category/news/llms-full.txt")
+    end
+
     it "writes an llms_txt row per scope and no llms_full_txt row by default" do
       rows, = rows_for(files, "llm_sidecars" => { "create_category_scopes" => true })
       paths = rows.select { |row| row.kind == :llms_txt }.map(&:path)
@@ -114,6 +124,9 @@ RSpec.describe JekyllLlmSidecars::Manifest do
       slash = entries.find { |entry| entry.page.data["title"] == "Slash" }
       sidecars = rows.select { |row| row.kind == :sidecar }
 
+      expect(sidecars.map(&:path)).to contain_exactly(
+        "/about.md", "/foo/bar/baz.md", "/foo/bar/index.md", "/record/2020/01/02/hello.md"
+      )
       expect(sidecars.find { |row| row.entries == [baz] }.path).to eq("/foo/bar/baz.md")
       expect(sidecars.find { |row| row.entries == [slash] }.path).to eq("/foo/bar/index.md")
     end

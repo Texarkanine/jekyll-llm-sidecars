@@ -1,0 +1,1 @@
+A jekyll-archives permalink without a trailing / (/x/:name or /x/:name.html) makes it write a file where category scopes need a directory, so the build stops with Errno::EEXIST. Documented in README, not handled in code.

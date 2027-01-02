@@ -1,0 +1,1 @@
+Jekyll Page#path is source-relative (about.md) but Document#path is absolute, so an excluded_globs pattern on the full disk path matches posts and collection documents, never pages.

@@ -48,6 +48,15 @@ module SiteFixtures
     MARKDOWN
   end
 
+  # Registers a Jekyll hook while the block runs. Jekyll has no public way to
+  # remove a hook, so only this helper touches its private registry.
+  def with_jekyll_hook(owner, event, hook)
+    Jekyll::Hooks.register(owner, event, &hook)
+    yield
+  ensure
+    Jekyll::Hooks.instance_variable_get(:@registry)[owner][event].delete(hook)
+  end
+
   def generated_page(site, name: "generated.md", data: {}, liquid_attributes: [], &block)
     subclass = Class.new(Jekyll::PageWithoutAFile)
     unless liquid_attributes.empty?

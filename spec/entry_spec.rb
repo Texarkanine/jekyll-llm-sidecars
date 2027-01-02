@@ -55,7 +55,7 @@ RSpec.describe JekyllLlmSidecars::Entry do
   end
 
   describe "#body" do
-    it "runs the body computer once when llms-full.txt and the sidecar both read it" do
+    it "runs the body computer once and returns that slot on every read" do
       expect(entry.body).to equal(body_text)
       expect(entry.body).to equal(body_text)
       expect(body_calls).to eq([page])

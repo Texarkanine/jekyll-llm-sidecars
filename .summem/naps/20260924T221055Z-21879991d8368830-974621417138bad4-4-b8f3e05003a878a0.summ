@@ -1,0 +1,1 @@
+A sidecar is skipped only when a Jekyll site file's destination matches its path, not on File.exist?, which also matches the prior kept sidecar; llms.txt then uses the page URL, no alternate tag. /category/:name becomes /category/news/llms.txt. llms-full.txt opens with scope H1.

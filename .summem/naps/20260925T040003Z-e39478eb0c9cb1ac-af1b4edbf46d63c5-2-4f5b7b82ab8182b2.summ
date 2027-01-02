@@ -1,0 +1,1 @@
+Body renders with Liquid::Template.parse and render!, not site.liquid_renderer.file, so a later :pre_render rewrite still reaches HTML. Sidecars open with the title as H1; posts add YYYY-MM-DD and ' - author' if non-blank; no subtitle, categories, tags, or description.

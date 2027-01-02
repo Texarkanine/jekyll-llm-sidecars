@@ -95,21 +95,25 @@ RSpec.describe JekyllLlmSidecars do
     end
 
     # Runs a README plugin snippet in a child Ruby process against a tagged demo site copy.
-    def build_with_readme_plugin(snippet, dest)
+    def build_with_readme_plugin(snippet, dest, config = {})
       src = File.join(@temp_dir, "custom-scope-src")
       FileUtils.cp_r(fixture_dir, src)
       tagged_post = File.join(src, "_posts/2024-05-01-hello-world.md")
-      File.write(tagged_post, File.read(tagged_post).sub("categories: [meta]\n", "categories: [meta]\ntags: [foo]\n"))
+      tagged = File.read(tagged_post).sub("categories: [meta]\n", "categories: [meta]\ntags: [foo, C++ Tips]\n")
+      File.write(tagged_post, tagged)
       script = <<~RUBY
+        require "json"
         require "jekyll"
         require "jekyll-llm-sidecars"
         #{snippet}
         config = Jekyll.configuration(
-          "source" => ARGV[0], "destination" => ARGV[1], "quiet" => true, "disable_disk_cache" => true
+          JSON.parse(ARGV[2]).merge(
+            "source" => ARGV[0], "destination" => ARGV[1], "quiet" => true, "disable_disk_cache" => true
+          )
         )
         Jekyll::Site.new(config).process
       RUBY
-      Open3.capture3(Gem.ruby, "-e", script, src, dest)
+      Open3.capture3(Gem.ruby, "-e", script, src, dest, JSON.generate(config))
     end
 
     it "matches every marked block in README.md against the demo site build" do
@@ -152,8 +156,7 @@ RSpec.describe JekyllLlmSidecars do
         content: "# Wrong Title\n"
       }
       error = verify_demo_block(block, dest_dir)
-      expect(error).to include("<!-- demo-output: llms.txt -->")
-      expect(error).to include(File.join(dest_dir, "llms.txt"))
+      expect(error).to start_with("README block `#{block[:marker]}` differs from #{File.join(dest_dir, "llms.txt")}:")
     end
 
     it "rejects a truncated demo-output-contains tag and names the block and file" do
@@ -165,8 +168,8 @@ RSpec.describe JekyllLlmSidecars do
         content: '<link rel="alternate" type="text/markdown" href="https://example.com/meta/2024/05/01/hello-world.md"'
       }
       error = verify_demo_block(block, dest_dir)
-      expect(error).to include("<!-- demo-output-contains: meta/2024/05/01/hello-world.html -->")
-      expect(error).to include(File.join(dest_dir, "meta/2024/05/01/hello-world.html"))
+      file_path = File.join(dest_dir, "meta/2024/05/01/hello-world.html")
+      expect(error).to start_with("README block `#{block[:marker]}` snippet not found in #{file_path}:")
     end
 
     it "builds alongside jekyll-sitemap, jekyll-feed, and jekyll-redirect-from in isolation" do
@@ -191,10 +194,20 @@ RSpec.describe JekyllLlmSidecars do
       _stdout, stderr, status = build_with_readme_plugin(snippet, dest)
 
       expect(status).to be_success, stderr
-      tag_llms_txt = File.read(File.join(dest, "tags/foo/llms.txt"))
+      tag_llms_txt = File.read(File.join(dest, "tag/foo/llms.txt"))
       expect(tag_llms_txt).to include(
         "# foo", "> Tag: foo", "[Hello, World](https://example.com/meta/2024/05/01/hello-world.md)"
       )
+    end
+
+    it "puts the README custom-scopes files where jekyll-archives settings put tag pages" do
+      snippet = parse_readme_plugin(File.read(readme_path), "custom-scopes")
+      dest = File.join(@temp_dir, "custom-scope-dest")
+      archives = { "permalinks" => { "tag" => "/t/:name/" }, "slug_mode" => "pretty" }
+      _stdout, stderr, status = build_with_readme_plugin(snippet, dest, "jekyll-archives" => archives)
+
+      expect(status).to be_success, stderr
+      expect(Dir.glob("t/*/llms.txt", base: dest)).to contain_exactly("t/foo/llms.txt", "t/c++-tips/llms.txt")
     end
   end
 end
