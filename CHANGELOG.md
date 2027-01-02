@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/Texarkanine/jekyll-llm-sidecars/compare/v0.4.0...v0.4.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* stop the build crash when an archive permalink does not end in a slash ([#49](https://github.com/Texarkanine/jekyll-llm-sidecars/issues/49)) ([fe34523](https://github.com/Texarkanine/jekyll-llm-sidecars/commit/fe34523a3033c6fb4f5b94421d7e6479abe583a2))
+
 ## [0.4.0](https://github.com/Texarkanine/jekyll-llm-sidecars/compare/v0.3.2...v0.4.0) (2027-01-01)
 
 

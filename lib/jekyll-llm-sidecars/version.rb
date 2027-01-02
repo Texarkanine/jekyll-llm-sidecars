@@ -2,5 +2,5 @@
 
 module JekyllLlmSidecars
   # Gem version. The gemspec reads this constant.
-  VERSION = "0.4.0"
+  VERSION = "0.4.1"
 end
